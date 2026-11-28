@@ -15,7 +15,8 @@ const loginFor = (email) => logins.find((l) => String(l.email).toLowerCase() ===
   const user = await SSCrm.mount({
     title: "Team",
     subtitle: "Who can be assigned to a consult or a job — and where their brief is sent",
-    actions: `<button class="btn primary" onclick="addMember()">+ Add team member</button>`,
+    actions: `<button class="btn secondary" onclick="companyCalendarLink()">Company calendar link</button>
+              <button class="btn primary" onclick="addMember()">+ Add team member</button>`,
   });
   if (!user) return;
   await load();
@@ -173,8 +174,8 @@ function wire() {
   document.querySelectorAll("[data-on]").forEach((b) => b.onclick = () => setActive(parseInt(b.dataset.on, 10), true));
 }
 
-// A person's own calendar subscription: only the consults they're assigned to,
-// with each client's details (Michael, 2026-11-27). Made on first open.
+// A person's own calendar subscription: only what they're assigned to, with
+// each client's details (Michael, 2026-11-27 / 11-28). Made on first open.
 async function calendarLink(id) {
   const person = roster.find((m) => m.id === id) || {};
   let link;
@@ -187,7 +188,7 @@ async function calendarLink(id) {
   bg.innerHTML = `<div class="modal" style="max-width:560px;width:96vw">
     <div class="modal-head">${SSCrm.esc(person.name || "")}'s calendar link</div>
     <div class="modal-body">
-      <p style="margin:0 0 10px;font-size:13px;line-height:1.55">A read-only calendar ${SSCrm.esc(first)} subscribes to on their phone. It shows only the consultations they're assigned to, each with the client's name, phone, email, address, rooms and notes, and keeps itself up to date.</p>
+      <p style="margin:0 0 10px;font-size:13px;line-height:1.55">A read-only calendar ${SSCrm.esc(first)} subscribes to on their phone. It shows only what they're assigned to (their visits and events, and the install day of each job they're on), each with the client's name, phone, email, address, rooms and notes, and keeps itself up to date.</p>
       <input readonly value="${SSCrm.esc(webcal)}" id="cal-url" style="width:100%;font:12px ui-monospace,Menlo,monospace;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg-soft)"/>
       <p class="muted" style="font-size:12px;margin:10px 0 0;line-height:1.55">On an iPhone: tap the link from an email and choose Subscribe. It's a password: anyone with it can read those clients' details. If it leaks, make a new link and the old one stops working. It stops on its own if they're deactivated.</p>
     </div>
@@ -203,8 +204,8 @@ async function calendarLink(id) {
   bg.addEventListener("click", (e) => { if (e.target === bg) bg.remove(); });
   bg.querySelector("[data-copy]").onclick = () => navigator.clipboard.writeText(webcal).then(() => SSCrm.toast("Copied", "success"), () => { const i = bg.querySelector("#cal-url"); i.select(); });
   bg.querySelector("[data-mail]").onclick = () => {
-    const subject = encodeURIComponent("Your consults on your phone's calendar");
-    const body = encodeURIComponent(`Hi ${first},\n\nTap this link on your iPhone and choose Subscribe. Your National Closet Company consults will show in your calendar, with each client's details, and stay up to date:\n\n${webcal}\n\nIf tapping it does nothing, copy it and add it under Settings → Apps → Calendar → Calendar Accounts → Add Account → Other → Add Subscribed Calendar.\n\nPlease don't forward it: it carries the clients' details.`);
+    const subject = encodeURIComponent("Your National Closet Company calendar");
+    const body = encodeURIComponent(`Hi ${first},\n\nTap this link on your iPhone and choose Subscribe. Everything you're assigned to at National Closet Company (visits, events and install days) will show in your calendar, with each client's details, and stay up to date:\n\n${webcal}\n\nIf tapping it does nothing, copy it and add it under Settings → Apps → Calendar → Calendar Accounts → Add Account → Other → Add Subscribed Calendar.\n\nPlease don't forward it: it carries the clients' details.`);
     window.location.href = `mailto:${encodeURIComponent(person.email || "")}?subject=${subject}&body=${body}`;
   };
   bg.querySelector("[data-rot]").onclick = async () => {
@@ -213,6 +214,40 @@ async function calendarLink(id) {
       await SSCrm.fetchJSON("/api/calendar-feed-url", { method: "POST", body: JSON.stringify({ member: id, rotate: true }) });
       bg.remove(); SSCrm.toast("New link made", "success"); calendarLink(id);
     } catch (e) { SSCrm.toast(e.message || "Could not make a new link", "error"); }
+  };
+}
+
+// The whole company's calendar (every appointment and install, whoever it's
+// assigned to). Admins only; the token is the CALENDAR_FEED_TOKEN secret.
+async function companyCalendarLink() {
+  let url;
+  try { url = (await SSCrm.fetchJSON("/api/calendar-feed-url")).url; }
+  catch (e) { SSCrm.toast(e.message || "Could not load the link", "error"); return; }
+  if (!url) { SSCrm.toast("Only an admin can see the company calendar link", "error"); return; }
+  const webcal = String(url).replace(/^https?:/, "webcal:");
+  const bg = document.createElement("div");
+  bg.className = "modal-bg";
+  bg.innerHTML = `<div class="modal" style="max-width:560px;width:96vw">
+    <div class="modal-head">Company calendar link</div>
+    <div class="modal-body">
+      <p style="margin:0 0 10px;font-size:13px;line-height:1.55">A read-only calendar with everything: every appointment and every install in the CRM, whoever it's assigned to. For the owners and admins. Each person's own calendar is the <strong>Calendar link</strong> on their row.</p>
+      <input readonly value="${SSCrm.esc(webcal)}" id="co-url" style="width:100%;font:12px ui-monospace,Menlo,monospace;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg-soft)"/>
+      <p class="muted" style="font-size:12px;margin:10px 0 0;line-height:1.55">On an iPhone: tap the link from an email and choose Subscribe. It's a password: anyone with it can read every client's details. Give it only to the people who run the company.</p>
+    </div>
+    <div class="modal-foot" style="flex-wrap:wrap;gap:8px">
+      <button class="btn ghost" data-mail>Email it</button>
+      <button class="btn ghost" data-copy>Copy</button>
+      <button class="btn primary" data-done>Done</button>
+    </div>
+  </div>`;
+  document.body.appendChild(bg);
+  bg.querySelector("[data-done]").onclick = () => bg.remove();
+  bg.addEventListener("click", (e) => { if (e.target === bg) bg.remove(); });
+  bg.querySelector("[data-copy]").onclick = () => navigator.clipboard.writeText(webcal).then(() => SSCrm.toast("Copied", "success"), () => { bg.querySelector("#co-url").select(); });
+  bg.querySelector("[data-mail]").onclick = () => {
+    const subject = encodeURIComponent("National Closet Company — company calendar");
+    const body = encodeURIComponent(`Tap this link on your iPhone and choose Subscribe. Every appointment and install in the CRM will show in your calendar and stay up to date:\n\n${webcal}\n\nIf tapping it does nothing, copy it and add it under Settings → Apps → Calendar → Calendar Accounts → Add Account → Other → Add Subscribed Calendar.\n\nPlease don't forward it: it carries every client's details.`);
+    window.location.href = `mailto:?subject=${subject}&body=${body}`;
   };
 }
 

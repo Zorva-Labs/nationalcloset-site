@@ -524,11 +524,12 @@ async function showSubscribeInstructions() {
     return;
   }
   const webcalOf = (u) => String(u || "").replace(/^https?:/, "webcal:");
-  // A sales rep gets only their own consults; an admin also gets the company's
-  // feed (every appointment and install). Michael, 2026-11-27.
+  // Everyone on the roster gets their own calendar (what they're assigned to);
+  // an admin also gets the company's (every appointment and install).
+  // Michael, 2026-11-27 / 11-28.
   const feeds = [];
-  if (urlInfo.mine) feeds.push({ key: "mine", label: "Your consults", note: "Only the consultations you're assigned to, with each client's name, phone, email, address, rooms and notes.", webcal: webcalOf(urlInfo.mine.url), calName: `National Closet Company — ${String(urlInfo.mine.name || "").split(/\s+/)[0]}'s consults`, memberId: urlInfo.mine.member_id });
-  if (urlInfo.url) feeds.push({ key: "all", label: "Whole company", note: "Every appointment and install in the CRM. Admins only.", webcal: webcalOf(urlInfo.url), calName: "National Closet Company — Appointments" });
+  if (urlInfo.mine) feeds.push({ key: "mine", label: "Your calendar", note: "Only what you're assigned to: your visits and events and the install days of your jobs, each with the client's name, phone, email, address, rooms and notes.", webcal: webcalOf(urlInfo.mine.url), calName: `National Closet Company — ${String(urlInfo.mine.name || "").split(/\s+/)[0]}'s calendar`, memberId: urlInfo.mine.member_id });
+  if (urlInfo.url) feeds.push({ key: "all", label: "Whole company", note: "Everything: every appointment and install in the CRM, whoever it's assigned to. Admins only.", webcal: webcalOf(urlInfo.url), calName: "National Closet Company — Appointments" });
   const lbl = "display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink-soft);margin-bottom:6px";
 
   const bg = document.createElement("div");
@@ -614,7 +615,7 @@ async function showSubscribeInstructions() {
   });
   const rot = bg.querySelector("[data-rotate]");
   if (rot) rot.onclick = async () => {
-    if (!(await SSCrm.confirmDialog("Make a new link for your consults? The old link stops working, so any phone subscribed to it has to subscribe again."))) return;
+    if (!(await SSCrm.confirmDialog("Make a new link for your calendar? The old link stops working, so any phone subscribed to it has to subscribe again."))) return;
     try {
       await SSCrm.fetchJSON("/api/calendar-feed-url", { method: "POST", body: JSON.stringify({ member: urlInfo.mine.member_id, rotate: true }) });
       bg.remove();

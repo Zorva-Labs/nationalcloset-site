@@ -1,14 +1,14 @@
 // GET  /api/calendar-feed-url            — the subscribe links for the logged-in person:
 //        { url, mine }  url  = the whole company's feed (admins only, else null)
-//                       mine = { member_id, name, url } — their own consults, when
+//                       mine = { member_id, name, url } — what they're assigned to, when
 //                              their login's email is on the team roster
 // GET  /api/calendar-feed-url?member=ID  — admin: that team member's link (made on first ask)
 // POST /api/calendar-feed-url {member, rotate:true}
 //                                         — a new link for a member (admin, or the
 //                                           member for their own); the old one stops
 //
-// A sales rep's link carries only the consults they are assigned to (Michael,
-// 2026-11-27); they never get the company's feed, which has every appointment.
+// A person's link carries only what they are assigned to (Michael, 2026-11-27,
+// 11-28); only an admin gets the company's feed, which has every appointment.
 // Auth-gated so no token ships in the HTML.
 
 import { requireAuth, json } from "../_lib/auth.js";
@@ -34,7 +34,7 @@ export async function onRequestGet(context) {
   const mine = auth.teamMemberId ? shape(await ensureCalendarToken(DB, auth.teamMemberId)) : null;
   const url = isAdmin ? companyUrl(context.env) : null;
   if (!url && !mine) {
-    return json({ error: "Your login isn't on the team roster, so there are no consults to send. Ask an admin to add you on Team with the same email." }, 404);
+    return json({ error: "Your login isn't on the team roster, so there is no calendar of yours to send. Ask an admin to add you on Team with the same email." }, 404);
   }
   return json({ url, mine });
 }

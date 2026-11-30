@@ -3,6 +3,13 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-11-30 — Business Profile: new description, texting number (615) 488-3575
+- **Asked (Michael):** "Yes, fix both" (the two items left on the listing by the phone change below).
+- **Done, as zorvalabs@gmail.com, both in Google's review ("up to 10 minutes"):**
+  - **Description** rewritten from the site's facts, 742 of 750 characters. It drops "wall and Murphy beds" (never offered) and "an honest, all-in price" (no price language). It now names: family-owned and not a franchise; closets, pantries, garage storage and cabinets; 3/4-inch furniture board and soft-close hardware; the free in-home design shown in 3D; our own installers, most closets in a day; the lifetime warranty; seven cities.
+  - **Chat texting number:** sms:+1 615-857-5668 changed to sms:+1 615-488-3575, the main number.
+- **Still owed:** nothing on the listing. Texts to 488-3575 land in CallRail on Terry's account, not the CRM (no SMS from the CRM).
+
 ## 2026-11-30 — Business Profile: primary phone is (615) 488-3575
 - **Asked (Michael):** "Yes, change it" (the listing showed the old (615) 857-5668; the site and the ads' call asset use 488-3575).
 - **Done:** as zorvalabs@gmail.com: Edit profile → Contact → Primary phone → (615) 488-3575, saved. It is in Google's review ("up to 10 minutes"). Both numbers run the same CallRail flow, so no call is lost in between.

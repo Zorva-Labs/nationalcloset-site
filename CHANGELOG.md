@@ -3,6 +3,15 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-11-30 — Google Ads: every asset Google allows on the campaign; wrong locations unlinked
+- **Asked (Michael):** "is everything done and ready? all assets are being used, as many links and images as can be used".
+- **Done:**
+  - `scripts/ads-assets-more-1228610019.mjs --apply`: 7 more sitelinks (gallery, our work, reviews, custom cabinets, the cost guide, warranty, about; each page checked 200), 7 more callouts, and Styles, Types and Neighborhoods snippets. The campaign has 13 sitelinks, 14 callouts and 4 snippets, all in Google's review.
+  - The Garage, Laundry & Wardrobes ad (strength Poor) got headlines that match its keywords; it is back in review.
+  - Removed the account-wide "Business Profile" location set: it synced Nashville's Web Design's and Paich Tax's listings onto NCC's ads.
+  - The call terms are accepted (Click-to-Call terms: "Terms of Service have been accepted"). The banner is Google's and stays up.
+- **Still owed:** the 12 images (no Image asset on this account yet); NCC's own Business Profile linked to the Ads account for a location asset (whoever manages the listing).
+
 ## 2026-11-30 — Google Ads: advertiser verified as National Closet Company; logo and name on the campaign
 - **Asked (Michael):** "zorva labs is the agency, 360 Quarry Rd, Gallatin, TN 37066", with Zorva's EIN letter and photos of NCC's Tennessee charter; then "the ads should show National Closet Company" and "Yes, reset and redo".
 - **Done:**

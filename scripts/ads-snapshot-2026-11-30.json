@@ -1,0 +1,4916 @@
+{
+ "taken": "2026-11-30T20:42:54.232Z",
+ "from": {
+  "customer": "8968122786",
+  "campaign": "24052252978"
+ },
+ "campaign": {
+  "campaign": {
+   "resourceName": "customers/8968122786/campaigns/24052252978",
+   "status": "PAUSED",
+   "advertisingChannelType": "SEARCH",
+   "networkSettings": {
+    "targetGoogleSearch": true,
+    "targetSearchNetwork": false,
+    "targetContentNetwork": false,
+    "targetPartnerSearchNetwork": false
+   },
+   "biddingStrategyType": "TARGET_SPEND",
+   "targetSpend": {
+    "cpcBidCeilingMicros": "14000000"
+   },
+   "geoTargetTypeSetting": {
+    "positiveGeoTargetType": "PRESENCE",
+    "negativeGeoTargetType": "PRESENCE"
+   },
+   "name": "NCC Search Campaign",
+   "containsEuPoliticalAdvertising": "DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING"
+  },
+  "campaignBudget": {
+   "resourceName": "customers/8968122786/campaignBudgets/15729448752",
+   "deliveryMethod": "STANDARD",
+   "amountMicros": "130000000"
+  }
+ },
+ "criteria": [
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~1000",
+    "type": "LANGUAGE",
+    "language": {
+     "languageConstant": "languageConstants/1000"
+    },
+    "negative": false
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~30000",
+    "type": "DEVICE",
+    "device": {
+     "type": "DESKTOP"
+    },
+    "negative": false
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~30001",
+    "type": "DEVICE",
+    "device": {
+     "type": "MOBILE"
+    },
+    "negative": false
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~30002",
+    "type": "DEVICE",
+    "device": {
+     "type": "TABLET"
+    },
+    "negative": false
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~302496",
+    "type": "AD_SCHEDULE",
+    "adSchedule": {
+     "startMinute": "ZERO",
+     "endMinute": "ZERO",
+     "dayOfWeek": "MONDAY",
+     "startHour": 6,
+     "endHour": 24
+    },
+    "negative": false
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~312496",
+    "type": "AD_SCHEDULE",
+    "adSchedule": {
+     "startMinute": "ZERO",
+     "endMinute": "ZERO",
+     "dayOfWeek": "TUESDAY",
+     "startHour": 6,
+     "endHour": 24
+    },
+    "negative": false
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~322496",
+    "type": "AD_SCHEDULE",
+    "adSchedule": {
+     "startMinute": "ZERO",
+     "endMinute": "ZERO",
+     "dayOfWeek": "WEDNESDAY",
+     "startHour": 6,
+     "endHour": 24
+    },
+    "negative": false
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~332496",
+    "type": "AD_SCHEDULE",
+    "adSchedule": {
+     "startMinute": "ZERO",
+     "endMinute": "ZERO",
+     "dayOfWeek": "THURSDAY",
+     "startHour": 6,
+     "endHour": 24
+    },
+    "negative": false
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~342496",
+    "type": "AD_SCHEDULE",
+    "adSchedule": {
+     "startMinute": "ZERO",
+     "endMinute": "ZERO",
+     "dayOfWeek": "FRIDAY",
+     "startHour": 6,
+     "endHour": 24
+    },
+    "negative": false
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~352496",
+    "type": "AD_SCHEDULE",
+    "adSchedule": {
+     "startMinute": "ZERO",
+     "endMinute": "ZERO",
+     "dayOfWeek": "SATURDAY",
+     "startHour": 6,
+     "endHour": 24
+    },
+    "negative": false
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~362496",
+    "type": "AD_SCHEDULE",
+    "adSchedule": {
+     "startMinute": "ZERO",
+     "endMinute": "ZERO",
+     "dayOfWeek": "SUNDAY",
+     "startHour": 6,
+     "endHour": 24
+    },
+    "negative": false
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~1026165",
+    "type": "LOCATION",
+    "location": {
+     "geoTargetConstant": "geoTargetConstants/1026165"
+    },
+    "negative": false
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~9059332",
+    "type": "LOCATION",
+    "location": {
+     "geoTargetConstant": "geoTargetConstants/9059332"
+    },
+    "negative": false
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~9059387",
+    "type": "LOCATION",
+    "location": {
+     "geoTargetConstant": "geoTargetConstants/9059387"
+    },
+    "negative": false
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~9059394",
+    "type": "LOCATION",
+    "location": {
+     "geoTargetConstant": "geoTargetConstants/9059394"
+    },
+    "negative": false
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~9059405",
+    "type": "LOCATION",
+    "location": {
+     "geoTargetConstant": "geoTargetConstants/9059405"
+    },
+    "negative": false
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10000150",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "software"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10001471",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "free"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10002901",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "pics"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10004781",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "manufacturer"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10004881",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "pictures"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10004951",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "used"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10005021",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "jobs"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10006920",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "hanger"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10008411",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "portable"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10009881",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "layout"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10013811",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "tutorial"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10018371",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "cheap"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10023311",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "how to"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10028171",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "university"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10028331",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "wholesale"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10035000",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "lingerie"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10040901",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "island"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10041051",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "bin"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10041811",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "photos"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10043840",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "online"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10043991",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "scarf"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10046011",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "organize"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10062061",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "basket"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10062981",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "kentucky"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10063411",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "knoxville"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10063501",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "memphis"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10065111",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "louisville"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10065171",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "chattanooga"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10067151",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "manchester"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10071200",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "calculator"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10083101",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "hiring"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10084581",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "paint"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10087231",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "plastic"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10099241",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "template"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10104356",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "linen"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10105266",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "melamine"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10107091",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "door"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10110710",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "costco"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10118361",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "size"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10123451",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "pax"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10125891",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "kit"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10167151",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "wire"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10169151",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "manufacturers"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10169201",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "sizes"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10172971",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "prefab"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10205881",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "career"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10221287",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "rev a shelf"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10231411",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "doors"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10231431",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "boxes"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10232521",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "plywood"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10237780",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "rod"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10242441",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "addition"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10263351",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "plans"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10274226",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "inserts"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10277421",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "rods"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10286536",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "walmart"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10296420",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "target"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10317231",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "diy"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10319341",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "salary"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10402100",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "freestanding"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10402471",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "wheels"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10408341",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "modular"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10433271",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "rack"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10467431",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "hangers"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10516421",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "EXACT",
+     "text": "closet organizers"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10516431",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "EXACT",
+     "text": "closet organizer"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10518811",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "rubbermaid"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10534991",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "ideas"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10546351",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "trends"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10625041",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "bakers rack"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10625511",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "canister"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10647591",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "build your own"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10667641",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "design tool"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10676306",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "racks"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10676326",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "bins"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10676701",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "ikea"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10698936",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "bracket"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10758590",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "crafting"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10826501",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "armoire"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10837581",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "amazon"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10960670",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "shoe rack"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10960680",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "organizing"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10964371",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "dressers"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~10993986",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "sliding door"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~11043511",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "nursery"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~11128971",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "trend"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~11202566",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "home depot"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~11260501",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "corner"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~11287851",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "brackets"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~11287991",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "organization"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~11358611",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "EXACT",
+     "text": "closet organization"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~11502751",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "huntsville"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~11534980",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "door knob"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~11614731",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "dimension"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~11627141",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "stain"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~11764886",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "cube"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~11816111",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "idea"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~12313250",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "units"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~12471160",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "how to"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~12487867",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "stackable"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~12527956",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "dresser"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~12528156",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "lazy susan"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~12536286",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "dividers"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~12713736",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "tension"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~12720276",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "lowes"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~12743426",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "depth"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~12757386",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "dimensions"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~12852696",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "standing"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~12907660",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "container store"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~13174090",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "floor plan"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~13511100",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "cubes"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~13514006",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "crate and barrel"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~13986896",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "bifold"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~14593861",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "inspiration"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~14601861",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "clothing storage"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~14722572",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "elfa"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~15229362",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "mirror door"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~15837701",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "lowe's"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~15960646",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "pedestal base"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~16412456",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "closetmaid"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~16752091",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "reorganization"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~16831550",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "big lots"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~17359491",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "app"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~17964020",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "layouts"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~19156346",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "stand alone"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~20394332",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "heavy duty"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~20910011",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "rev-a-shelf"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~21349746",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "pocket door"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~21834850",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "john lewis"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~22753626",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "under bed"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~22868951",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "mdf"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~25658121",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "EXACT",
+     "text": "do it yourself"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~25707431",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "rta"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~25886092",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "declutter"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~27126566",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "sterilite"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~27220121",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "locking cabinet"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~38692582",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "foyer"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~43336933",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "menards"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~47435290",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "scullery"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~52653528",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "32mm"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~52672848",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "barn door"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~55943770",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "broom closet"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~80592708",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "EXACT",
+     "text": "closet system"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~87885493",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "underbed"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~88548808",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "EXACT",
+     "text": "closet systems"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~91793264",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "best way to"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~101679309",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "coffee bar"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~102723864",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "premade"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~103635235",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "closet factory"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~106911319",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "bi-fold"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~107653057",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "solid wood"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~135775622",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "arched"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~149296095",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "clean out"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~166240040",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "pre made"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~173304925",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "california closet"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~178582980",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "EXACT",
+     "text": "walk in closet"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~187799756",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "easy closets"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~201542776",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "closets by design"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~260015560",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "3x6"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~413288368",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "pre-made"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~676870085",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "allen roth"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~779686431",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "easy track"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~1466653951",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "closets plus"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~2036469912",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "EXACT",
+     "text": "modular closet systems"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~3598608535",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "wayfair"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~4655404188",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "everbilt"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~6252468508",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "the closet company"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~6696495021",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "allen and roth"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~13838619457",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "artisan custom closets"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~296819238848",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "clothes organizer"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~299411935398",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "canning shelves"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~300023317391",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "shelftrack"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~300912359515",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "style selections"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~304078318783",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "french cleat"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~310095434772",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "easyclosets"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~312939725710",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "shelf track"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~317385391845",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "swing cabinets"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~320054716794",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "can shelf"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~335563391933",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "one day doors"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~356774854526",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "southern closets"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~382072825327",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "inspired closets"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~422354438808",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "clothing separator"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~826518562961",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "closet evolution"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~1433366829339",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "BROAD",
+     "text": "aheaplus"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~1658521385488",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "tailored closet"
+    },
+    "negative": true
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "campaignCriterion": {
+    "resourceName": "customers/8968122786/campaignCriteria/24052252978~2199409804556",
+    "type": "KEYWORD",
+    "keyword": {
+     "matchType": "PHRASE",
+     "text": "up closets"
+    },
+    "negative": true
+   }
+  }
+ ],
+ "groups": [
+  {
+   "resourceName": "customers/8968122786/adGroups/201705434869",
+   "status": "ENABLED",
+   "type": "SEARCH_STANDARD",
+   "id": "201705434869",
+   "name": "Closets",
+   "cpcBidMicros": "10000",
+   "keywords": [
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/201705434869~11447301",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom closets"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/201705434869~14601801",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "closet company"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/201705434869~14601911",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "closet design"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/201705434869~55949070",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom closet design"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/201705434869~55949930",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "walk in closet design"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/201705434869~100748641",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "closet remodel"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/201705434869~201542836",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "closet installation"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/201705434869~342838920",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "luxury closets"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/201705434869~368513340",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "closet builders"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/201705434869~411995528",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom closet systems"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/201705434869~687730731",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "closet installers"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/201705434869~783261912",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom walk in closet"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/201705434869~786112092",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "walk in closet systems"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/201705434869~1139537220",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom closet company"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/201705434869~1514597665",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom closet installation"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/201705434869~1938738999",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "reach in closet systems"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/201705434869~294953149606",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "closet organizer installation"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/201705434869~299701153571",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "closet designers"
+     },
+     "negative": false
+    }
+   ],
+   "ads": [
+    {
+     "resourceName": "customers/8968122786/adGroupAds/201705434869~831055458931",
+     "status": "ENABLED",
+     "ad": {
+      "responsiveSearchAd": {
+       "headlines": [
+        {
+         "text": "Custom Closets Nashville TN",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Free In-Home 3D Closet Design",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Local Nashville Closet Company",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Walk-In & Reach-In Closets",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Closet Design & Installation",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "See Your Closet in 3D First",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "One Honest Price, Upfront",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "No Fake 40% Off Gimmicks",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Family-Owned, Not a Franchise",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Our Own Installers, Not Subs",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Deeper 14″ Shelves, Standard",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Most Closets Done in One Day",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Rated 5.0 Stars on Google",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Lifetime Closet Warranty",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Book Your Free Design Today",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        }
+       ],
+       "descriptions": [
+        {
+         "text": "A designer measures your space, shows it in 3D and quotes one honest price. Free.",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "No 40%-off games. Our everyday price is the real one, and the quote is what you pay.",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Deeper 14″ shelves standard, installed by our own team, most closets in a single day.",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Family-owned since 2012. Walk-ins and reach-ins across Nashville and Middle Tennessee.",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        }
+       ],
+       "path1": "custom-closets",
+       "path2": "nashville"
+      },
+      "resourceName": "customers/8968122786/ads/831055458931",
+      "finalUrls": [
+       "https://nationalclosetco.com/free-design"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "resourceName": "customers/8968122786/adGroups/202208729939",
+   "status": "ENABLED",
+   "type": "SEARCH_STANDARD",
+   "id": "202208729939",
+   "name": "Pantries",
+   "cpcBidMicros": "10000",
+   "keywords": [
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/202208729939~91944190",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "pantry design"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/202208729939~138900820",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom pantry"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/202208729939~355719387",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "pantry remodel"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/202208729939~2098066505",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom pantry shelving"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/202208729939~2401667920",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "walk in pantry design"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/202208729939~299039601543",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "butler pantry cabinets"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/202208729939~300941663497",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom pantry cabinets"
+     },
+     "negative": false
+    }
+   ],
+   "ads": [
+    {
+     "resourceName": "customers/8968122786/adGroupAds/202208729939~831000281457",
+     "status": "ENABLED",
+     "ad": {
+      "responsiveSearchAd": {
+       "headlines": [
+        {
+         "text": "Custom Pantries Nashville TN",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Custom Pantry Shelving",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Walk-In & Butler Pantries",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Pantry Cabinets Built to Fit",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Pull-Outs, Drawers & Shelving",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Built to the Inch, Installed",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "See Your Pantry in 3D First",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Free In-Home 3D Design",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "One Honest Price, Upfront",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "No More Sagging Wire Shelves",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "No Fake 40% Off Gimmicks",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Family-Owned, Not a Franchise",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Our Own Installers, Not Subs",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Rated 5.0 Stars on Google",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Book Your Free Design Today",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        }
+       ],
+       "descriptions": [
+        {
+         "text": "Custom pantries with pull-outs, deep drawers and shelving, built to the inch.",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "We replace sagging builder wire with 3/4-inch furniture board that stays flat and level.",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Free in-home design and one honest price, quoted at the visit. No pressure, no games.",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Walk-in, butler and kitchen pantries across Middle Tennessee. Family-owned since 2012.",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        }
+       ],
+       "path1": "custom-pantry",
+       "path2": "nashville"
+      },
+      "resourceName": "customers/8968122786/ads/831000281457",
+      "finalUrls": [
+       "https://nationalclosetco.com/custom-pantry-nashville"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "resourceName": "customers/8968122786/adGroups/205628134761",
+   "status": "ENABLED",
+   "type": "SEARCH_STANDARD",
+   "id": "205628134761",
+   "name": "Custom Cabinets",
+   "cpcBidMicros": "10000",
+   "keywords": [
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/205628134761~12276651",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom cabinets"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/205628134761~18792696",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom entertainment center"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/205628134761~20943173",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom kitchen cabinets"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/205628134761~21523203",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom cabinetry"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/205628134761~49685771",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "built in cabinets"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/205628134761~282855564",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom built ins"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/205628134761~295009419500",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom bathroom vanity"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/205628134761~295899349170",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom cabinet maker"
+     },
+     "negative": false
+    }
+   ],
+   "ads": [
+    {
+     "resourceName": "customers/8968122786/adGroupAds/205628134761~831135800297",
+     "status": "ENABLED",
+     "ad": {
+      "responsiveSearchAd": {
+       "headlines": [
+        {
+         "text": "Custom Cabinets Nashville TN",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Kitchen Cabinets & Islands",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Custom Bathroom Vanities",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Built-Ins & Media Walls",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Laundry & Mudroom Cabinets",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Cabinets Built to Your Walls",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "No Stock Sizes, No Fillers",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "See Your Room in 3D First",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Free In-Home 3D Design",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "One Honest Price, Upfront",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Installed by Our Own Team",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Family-Owned, Not a Franchise",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Lifetime Cabinet Warranty",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Rated 5.0 Stars on Google",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Book Your Free Design Today",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        }
+       ],
+       "descriptions": [
+        {
+         "text": "Kitchens, vanities, laundry rooms and built-ins drawn to your walls, not stock widths.",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "A designer measures in person and shows the room in 3D with one exact written price.",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Installed by the same team that builds our closets, from first measure to last hinge.",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Free in-home design across Nashville and Middle Tennessee. Family-owned since 2012.",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        }
+       ],
+       "path1": "custom-cabinets",
+       "path2": "nashville"
+      },
+      "resourceName": "customers/8968122786/ads/831135800297",
+      "finalUrls": [
+       "https://nationalclosetco.com/custom-cabinets-nashville"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "resourceName": "customers/8968122786/adGroups/210469725508",
+   "status": "ENABLED",
+   "type": "SEARCH_STANDARD",
+   "id": "210469725508",
+   "name": "Garage, Laundry & Wardrobes",
+   "cpcBidMicros": "10000",
+   "keywords": [
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/210469725508~22550393",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "garage storage cabinets"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/210469725508~481345048",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom built wardrobes"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/210469725508~2920463393",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "garage storage installation"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/210469725508~295010807222",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom built in wardrobe"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/210469725508~295641294439",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom laundry room cabinets"
+     },
+     "negative": false
+    },
+    {
+     "resourceName": "customers/8968122786/adGroupCriteria/210469725508~297549315815",
+     "status": "ENABLED",
+     "keyword": {
+      "matchType": "BROAD",
+      "text": "custom garage cabinets"
+     },
+     "negative": false
+    }
+   ],
+   "ads": [
+    {
+     "resourceName": "customers/8968122786/adGroupAds/210469725508~831000281460",
+     "status": "ENABLED",
+     "ad": {
+      "responsiveSearchAd": {
+       "headlines": [
+        {
+         "text": "Custom Storage Nashville TN",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Garage Cabinets & Storage",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Custom Wardrobes & Laundry",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Built to Fit Your Space",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Reclaim Your Garage Floor",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "See Your Design in 3D First",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Our Own Installers, Not Subs",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Free In-Home 3D Design",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "No Pressure, No Obligation",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "No Fake 40% Off Gimmicks",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Family-Owned, Not a Franchise",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Deeper 14″ Shelves, Standard",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "One Honest Price, Upfront",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Serving All of Middle TN",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Book Your Free Design Today",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        }
+       ],
+       "descriptions": [
+        {
+         "text": "Garage cabinets, laundry rooms and wardrobes designed free and installed by us.",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Cabinets, slatwall and overhead racks that reclaim the floor. One honest price.",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Family-owned Nashville company, not a franchise. See your design in 3D first.",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        },
+        {
+         "text": "Built to the inch, installed by our own team across Middle Tennessee. Free design.",
+         "assetPerformanceLabel": "PENDING",
+         "policySummaryInfo": {
+          "reviewStatus": "REVIEWED",
+          "approvalStatus": "APPROVED"
+         }
+        }
+       ],
+       "path1": "custom-storage",
+       "path2": "nashville"
+      },
+      "resourceName": "customers/8968122786/ads/831000281460",
+      "finalUrls": [
+       "https://nationalclosetco.com/free-design"
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "campaignAssets": [
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/388355805615",
+    "type": "STRUCTURED_SNIPPET",
+    "id": "388355805615",
+    "structuredSnippetAsset": {
+     "header": "Service catalog",
+     "values": [
+      "Walk-In Closets",
+      "Reach-In Closets",
+      "Custom Pantries",
+      "Garage Systems",
+      "Home Offices",
+      "Laundry Rooms",
+      "Mudrooms"
+     ]
+    }
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~388355805615~STRUCTURED_SNIPPET",
+    "fieldType": "STRUCTURED_SNIPPET",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/396374507148",
+    "type": "SITELINK",
+    "id": "396374507148",
+    "finalUrls": [
+     "https://nationalclosetco.com/#process"
+    ],
+    "sitelinkAsset": {
+     "linkText": "How It Works",
+     "description1": "Design, build & install",
+     "description2": "Most installs take one day"
+    }
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~396374507148~SITELINK",
+    "fieldType": "SITELINK",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/396374507151",
+    "type": "SITELINK",
+    "id": "396374507151",
+    "finalUrls": [
+     "https://nationalclosetco.com/#faq"
+    ],
+    "sitelinkAsset": {
+     "linkText": "Common Questions",
+     "description1": "Cost, timeline & warranty",
+     "description2": "Answered straight, no fluff"
+    }
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~396374507151~SITELINK",
+    "fieldType": "SITELINK",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/396374507154",
+    "type": "SITELINK",
+    "id": "396374507154",
+    "finalUrls": [
+     "https://nationalclosetco.com/service-areas"
+    ],
+    "sitelinkAsset": {
+     "linkText": "Areas We Serve",
+     "description1": "Nashville & all of Middle TN",
+     "description2": "Gallatin, Franklin, Brentwood"
+    }
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~396374507154~SITELINK",
+    "fieldType": "SITELINK",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/396374507157",
+    "type": "SITELINK",
+    "id": "396374507157",
+    "finalUrls": [
+     "https://nationalclosetco.com/blog/fake-discounts-65-percent-off"
+    ],
+    "sitelinkAsset": {
+     "linkText": "No 40% Off",
+     "description1": "Why We Don't Do 40% Off",
+     "description2": "The truth about fake sales"
+    }
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~396374507157~SITELINK",
+    "fieldType": "SITELINK",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/396374507160",
+    "type": "SITELINK",
+    "id": "396374507160",
+    "finalUrls": [
+     "https://nationalclosetco.com/#consult"
+    ],
+    "sitelinkAsset": {
+     "linkText": "Free In-Home Design",
+     "description1": "Exact price on the spot",
+     "description2": "No pressure, no obligation"
+    }
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~396374507160~SITELINK",
+    "fieldType": "SITELINK",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/396374507163",
+    "type": "SITELINK",
+    "id": "396374507163",
+    "finalUrls": [
+     "https://nationalclosetco.com/blog/pantry-organization-ideas"
+    ],
+    "sitelinkAsset": {
+     "linkText": "Custom Pantry",
+     "description1": "Pull-outs, jars & baskets",
+     "description2": "Built to fit your kitchen"
+    }
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~396374507163~SITELINK",
+    "fieldType": "SITELINK",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/388170021308",
+    "type": "CALLOUT",
+    "id": "388170021308",
+    "calloutAsset": {
+     "calloutText": "Family-Owned & Operated"
+    }
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~388170021308~CALLOUT",
+    "fieldType": "CALLOUT",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/388170021311",
+    "type": "CALLOUT",
+    "id": "388170021311",
+    "calloutAsset": {
+     "calloutText": "Free In-Home Consultation"
+    }
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~388170021311~CALLOUT",
+    "fieldType": "CALLOUT",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/388170021314",
+    "type": "CALLOUT",
+    "id": "388170021314",
+    "calloutAsset": {
+     "calloutText": "Transparent Pricing"
+    }
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~388170021314~CALLOUT",
+    "fieldType": "CALLOUT",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/388170021317",
+    "type": "CALLOUT",
+    "id": "388170021317",
+    "calloutAsset": {
+     "calloutText": "Closets, Pantries & More"
+    }
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~388170021317~CALLOUT",
+    "fieldType": "CALLOUT",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/388170021320",
+    "type": "CALLOUT",
+    "id": "388170021320",
+    "calloutAsset": {
+     "calloutText": "Serving Middle TN"
+    }
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~388170021320~CALLOUT",
+    "fieldType": "CALLOUT",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/388170021323",
+    "type": "CALLOUT",
+    "id": "388170021323",
+    "calloutAsset": {
+     "calloutText": "Not A Franchise"
+    }
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~388170021323~CALLOUT",
+    "fieldType": "CALLOUT",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/388170021326",
+    "type": "CALLOUT",
+    "id": "388170021326",
+    "calloutAsset": {
+     "calloutText": "Closets to Garages"
+    }
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~388170021326~CALLOUT",
+    "fieldType": "CALLOUT",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/387619322582",
+    "type": "TEXT",
+    "textAsset": {
+     "text": "National Closet Company"
+    },
+    "id": "387619322582"
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~387619322582~BUSINESS_NAME",
+    "fieldType": "BUSINESS_NAME",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/437809197683",
+    "type": "CALL",
+    "id": "437809197683",
+    "callAsset": {
+     "countryCode": "US",
+     "phoneNumber": "(615) 488-3575"
+    }
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~437809197683~CALL",
+    "fieldType": "CALL",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/387615050879",
+    "type": "IMAGE",
+    "imageAsset": {
+     "mimeType": "IMAGE_JPEG",
+     "fullSize": {
+      "url": "https://tpc.googlesyndication.com/simgad/7596577766385174202"
+     }
+    },
+    "id": "387615050879",
+    "name": "_1.instagram - 2026-07-07 11:22:13"
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~387615050879~AD_IMAGE",
+    "fieldType": "AD_IMAGE",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/387615063752",
+    "type": "IMAGE",
+    "imageAsset": {
+     "mimeType": "IMAGE_JPEG",
+     "fullSize": {
+      "url": "https://tpc.googlesyndication.com/simgad/14597650774866548042"
+     }
+    },
+    "id": "387615063752",
+    "name": "_1.9108.instagram - 2026-07-07 11:22:13"
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~387615063752~AD_IMAGE",
+    "fieldType": "AD_IMAGE",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/389020138703",
+    "type": "IMAGE",
+    "imageAsset": {
+     "mimeType": "IMAGE_JPEG",
+     "fullSize": {
+      "url": "https://tpc.googlesyndication.com/simgad/2969370306984258074"
+     }
+    },
+    "id": "389020138703",
+    "name": "Generated image - 2026-07-09 09:59:59_1.9108.098 (2)"
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~389020138703~AD_IMAGE",
+    "fieldType": "AD_IMAGE",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/389020228109",
+    "type": "IMAGE",
+    "imageAsset": {
+     "mimeType": "IMAGE_JPEG",
+     "fullSize": {
+      "url": "https://tpc.googlesyndication.com/simgad/18000988908153756423"
+     }
+    },
+    "id": "389020228109",
+    "name": "Generated image - 2026-07-09 09:59:59.098"
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~389020228109~AD_IMAGE",
+    "fieldType": "AD_IMAGE",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/389020228697",
+    "type": "IMAGE",
+    "imageAsset": {
+     "mimeType": "IMAGE_JPEG",
+     "fullSize": {
+      "url": "https://tpc.googlesyndication.com/simgad/13757251129477315432"
+     }
+    },
+    "id": "389020228697",
+    "name": "Generated image - 2026-07-09 09:59:59_1.9108.098"
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~389020228697~AD_IMAGE",
+    "fieldType": "AD_IMAGE",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/389120219353",
+    "type": "IMAGE",
+    "imageAsset": {
+     "mimeType": "IMAGE_JPEG",
+     "fullSize": {
+      "url": "https://tpc.googlesyndication.com/simgad/15838574335205574330"
+     }
+    },
+    "id": "389120219353",
+    "name": "Free stock image - 2026-07-09 09:53:22.861 (5)"
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~389120219353~AD_IMAGE",
+    "fieldType": "AD_IMAGE",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/389120325586",
+    "type": "IMAGE",
+    "imageAsset": {
+     "mimeType": "IMAGE_JPEG",
+     "fullSize": {
+      "url": "https://tpc.googlesyndication.com/simgad/15838574335205574330"
+     }
+    },
+    "id": "389120325586",
+    "name": "Free stock image - 2026-07-09 09:53:22_1.9108.861 (5)"
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~389120325586~AD_IMAGE",
+    "fieldType": "AD_IMAGE",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/389200054149",
+    "type": "IMAGE",
+    "imageAsset": {
+     "mimeType": "IMAGE_JPEG",
+     "fullSize": {
+      "url": "https://tpc.googlesyndication.com/simgad/233457553114808740"
+     }
+    },
+    "id": "389200054149",
+    "name": "Generated image - 2026-07-09 09:59:59.098 (2)"
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~389200054149~AD_IMAGE",
+    "fieldType": "AD_IMAGE",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/393477622448",
+    "type": "IMAGE",
+    "imageAsset": {
+     "mimeType": "IMAGE_JPEG",
+     "fullSize": {
+      "url": "https://tpc.googlesyndication.com/simgad/3320763532610968608"
+     }
+    },
+    "id": "393477622448",
+    "name": "walkin-before-after_1.jpg"
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~393477622448~AD_IMAGE",
+    "fieldType": "AD_IMAGE",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/393477659969",
+    "type": "IMAGE",
+    "imageAsset": {
+     "mimeType": "IMAGE_JPEG",
+     "fullSize": {
+      "url": "https://tpc.googlesyndication.com/simgad/11204704381534961629"
+     }
+    },
+    "id": "393477659969",
+    "name": "walkin-wide-before-after_1.jpg"
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~393477659969~AD_IMAGE",
+    "fieldType": "AD_IMAGE",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/393477680441",
+    "type": "IMAGE",
+    "imageAsset": {
+     "mimeType": "IMAGE_JPEG",
+     "fullSize": {
+      "url": "https://tpc.googlesyndication.com/simgad/14273783701781686094"
+     }
+    },
+    "id": "393477680441",
+    "name": "walkin-wide-before-after_1.9108.jpg"
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~393477680441~AD_IMAGE",
+    "fieldType": "AD_IMAGE",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/393655081665",
+    "type": "IMAGE",
+    "imageAsset": {
+     "mimeType": "IMAGE_JPEG",
+     "fullSize": {
+      "url": "https://tpc.googlesyndication.com/simgad/4655445040156472422"
+     }
+    },
+    "id": "393655081665",
+    "name": "walkin-before-after_1.9108.jpg"
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~393655081665~AD_IMAGE",
+    "fieldType": "AD_IMAGE",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "campaign": {
+    "resourceName": "customers/8968122786/campaigns/24052252978",
+    "id": "24052252978"
+   },
+   "asset": {
+    "resourceName": "customers/8968122786/assets/396194405483",
+    "type": "IMAGE",
+    "imageAsset": {
+     "mimeType": "IMAGE_JPEG",
+     "fullSize": {
+      "url": "https://tpc.googlesyndication.com/simgad/14573508248959550455"
+     }
+    },
+    "id": "396194405483",
+    "name": "Website image - 2026-07-19 18:31:33.419 (4)"
+   },
+   "campaignAsset": {
+    "resourceName": "customers/8968122786/campaignAssets/24052252978~396194405483~AD_IMAGE",
+    "fieldType": "AD_IMAGE",
+    "status": "ENABLED"
+   }
+  }
+ ],
+ "customerAssets": [
+  {
+   "asset": {
+    "resourceName": "customers/8968122786/assets/437809197683",
+    "type": "CALL",
+    "id": "437809197683",
+    "callAsset": {
+     "countryCode": "US",
+     "phoneNumber": "(615) 488-3575"
+    }
+   },
+   "customerAsset": {
+    "resourceName": "customers/8968122786/customerAssets/437809197683~CALL",
+    "fieldType": "CALL",
+    "status": "ENABLED"
+   }
+  },
+  {
+   "asset": {
+    "resourceName": "customers/8968122786/assets/387614996447",
+    "type": "IMAGE",
+    "imageAsset": {
+     "mimeType": "IMAGE_PNG",
+     "fullSize": {
+      "url": "https://tpc.googlesyndication.com/simgad/9993919426199378091"
+     }
+    },
+    "id": "387614996447",
+    "name": "suggestions.AssetPickerSuggestionCategory.finalUrl - 2026-07-07 11:22:13 (1).png"
+   },
+   "customerAsset": {
+    "resourceName": "customers/8968122786/customerAssets/387614996447~BUSINESS_LOGO",
+    "fieldType": "BUSINESS_LOGO",
+    "status": "ENABLED"
+   }
+  }
+ ],
+ "conversions": [
+  {
+   "resourceName": "customers/8968122786/conversionActions/7676702299",
+   "status": "ENABLED",
+   "type": "WEBPAGE",
+   "category": "SUBMIT_LEAD_FORM",
+   "valueSettings": {
+    "defaultValue": 1,
+    "alwaysUseDefaultValue": false
+   },
+   "countingType": "ONE_PER_CLICK",
+   "attributionModelSettings": {
+    "attributionModel": "GOOGLE_SEARCH_ATTRIBUTION_DATA_DRIVEN"
+   },
+   "name": "Submit lead form",
+   "clickThroughLookbackWindowDays": "90",
+   "phoneCallDurationSeconds": "60",
+   "primaryForGoal": true
+  },
+  {
+   "resourceName": "customers/8968122786/conversionActions/7752567517",
+   "status": "ENABLED",
+   "type": "AD_CALL",
+   "category": "PHONE_CALL_LEAD",
+   "valueSettings": {
+    "defaultValue": 1,
+    "alwaysUseDefaultValue": true
+   },
+   "countingType": "ONE_PER_CLICK",
+   "attributionModelSettings": {
+    "attributionModel": "GOOGLE_SEARCH_ATTRIBUTION_DATA_DRIVEN"
+   },
+   "name": "Calls from ads (30s+)",
+   "clickThroughLookbackWindowDays": "30",
+   "phoneCallDurationSeconds": "30",
+   "primaryForGoal": true
+  },
+  {
+   "resourceName": "customers/8968122786/conversionActions/7752567520",
+   "status": "ENABLED",
+   "type": "WEBPAGE",
+   "category": "PHONE_CALL_LEAD",
+   "valueSettings": {
+    "defaultValue": 1,
+    "alwaysUseDefaultValue": true
+   },
+   "countingType": "ONE_PER_CLICK",
+   "attributionModelSettings": {
+    "attributionModel": "GOOGLE_SEARCH_ATTRIBUTION_DATA_DRIVEN"
+   },
+   "name": "Phone call lead (website click-to-call)",
+   "clickThroughLookbackWindowDays": "30",
+   "phoneCallDurationSeconds": "60",
+   "primaryForGoal": true
+  },
+  {
+   "resourceName": "customers/8968122786/conversionActions/7754737386",
+   "status": "ENABLED",
+   "type": "GOOGLE_ANALYTICS_4_CUSTOM",
+   "category": "DEFAULT",
+   "valueSettings": {
+    "defaultValue": 1,
+    "alwaysUseDefaultValue": false
+   },
+   "countingType": "MANY_PER_CLICK",
+   "attributionModelSettings": {
+    "attributionModel": "GOOGLE_SEARCH_ATTRIBUTION_DATA_DRIVEN"
+   },
+   "name": "National Closet Co (web) booked_consultation",
+   "clickThroughLookbackWindowDays": "90",
+   "phoneCallDurationSeconds": "60",
+   "primaryForGoal": true
+  }
+ ]
+}

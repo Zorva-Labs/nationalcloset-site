@@ -1,6 +1,6 @@
-# Google Ads — a new account, built and paused
+# Google Ads — live in the new account 122-861-0019
 
-**2026-11-30 (Michael):** the campaign was rebuilt in a new account, **122-861-0019**, under the NWD manager 1611228190. It is **paused** until Michael says go. The old account 896-812-2786 stays as it was below, its campaign paused. The BCI split still holds: never run both accounts' campaigns, or this one beside a BCI campaign on the same terms, without splitting the terms first (BCI's only campaign, 3903807644, was paused on 2026-11-30).
+**2026-11-30 (Michael):** the campaign was rebuilt in a new account, **122-861-0019**, under the NWD manager 1611228190. It was switched **on 2026-11-30** (Michael: "Yes, go live"), with BCI's Campaign #1 (24272928147 in 3903807644) checked paused first. The old account 896-812-2786 stays as it was below, its campaign paused. The BCI split still holds: never run both accounts' campaigns, or this one beside a BCI campaign on the same terms, without splitting the terms first (BCI's only campaign, 3903807644, was paused on 2026-11-30).
 
 ## The new account (122-861-0019)
 - **API:** customer `1228610019`, login-customer-id `1611228190`, the NWD set (`~/.ads-nwd-creds.json`, `NWD_GOOGLE_ADS_*`), API v26. Named "National Closet Company". The tag is `AW-18605014154`.
@@ -10,7 +10,7 @@
   - "National Closet Co (web) booked_consultation" (7924324231), imported from GA4 in the UI. GA4 property 539664920 is linked to the account (`googleAdsLinks/16450160214`), so the daily job's Measurement Protocol `booked_consultation` reaches this account too.
   - Calls from ads are counted by Google's own call action (`conversionActions/179`, the goal PHONE_CALL_LEAD / CALL_FROM_ADS). Google refuses to create an `AD_CALL` action over the API, and the UI wizard has no such option on this account.
 - **The site:** `js/main.js` configures both tags (`GADS`), and each conversion fires to every account that has a label for it. The privacy page names both.
-- **Campaign 24585713194 "NCC Search Campaign"** (PAUSED): $130/day, Maximize Clicks with a $14 CPC ceiling, Search only, the five counties by presence, 06:00–24:00, auto-apply off. Built by `scripts/ads-rebuild-1228610019.mjs campaign --apply` from `scripts/ads-snapshot-2026-11-30.json`, then reworked for affordable and luxury by `scripts/ads-affordable-luxury-2026-11-30.mjs`.
+- **Campaign 24585713194 "NCC Search Campaign"** (ENABLED since 2026-11-30): $130/day, Maximize Clicks with a $14 CPC ceiling, Search only, the five counties by presence, 06:00–24:00, auto-apply off. Built by `scripts/ads-rebuild-1228610019.mjs campaign --apply` from `scripts/ads-snapshot-2026-11-30.json`, then reworked for affordable and luxury by `scripts/ads-affordable-luxury-2026-11-30.mjs`.
 - **Six broad-match ad groups (72 keywords), one RSA each:**
 
 | Ad group | Landing page |
@@ -29,9 +29,8 @@
   - the business name;
   - the logo.
   The rebuild script skips them (`LATER`). Add them in the UI, or rerun once verification clears.
-- **Still on the old account:**
-  - The daily guard and cutover (`ads-guard.mjs`, `ads-adgroup-cutover.mjs`) assert 8968122786.
-  - Repoint them before this campaign runs long, or a manual auto-apply change here goes unguarded. Auto-apply is paused here already.
+- **The guard watches both accounts** (2026-11-30). `ads-guard.mjs` asserts the $14 cap, Search only and paused auto-apply on each, and logs each campaign's status. It warns, and changes nothing, if both campaigns are on at once. `ads-adgroup-cutover.mjs` is the old account's alone; it has nothing left to do there.
+- **The monitor's Ads check is on** again (`site.json → monitor.ads` removed). It reads the new account through the manager.
 
 # The old account (896-812-2786) — stopped
 
@@ -54,7 +53,7 @@
 - The landing-page test (`scripts/ads-landing-test.mjs --report/--end`: the homepage against `/free-design`, a second RSA in each closet ad group with the ads rotated evenly) was to be decided about 2026-10-04 and stopped with the campaign; its ads are in the paused old groups.
 
 ## The daily job
-- launchd `com.zorvalabs.ncc-ads-conversions` (07:15 CT, `~/bin/ncc-ads-conversions.sh`, log `~/Library/Logs/ncc-ads-conversions.log`) first runs `git pull --ff-only` in this checkout (it carries on with the local copy if the pull fails), then `scripts/ads-offline-conversions.mjs` (booked consults → GA4 MP `booked_consultation` → Ads import, 70 h window, ledger `ads_conversion_uploads`), `ads-adgroup-cutover.mjs`, `ads-guard.mjs` (restores TARGET_SPEND/$14 cap, Search-only, paused old ad group, paused auto-apply).
+- launchd `com.zorvalabs.ncc-ads-conversions` (07:15 CT, `~/bin/ncc-ads-conversions.sh`, log `~/Library/Logs/ncc-ads-conversions.log`) first runs `git pull --ff-only` in this checkout (it carries on with the local copy if the pull fails), then `scripts/ads-offline-conversions.mjs` (booked consults → GA4 MP `booked_consultation` → Ads import, 70 h window, ledger `ads_conversion_uploads`), `ads-adgroup-cutover.mjs` (old account), `ads-guard.mjs` (both accounts: restores TARGET_SPEND/$14 cap, Search-only, paused auto-apply; the old account's paused old ad group).
 - The guard only pauses and restores settings, so it cannot restart the campaign. The job still runs, for the booked consults of past ad clicks (`CLAUDE.md` → Open items).
 
 ## What Google refuses

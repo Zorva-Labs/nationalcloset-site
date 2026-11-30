@@ -3,6 +3,22 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-11-30 — Google Ads live in 122-861-0019
+- **Asked (Michael):** "Yes, go live" (repoint the daily guard and switch the campaign on).
+- **Checked first:**
+  - BCI's only campaign (24272928147 in 3903807644) is paused.
+  - The new account's billing is approved and auto-tagging is on.
+  - All 72 keywords are approved.
+  - The six ads are in Google's review, so they serve once approved.
+- **Done:**
+  - Campaign 24585713194 is ENABLED. It is serving, in the learning period, at $130/day with the $14 cap.
+  - `scripts/ads-guard.mjs` now guards both accounts and warns if both campaigns are on at once. It was run clean.
+  - The monitor's Ads check is back on (`monitor.ads` removed, roster pushed with `fleet index`).
+  - The docs, CLAUDE.md and site.json are updated.
+- **Still owed:**
+  - The 13 images, the business name and the logo, once Google verifies the advertiser.
+  - A look at the first week's search terms for new negatives.
+
 ## 2026-11-30 — Google Ads: the new account 122-861-0019 built (campaign paused), affordable and luxury ad groups, conversions, pantry form
 - **Asked (Michael):** "do this for me in chrome" (finish the account setup), then "make sure all ads line up with the closet business for affordable and luxury closets and cabinets. use negative keywords that won't hurt the positive keywords. setup all conversion tracking and all the landing pages as needed per ad."
 - **The account:** Michael's account setup was finished in Chrome, and he entered the card himself. The account is linked under the NWD manager 1611228190 and named "National Closet Company".

@@ -13,7 +13,8 @@ Newest first. One entry per session that changed this repo: what changed, why, w
   - **`/api/pv-event`** answers 204 (Cloe's beacon got a 404).
   - **Gallery:** `blog-large-walkin` and `blog-3d-design-result` are captioned "Illustration" and are out of the "Real projects" filter.
   - **Postmaster Tools:** nationalclosetco.com added under michael@nashvilleswebdesign.com; verified at once.
-  - **Google Ads 122-861-0019:** customer data terms accepted and Enhanced conversions on through the Google tag. `scripts/ads-landing-pages-1228610019.mjs` moves the Garage, Laundry & Wardrobes and the Luxury Closets RSAs to the new pages (it refuses until both answer 200).
+  - **Google Ads 122-861-0019:** customer data terms accepted and Enhanced conversions on through the Google tag. `scripts/ads-landing-pages-1228610019.mjs` moved the Garage, Laundry & Wardrobes and the Luxury Closets RSAs from `/free-design` to the new pages once both answered 200 (applied; the two ads go back through Google's review).
+  - **Deploy:** Cloudflare refused the Functions publish three times ("Unknown internal error", during a Workers incident on its status page); the functions bundle compiled locally, and the next retry went through. `site-kit submit`: 65 changed URLs to IndexNow, the sitemap to Search Console and Bing.
 - **Left on purpose:** `site.json → serviceArea` stays false (Michael's exemption of 2026-11-18). Cloe's own Anthropic key needs a Console workspace and key made by Michael. GBP products need photo uploads.
 - **Still owed:**
   - **Search terms:** review them around 2026-12-07.

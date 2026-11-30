@@ -3,6 +3,60 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-11-30 — Copy: site-kit check's FAQ and Content repeats cleared; 19 city pages rewritten
+- **Asked:** clear the FAQ and Content warnings by rewriting copy so no page reads as a template with the name swapped. City pages first, each written from what is true of that city.
+- **Before:** 61 sentences of 10 words or more repeated across content pages, and FAQ questions repeated across city, competitor and service pages. `closet-cases.html` had no FAQ.
+- **After:**
+  - `site-kit check`: FAQ is clean.
+  - Content has one repeat left (below) and the old "no src/facts.md" note.
+  - `chunks.mjs nationalcloset`: 62 of 62 content pages clean.
+  - Em-dash warnings fell from 57 pages to 32.
+- **City pages (all 19 `custom-closets-*.html`):**
+  - The shared intro, the eight-item services list, the "why choose us" list, the "How it works" paragraph, the in-prose FAQ copy and the nine-question template accordion are gone.
+  - Each page now has three sections under question headings (75–300 words, paragraphs under 120), its own nearby-towns line, its own figure caption and meta description, and five FAQs about that town.
+  - Content is built from real facts: the drive from Red River Road, neighborhoods and roads, county lines, and which spaces we have built or designed there.
+  - Built-or-designed facts come from a SELECT-only read of the CRM D1: cities and space types only, with no names or addresses.
+  - Towns with no job yet say so plainly. Examples:
+    - Gallatin's finished master closets, pantries, storage wall, shoe tower and laundry.
+    - Lebanon's five-closet job and the bonus room that became a walk-in.
+    - Mt. Juliet's walk-in and closet-plus-pantry.
+    - The Antioch walk-in that replaced collapsed wire.
+    - The Smyrna small walk-in.
+    - Thompson's Station (Franklin and Spring Hill pages).
+    - Springfield and Cottontown (White House page).
+    - Hartsville (Gallatin page).
+    - Designs measured in Brentwood, Franklin, Hendersonville, Nashville and White House.
+  - The old accordion's "Do you offer financing? Yes…" is gone.
+  - Content is wrapped in `<main id="main">` (it was missing, so the hero/title check read "nav + h1").
+  - The figure image has `width`/`height`.
+  - The TL;DRs in `tldr.json` are unchanged.
+- **FAQ repeats:**
+  - **Competitor pages:** each question is re-aimed at its own brand: location, worth-it, difference, payments and cost.
+  - **Payments wording:** "How do payments work if I choose you?" now opens with "There's no financing" on the California Closets page.
+  - **ClosetMaid:** asks about replacing an existing wire system. The answer is walls as-is: the customer takes the wire out and patches first.
+  - **Single-question rewrites:** `custom-cabinets-nashville`, `custom-pantry-nashville`, `faq.html` (Costco), and the posts `california-closets-cost`, `custom-closet-cost`, `pantry-organization-ideas`, `custom-pantry-design`, `fraley-…` and `keith-irena-…`.
+- **`closet-cases.html`:**
+  - Five FAQs about the blog itself: which posts are real jobs, who writes it, and why there are no prices.
+  - Four card headings retitled so they no longer repeat the posts' own titles.
+- **Sitewide lines:**
+  - The form-success text on 38 pages (and the two new ad landing pages) was "…Prefer to lock in a time now?", a self-booking leftover. It now reads "Thanks. Your request reached us." `js/main.js` still adds the "We'll text you…" line.
+  - The "Everything you might be wondering…" FAQ lead is removed from 31 pages.
+- **Competitor pages, per page:**
+  - The materials, "one honest price", services-sentence and closing sentences are rewritten for each page.
+  - The before-and-after captions name their own job.
+  - Source lists re-cited as publisher, title and year.
+  - The table cell is now "50% / 25% / 25%, no interest".
+- **Posts:** `affordable-custom-closet-company` said "paid by check". It now says online or by check, since Stripe is back as of 11-16.
+- **Pipeline:** `stage4.py` re-synced `index.html`'s inline stylesheet with `css/styles.css` (the crumb rules), as the manual says it must.
+- **Still owed, out of this change's reach:**
+  - `blog/garage-storage-systems-guide.html` and `blog/walk-in-closet-design-ideas.html` still share the "Everything you might be wondering…" lead. Both were held for another change; drop that line from both.
+  - `gallery.html` keeps the old form-success line ("Prefer to lock in a time now?").
+  - Shared pictures, which are image work:
+    - `hero-closet` appears on 20 pages, including all 19 city pages.
+    - `blog-fraley-closet` appears twice on the competitor pages and on 14 pages in all.
+  - The TL;DR still renders as a box, and `src/facts.md` doesn't exist.
+  - The em-dash warnings are on the 32 pages listed by check.
+
 ## 2026-11-30 — Shane Gillespie added as a sales consultant
 - **Asked (Michael):** "add Shane Gillespie - 615-439-4448 - shane@candmcabinets.com as a sales consultant in the crm".
 - **CRM:** team member #11 "Shane Gillespie", title "Sales Consultant", shane@candmcabinets.com, 615-439-4448, added through `/api/team` (so the activity log has it), and a `sales` login (`crm/setup-admin.mjs --role sales`, display name set to his name). Sign-in checked live. The password went to Michael to hand over and is not kept in `~/.env`. His calendar link is made the first time someone opens it on `/crm/team`.

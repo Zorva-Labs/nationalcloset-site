@@ -8,6 +8,7 @@ Newest first. One entry per session that changed this repo: what changed, why, w
 - **CRM:** team member #11 "Shane Gillespie", title "Sales Consultant", shane@candmcabinets.com, 615-439-4448, added through `/api/team` (so the activity log has it), and a `sales` login (`crm/setup-admin.mjs --role sales`, display name set to his name). Sign-in checked live. The password went to Michael to hand over and is not kept in `~/.env`. His calendar link is made the first time someone opens it on `/crm/team`.
 - **Not done:** no pay note (none given), not added to Gusto (not asked), no calendar link sent.
 - **Still owed:** Michael hands Shane his CRM password.
+- **Also (Michael: "Yes, fix it"):** Alexander Paul Baker's login showed the display name "alexbaker.tx" (what `setup-admin.mjs` makes from the email); set to his full name in `admin_users`.
 
 ## 2026-11-30 — Business Profile: new description, texting number (615) 488-3575
 - **Asked (Michael):** "Yes, fix both" (the two items left on the listing by the phone change below).

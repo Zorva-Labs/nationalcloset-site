@@ -3,6 +3,19 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-11-30 — Google Ads: the site's photos and logo uploaded to 122-861-0019; images, name and logo wait on Google
+- **Asked (Michael):** "grab the images from the site and logo as well. take care of everything".
+- **Done:**
+  - 12 crops of real jobs and one 3D design render (`scripts/ads-images/`) and the logo on white are in the account's asset library. They were uploaded by `scripts/ads-images-1228610019.mjs --apply`.
+  - None of the generated pictures were used, and no collage with text over it.
+- **Refused by Google:**
+  - Image links over the API, at campaign, ad group and account level (`UNSUPPORTED_FIELD_TYPE`). The UI has no Image asset on this account yet either.
+  - The business name and logo, which need advertiser verification (`CUSTOMER_NOT_VERIFIED`).
+- **Waiting on Michael:**
+  - Advertiser verification: the organization, D-U-N-S and affiliation. The ads disclose "funded by Nashville's Web Design".
+  - Accepting the Call and Messaging Ads Terms, which the call asset needs.
+  - After those, rerun the script to link the name and logo, and attach the images in the UI once Google offers them.
+
 ## 2026-11-30 — Google Ads live in 122-861-0019
 - **Asked (Michael):** "Yes, go live" (repoint the daily guard and switch the campaign on).
 - **Checked first:**

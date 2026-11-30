@@ -24,11 +24,12 @@
 
   Every ad line is a claim the site makes: affordable (no franchise royalties, three payments) and luxury (islands, lighting, wood-grain and premium finishes, inset doors, brass hardware). There are no prices and no phone number in the ads.
 - **184 negatives.** The 2026-11-30 pass took out the ones that blocked our own keywords: island, rack, racks, free, scullery, coffee bar, heavy duty and stain. "Free" became phrase negatives (for free, free printable, free shelving) so that "free design" and "free consultation" still match. The script refuses any negative that would block a keyword or one of the searches listed in it (its `WANTED` list).
-- **Owed, refused by Google until the advertiser is verified:**
-  - the 13 images (`AD_IMAGE`);
-  - the business name;
-  - the logo.
-  The rebuild script skips them (`LATER`). Add them in the UI, or rerun once verification clears.
+- **Images, logo and business name (2026-11-30):** these are not on the ads yet.
+  - **The library:** `scripts/ads-images-1228610019.mjs` cut 12 pictures from the site's real jobs into `scripts/ads-images/` and put them in the account's asset library as "NCC …". The pictures are the Fraleys' pantry and closet, Keith & Irena's office wall, a reach-in after, a pantry after and one 3D design render, landscape, square and portrait.
+  - **What was left out:** the generated pictures, the before/after collages with labels on them, the old account's 13 images (mostly stock and generated) and the truck (it shows a phone number). The logo is `img/ncc-logo.png` on white ("NCC logo square").
+  - **Images:** Google refuses `AD_IMAGE` links over the API at every level (`UNSUPPORTED_FIELD_TYPE`), and the UI offers no Image asset on this account yet. Attach the library pictures once it does: Assets → + → Image → Asset library.
+  - **Business name and logo:** these need **advertiser verification** (`CUSTOMER_NOT_VERIFIED`; Admin → Policy → Account → Advertiser verification). Verification asks for the organization's details, its D-U-N-S and proof of affiliation. The disclosure now reads "Ads funded by Nashville's Web Design", the payments profile. Rerun the script after verification and it links both.
+- **Call and Messaging Ads Terms:** these are not accepted on this account yet. The UI says they must be accepted to create or edit call assets.
 - **The guard watches both accounts** (2026-11-30). `ads-guard.mjs` asserts the $14 cap, Search only and paused auto-apply on each, and logs each campaign's status. It warns, and changes nothing, if both campaigns are on at once. `ads-adgroup-cutover.mjs` is the old account's alone; it has nothing left to do there.
 - **The monitor's Ads check is on** again (`site.json → monitor.ads` removed). It reads the new account through the manager.
 

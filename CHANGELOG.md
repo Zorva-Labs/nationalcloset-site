@@ -3,6 +3,14 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-11-30 — Google Ads: NCC's Business Profile is the location asset
+- **Asked (Michael):** "Yes, accept and link". Then "it didnt send" (the owner invitation to michael@).
+- **Done:**
+  - Removed the old location set 9144122730 (NWD and Paich Tax listings) and unlinked michael@nashvilleswebdesign.com's Business Profile from Ads. Ads allows one link, and that one blocked NCC's.
+  - Asked to link zorvalabs@gmail.com, the account that owns NCC's listing (Assets → + Location → Request access), and approved it as zorvalabs@ in Business Profile Manager → Linked accounts.
+  - New location set 9143814293, filtered to "National Closet Company", linked account-wide. It synced one location: NCC (`ChIJhxwNszEGaqwRqWPjnfc_iUE`). Campaign 24585713194 now shows NCC's address and reviews with its ads.
+- **Still owed:** nothing for this. The pending owner invitation to michael@ can be left or withdrawn.
+
 ## 2026-11-30 — Business Profile: michael@nashvilleswebdesign.com invited as an owner
 - **Asked (Michael):** add michael@nashvilleswebdesign.com as an admin on the Business Profile; "try under zorva labs".
 - **Done:** hello@ manages no listing. The NCC profile (location 15109366912857529732, verified) sits under zorvalabs@gmail.com (owner) and michael@elopementsinc.com (primary owner). From zorvalabs@: Business Profile settings → People and access → Add, michael@nashvilleswebdesign.com as Owner. The invitation is sent and pending.

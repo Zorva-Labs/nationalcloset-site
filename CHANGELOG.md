@@ -3,6 +3,11 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-11-30 — Google Ads: product-led copy in all six ads
+- **Asked (Michael):** "change all of the ads to be more like ads from california closets. more about the products, closets, pantries, cabinets, luxury and affordable options".
+- **Done:** `scripts/ads-product-copy-1228610019.mjs --apply` rewrote the 15 headlines and 4 descriptions of every RSA in campaign 24585713194. The national-brand style: what goes in the space and the finishes and hardware it comes in. Luxury: islands, glass fronts, lighting, jewelry and valet drawers, shoe walls. Affordable: reach-in and walk-in systems, double-hang, white or wood-grain. Pantries: walk-in and butler's, pull-outs, baskets, spice. Cabinets: kitchens, islands, vanities, built-ins and media walls; Shaker, inset or flat-panel doors; brass, black or nickel hardware. Garage: cabinets, overhead racks, slatwall, workbenches; also laundry, mudroom and wardrobes. All of it is plus the free in-home 3D design. The contrarian lines ("no fake 40% off", "not a franchise", "not subs") are gone. The words are ours; no competitor's name or wording. Every claim is checked against the site: no prices, no phone number, no Murphy beds. Final URLs and paths are unchanged. Google approved all six the same hour; ad strength was recalculating.
+- **Still owed:** read ad strength and the first week's search terms.
+
 ## 2026-11-30 — Google Ads: every asset Google allows on the campaign; wrong locations unlinked
 - **Asked (Michael):** "is everything done and ready? all assets are being used, as many links and images as can be used".
 - **Done:**

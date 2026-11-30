@@ -22,7 +22,7 @@
 | Garage, Laundry & Wardrobes | `/free-design` |
 | Custom Cabinets | `/custom-cabinets-nashville` |
 
-  Every ad line is a claim the site makes: affordable (no franchise royalties, three payments) and luxury (islands, lighting, wood-grain and premium finishes, inset doors, brass hardware). There are no prices and no phone number in the ads.
+  Every ad line is a claim the site makes. Since 2026-11-30 the copy is product-led, in the style of the national closet brands (Michael): what goes in each space, the finishes and hardware, affordable to luxury, and the free in-home 3D design. The text is in `scripts/ads-product-copy-1228610019.mjs`, which rewrites all six RSAs in place, refuses a line over Google's length, a price, a phone number or a competitor's name, and validates unless given `--apply`. There are no prices and no phone number in the ads.
 - **184 negatives.** The 2026-11-30 pass took out the ones that blocked our own keywords: island, rack, racks, free, scullery, coffee bar, heavy duty and stain. "Free" became phrase negatives (for free, free printable, free shelving) so that "free design" and "free consultation" still match. The script refuses any negative that would block a keyword or one of the searches listed in it (its `WANTED` list).
 - **Images, logo and business name (2026-11-30):** the name and logo are on the campaign; the images are not.
   - **The library:** `scripts/ads-images-1228610019.mjs` cut 12 pictures from the site's real jobs into `scripts/ads-images/` and put them in the account's asset library as "NCC …". The pictures are the Fraleys' pantry and closet, Keith & Irena's office wall, a reach-in after, a pantry after and one 3D design render, landscape, square and portrait.

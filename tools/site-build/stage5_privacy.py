@@ -11,7 +11,7 @@ Every sentence is something the code does. Change the page when the code changes
   contracts, invoices, files             functions/api/public/contract/, invoice/ (Stripe or check), R2 FILES
   the tags                               js/main.js track(), user_data; scripts/ads-offline-conversions.mjs (docs/tracking.md)
   the edge log and the beacon            functions/_middleware.js (ALLOWED_COUNTRIES), /api/pv-time (docs/traffic.md)
-  the cookie names                       G-EJEDXZZWJN (the gtag loader in every page), AW-18306256681 (js/main.js GADS_ID), the pixel
+  the cookie names                       G-EJEDXZZWJN (the gtag loader in every page), AW-18605014154 and AW-18306256681 (js/main.js GADS), the pixel
   Cloudflare Web Analytics               injected by Cloudflare on the live domain, allowed by _headers' CSP (not in the repo)
   browser storage                        js/main.js ncc_attr (localStorage)
 """
@@ -54,7 +54,7 @@ body = '<article>\n' + phero(
 
       <h2>Google and Meta</h2>
       <p>The site runs Google Analytics, the Google Ads tag and the Meta Pixel. They see the pages you view, and they&rsquo;re told when you tap to call or text, when you get a ballpark price, and when a request is saved. When a request is saved, the page also gives the Google tag your email, phone number and name, for Google Ads&rsquo; enhanced conversions, which match a request to the ad click behind it. When we book your design visit, we report it to Google Analytics against your visit, so Google Ads can count it if an ad brought you.</p>
-      <p>Each of them sets cookies of its own. Google Analytics (<code>G-EJEDXZZWJN</code>) sets <code>_ga</code> and <code>_ga_EJEDXZZWJN</code>; the Google Ads tag (<code>AW-18306256681</code>) sets <code>_gcl_au</code>, and <code>_gcl_aw</code> after a click on one of our ads; the Meta Pixel sets <code>_fbp</code>, and <code>_fbc</code> after a click on a Facebook or Instagram ad. Google handles its data under <a {A} href="https://policies.google.com/privacy">its privacy policy</a> and Meta under <a {A} href="https://www.facebook.com/privacy/policy/">its own</a>. <a {A} href="https://tools.google.com/dlpage/gaoptout">Google&rsquo;s opt-out add-on</a> turns off Google Analytics, and blocking this site&rsquo;s cookies in your browser limits all three.</p>
+      <p>Each of them sets cookies of its own. Google Analytics (<code>G-EJEDXZZWJN</code>) sets <code>_ga</code> and <code>_ga_EJEDXZZWJN</code>; the Google Ads tags (<code>AW-18605014154</code> and <code>AW-18306256681</code>) set <code>_gcl_au</code>, and <code>_gcl_aw</code> after a click on one of our ads; the Meta Pixel sets <code>_fbp</code>, and <code>_fbc</code> after a click on a Facebook or Instagram ad. Google handles its data under <a {A} href="https://policies.google.com/privacy">its privacy policy</a> and Meta under <a {A} href="https://www.facebook.com/privacy/policy/">its own</a>. <a {A} href="https://tools.google.com/dlpage/gaoptout">Google&rsquo;s opt-out add-on</a> turns off Google Analytics, and blocking this site&rsquo;s cookies in your browser limits all three.</p>
 
       <h2>Our own visit log</h2>
       <p>For every page a visitor in the United States opens, the site notes the page, the site or ad that sent them, any campaign tags, and the state and country their connection is in. No IP address is stored there, and nothing that names anyone. The page also reports how many seconds it stayed open.</p>

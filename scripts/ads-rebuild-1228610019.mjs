@@ -27,7 +27,7 @@ import path from 'node:path';
 
 const [, , STEP = 'status'] = process.argv;
 const APPLY = process.argv.includes('--apply');
-const CUSTOMER = '1228610019', MANAGER = '1611228190', API = 'https://googleads.googleapis.com/v24';
+const CUSTOMER = '1228610019', MANAGER = '1611228190', API = 'https://googleads.googleapis.com/v26';
 const C = `customers/${CUSTOMER}`;
 const snap = JSON.parse(fs.readFileSync(new URL('./ads-snapshot-2026-11-30.json', import.meta.url), 'utf8'));
 
@@ -72,12 +72,15 @@ if (STEP === 'status') {
 
 if (STEP === 'conversions') {
   const have = await existingConv();
-  const ops = CONV.filter((c) => !have[c.name]).map((c) => ({
+  // Google refuses AD_CALL creation over the API (requestError UNKNOWN on every
+  // shape, 2026-11-30): "Calls from ads (30s+)" is made in the Ads UI instead
+  // (Goals → Conversions → New → Phone calls → Calls from ads, 30 s, one per click).
+  for (const c of CONV) if (c.type === 'AD_CALL' && !have[c.name]) console.log(`  "${c.name}" must be made in the Ads UI (the API refuses AD_CALL)`);
+  const ops = CONV.filter((c) => !have[c.name] && c.type !== 'AD_CALL').map((c) => ({
     create: {
       name: c.name, type: c.type, category: c.category, status: 'ENABLED', primaryForGoal: true,
       countingType: c.countingType, clickThroughLookbackWindowDays: c.clickThroughLookbackWindowDays,
       valueSettings: c.valueSettings, attributionModelSettings: { attributionModel: c.attributionModelSettings.attributionModel },
-      ...(c.type === 'AD_CALL' ? { phoneCallDurationSeconds: c.phoneCallDurationSeconds } : {}),
     },
   }));
   console.log(`${APPLY ? 'APPLY' : 'validate only'}: create ${ops.length} conversion actions${ops.length ? ': ' + ops.map((o) => o.create.name).join(', ') : ''}`);
@@ -95,8 +98,12 @@ if (STEP !== 'campaign') throw new Error('step is status | conversions | campaig
 const NAME = snap.campaign.campaign.name;
 if ((await gaql(`SELECT campaign.id FROM campaign WHERE campaign.name = '${NAME}' AND campaign.status != 'REMOVED'`)).length) throw new Error(`"${NAME}" already exists here; already applied?`);
 const conv = await existingConv();
+// "Calls from ads" can't be made over the API or in the new conversions UI: Google
+// makes the account's own once a call asset reports calls. Until it exists, the
+// call asset reports to the account-level call conversion; the call-conversion
+// step afterwards renames it "Calls from ads (30s+)" and sets 30 s.
 const callConv = conv['Calls from ads (30s+)'];
-if (!callConv) throw new Error('run the conversions step first: "Calls from ads (30s+)" is missing');
+if (!conv['Submit lead form']) throw new Error('run the conversions step first');
 
 // the rules: no price, no phone number in ad text; Google's limits
 for (const g of snap.groups) for (const ad of g.ads) {
@@ -140,26 +147,37 @@ for (const g of snap.groups) {
 }
 
 const imageData = async (url) => Buffer.from(await (await fetch(url)).arrayBuffer()).toString('base64');
+const made = {}; // one new asset per old asset id, however many places link it
 const newAsset = async (a) => {
-  const rn = `${C}/assets/${tmp--}`, x = { resourceName: rn };
+  if (made[a.id]) return made[a.id];
+  const rn = (made[a.id] = `${C}/assets/${tmp--}`), x = { resourceName: rn };
   if (a.type === 'SITELINK') Object.assign(x, { finalUrls: a.finalUrls, sitelinkAsset: a.sitelinkAsset });
   else if (a.type === 'CALLOUT') x.calloutAsset = a.calloutAsset;
   else if (a.type === 'STRUCTURED_SNIPPET') x.structuredSnippetAsset = a.structuredSnippetAsset;
   else if (a.type === 'TEXT') x.textAsset = a.textAsset;
   else if (a.type === 'IMAGE') Object.assign(x, { name: `${a.name || 'image'} (from 896-812-2786 #${a.id})`, imageAsset: { data: await imageData(a.imageAsset.fullSize.url) } });
-  else if (a.type === 'CALL') x.callAsset = { countryCode: a.callAsset.countryCode, phoneNumber: a.callAsset.phoneNumber, callConversionReportingState: 'USE_RESOURCE_LEVEL_CALL_CONVERSION_ACTION', callConversionAction: callConv.resourceName };
+  else if (a.type === 'CALL') x.callAsset = { countryCode: a.callAsset.countryCode, phoneNumber: a.callAsset.phoneNumber, ...(callConv ? { callConversionReportingState: 'USE_RESOURCE_LEVEL_CALL_CONVERSION_ACTION', callConversionAction: callConv.resourceName } : { callConversionReportingState: 'USE_ACCOUNT_LEVEL_CALL_CONVERSION_ACTION' }) };
   else throw new Error('asset type not handled: ' + a.type);
   ops.push({ assetOperation: { create: x } });
   return rn;
 };
 const counts = {};
+// A new account can't link these yet (2026-11-30): image assets are refused over
+// asset links (UNSUPPORTED_FIELD_TYPE), and the business name and logo need
+// advertiser verification (CUSTOMER_NOT_VERIFIED). Added later, in the UI.
+const LATER = new Set(['AD_IMAGE', 'BUSINESS_NAME', 'BUSINESS_LOGO']);
+const later = {};
+for (const r of [...snap.campaignAssets.map((x) => x.campaignAsset), ...snap.customerAssets.map((x) => x.customerAsset)]) if (LATER.has(r.fieldType)) later[r.fieldType] = (later[r.fieldType] || 0) + 1;
+console.log('  left for later (not allowed in a new account):', JSON.stringify(later));
 for (const r of snap.campaignAssets) {
+  if (LATER.has(r.campaignAsset.fieldType)) continue;
   const rn = await newAsset(r.asset);
   ops.push({ campaignAssetOperation: { create: { campaign: CAMP, asset: rn, fieldType: r.campaignAsset.fieldType } } });
   counts[r.campaignAsset.fieldType] = (counts[r.campaignAsset.fieldType] || 0) + 1;
 }
 const haveCust = new Set((await gaql("SELECT customer_asset.field_type FROM customer_asset WHERE customer_asset.status = 'ENABLED'")).map((x) => x.customerAsset.fieldType));
 for (const r of snap.customerAssets) {
+  if (LATER.has(r.customerAsset.fieldType)) continue;
   if (haveCust.has(r.customerAsset.fieldType)) { console.log(`  account already has a ${r.customerAsset.fieldType} asset; left as is`); continue; }
   const rn = await newAsset(r.asset);
   ops.push({ customerAssetOperation: { create: { asset: rn, fieldType: r.customerAsset.fieldType } } });

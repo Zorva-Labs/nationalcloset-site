@@ -4,13 +4,17 @@
 
   /* ---------- Conversion tracking (GA4 live; Google Ads AW- staged) ----------
      GA4 (G-EJEDXZZWJN) is already loaded in each page's <head>, so track()
-     fires the standard GA4 conversion events immediately. To also fire DIRECT
-     Google Ads conversions (account 896-812-2786), fill in GADS_ID and the
-     per-action labels below — the AW tag then activates automatically. Leave
-     them blank to stay GA4-only (import GA4 conversions into Ads instead). */
-  var GADS_ID = "AW-18306256681";            // Google Ads Conversion ID (account 896-812-2786)
-  var GADS_LABELS = { lead: "UnZvCNvcxMwcEKmejZlE", call: "rm_UCOCV2_AcEKmejZlE" };  // "Submit lead form" + "Phone call lead (website click-to-call)" labels
-  if (typeof gtag === "function" && GADS_ID) { gtag("config", GADS_ID); }
+     fires the standard GA4 conversion events immediately, and the same moment
+     fires a direct Google Ads conversion to every account in GADS below. */
+  // One entry per Ads account; each conversion goes to every account listed.
+  // 122-861-0019 runs the campaign since 2026-11-30; 896-812-2786 (paused) is kept
+  // so its own conversion history stays whole. Labels: "Submit lead form" (lead),
+  // "Phone call lead (website click-to-call)" (call).
+  var GADS = [
+    { id: "AW-18605014154", labels: { lead: "5eEKCJvPzcIdEIr5x6dF", call: "J-GmCJ7PzcIdEIr5x6dF" } },  // 122-861-0019
+    { id: "AW-18306256681", labels: { lead: "UnZvCNvcxMwcEKmejZlE", call: "rm_UCOCV2_AcEKmejZlE" } }   // 896-812-2786
+  ];
+  if (typeof gtag === "function") { GADS.forEach(function (a) { gtag("config", a.id); }); }
 
   /* ---------- Lead attribution ----------
      Where the lead came from has to be read off the LANDING url and carried
@@ -114,10 +118,13 @@
   function track(eventName, params, adsKey, adsParams) {
     if (typeof gtag === "function") {
       try { gtag("event", eventName, params || {}); } catch (e) {}
-      if (GADS_ID && adsKey && GADS_LABELS[adsKey]) {
-        var c = { send_to: GADS_ID + "/" + GADS_LABELS[adsKey] };
-        if (adsParams) { for (var k in adsParams) { if (Object.prototype.hasOwnProperty.call(adsParams, k)) c[k] = adsParams[k]; } }
-        try { gtag("event", "conversion", c); } catch (e) {}
+      if (adsKey) {
+        var sendTo = GADS.filter(function (a) { return a.labels[adsKey]; }).map(function (a) { return a.id + "/" + a.labels[adsKey]; });
+        if (sendTo.length) {
+          var c = { send_to: sendTo };
+          if (adsParams) { for (var k in adsParams) { if (Object.prototype.hasOwnProperty.call(adsParams, k)) c[k] = adsParams[k]; } }
+          try { gtag("event", "conversion", c); } catch (e) {}
+        }
       }
     }
     var fb = FB_EVENTS[eventName];

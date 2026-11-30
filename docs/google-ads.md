@@ -1,4 +1,39 @@
-# Google Ads — stopped
+# Google Ads — a new account, built and paused
+
+**2026-11-30 (Michael):** the campaign was rebuilt in a new account, **122-861-0019**, under the NWD manager 1611228190. It is **paused** until Michael says go. The old account 896-812-2786 stays as it was below, its campaign paused. The BCI split still holds: never run both accounts' campaigns, or this one beside a BCI campaign on the same terms, without splitting the terms first (BCI's only campaign, 3903807644, was paused on 2026-11-30).
+
+## The new account (122-861-0019)
+- **API:** customer `1228610019`, login-customer-id `1611228190`, the NWD set (`~/.ads-nwd-creds.json`, `NWD_GOOGLE_ADS_*`), API v26. Named "National Closet Company". The tag is `AW-18605014154`.
+- **Conversions, all primary:**
+  - "Submit lead form" (7924311963, label `5eEKCJvPzcIdEIr5x6dF`).
+  - "Phone call lead (website click-to-call)" (7924311966, `J-GmCJ7PzcIdEIr5x6dF`).
+  - "National Closet Co (web) booked_consultation" (7924324231), imported from GA4 in the UI. GA4 property 539664920 is linked to the account (`googleAdsLinks/16450160214`), so the daily job's Measurement Protocol `booked_consultation` reaches this account too.
+  - Calls from ads are counted by Google's own call action (`conversionActions/179`, the goal PHONE_CALL_LEAD / CALL_FROM_ADS). Google refuses to create an `AD_CALL` action over the API, and the UI wizard has no such option on this account.
+- **The site:** `js/main.js` configures both tags (`GADS`), and each conversion fires to every account that has a label for it. The privacy page names both.
+- **Campaign 24585713194 "NCC Search Campaign"** (PAUSED): $130/day, Maximize Clicks with a $14 CPC ceiling, Search only, the five counties by presence, 06:00–24:00, auto-apply off. Built by `scripts/ads-rebuild-1228610019.mjs campaign --apply` from `scripts/ads-snapshot-2026-11-30.json`, then reworked for affordable and luxury by `scripts/ads-affordable-luxury-2026-11-30.mjs`.
+- **Six broad-match ad groups (72 keywords), one RSA each:**
+
+| Ad group | Landing page |
+|---|---|
+| Closets | `/free-design` |
+| Luxury Closets | `/free-design` |
+| Affordable Closets | `/custom-closet-cost-nashville` |
+| Pantries | `/custom-pantry-nashville` (it has its own form since 2026-11-30) |
+| Garage, Laundry & Wardrobes | `/free-design` |
+| Custom Cabinets | `/custom-cabinets-nashville` |
+
+  Every ad line is a claim the site makes: affordable (no franchise royalties, three payments) and luxury (islands, lighting, wood-grain and premium finishes, inset doors, brass hardware). There are no prices and no phone number in the ads.
+- **184 negatives.** The 2026-11-30 pass took out the ones that blocked our own keywords: island, rack, racks, free, scullery, coffee bar, heavy duty and stain. "Free" became phrase negatives (for free, free printable, free shelving) so that "free design" and "free consultation" still match. The script refuses any negative that would block a keyword or one of the searches listed in it (its `WANTED` list).
+- **Owed, refused by Google until the advertiser is verified:**
+  - the 13 images (`AD_IMAGE`);
+  - the business name;
+  - the logo.
+  The rebuild script skips them (`LATER`). Add them in the UI, or rerun once verification clears.
+- **Still on the old account:**
+  - The daily guard and cutover (`ads-guard.mjs`, `ads-adgroup-cutover.mjs`) assert 8968122786.
+  - Repoint them before this campaign runs long, or a manual auto-apply change here goes unguarded. Auto-apply is paused here already.
+
+# The old account (896-812-2786) — stopped
 
 **Google Ads stopped 2026-09-22** (Michael): campaign 24052252978 is paused, and closets and pantries are advertised from Blair Custom Interiors' account now (`~/blaircustominteriors-site/CLAUDE.md` → Google Ads). The two companies are affiliated and must never bid on the same terms at once: never re-enable it without splitting the terms with BCI first. Checked 2026-09-25: paused, no clicks in the last seven days. The rest of this file is the account as it ran.
 

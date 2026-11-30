@@ -76,10 +76,17 @@
     "ga4Property": "539664920",
     "ga4Measurement": "G-EJEDXZZWJN",
     "gsc": "sc-domain:nationalclosetco.com",
-    "adsCustomerId": "8968122786",
-    "adsConversionId": "AW-18306256681",
+    "adsCustomerId": "1228610019",
+    "adsConversionId": "AW-18605014154",
     "businessProfile": "ChIJhxwNszEGaqwRqWPjnfc_iUE",
-    "notes": "GA4 property lives under the Elopements Inc account (readable with the NWD OAuth token); Ads account is NOT under the Elopements manager — login-customer-id 8968122786; conversion labels: form UnZvCNvcxMwcEKmejZlE, click-to-call rm_UCOCV2_AcEKmejZlE, calls-from-ads 7752567517; key events booked_consultation/generate_lead/contact; MP secret NCC_GA4_MP_SECRET"
+    "notes": "Ads since 2026-11-30: 1228610019 under the NWD manager 1611228190 (NWD creds, API v26); conversions form 5eEKCJvPzcIdEIr5x6dF, click-to-call J-GmCJ7PzcIdEIr5x6dF, GA4 booked_consultation imported (7924324231), calls from ads by Google's system action 179; GA4 linked (googleAdsLinks/16450160214). The old account 8968122786 (login-customer-id 8968122786, GOOGLE_ADS_* creds): form UnZvCNvcxMwcEKmejZlE, click-to-call rm_UCOCV2_AcEKmejZlE, calls-from-ads 7752567517. js/main.js loads both tags. GA4 property lives under the Elopements Inc account (readable with the NWD OAuth token); key events booked_consultation/generate_lead/contact; MP secret NCC_GA4_MP_SECRET",
+    "adsLoginCustomerId": "1611228190",
+    "adsCampaign": "24585713194 (paused)",
+    "adsOld": {
+      "customerId": "8968122786",
+      "conversionId": "AW-18306256681",
+      "campaign": "24052252978 (paused)"
+    }
   },
   "meta": {
     "pixelId": "904015652453670",
@@ -124,7 +131,7 @@
   },
   "monitor": {
     "loginApi": "/api/auth/login",
-    "notes": "The CRM login is /api/auth/login; an agency password logs in as the first admin user (2026-10-09). ads false 2026-10-09: the Ads account (8968122786) is not under our manager; Michael: ignore National Closet ad access.",
+    "notes": "The CRM login is /api/auth/login; an agency password logs in as the first admin user (2026-10-09). ads false 2026-10-09: the Ads account (8968122786) is not under our manager; Michael: ignore National Closet ad access. 2026-11-30: the new account 1228610019 is under the manager; ads stays false while its campaign is paused.",
     "ads": false
   },
   "assistant": {

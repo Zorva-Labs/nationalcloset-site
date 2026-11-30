@@ -3,6 +3,31 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-11-30 — Google Ads: the new account 122-861-0019 built (campaign paused), affordable and luxury ad groups, conversions, pantry form
+- **Asked (Michael):** "do this for me in chrome" (finish the account setup), then "make sure all ads line up with the closet business for affordable and luxury closets and cabinets. use negative keywords that won't hurt the positive keywords. setup all conversion tracking and all the landing pages as needed per ad."
+- **The account:** Michael's account setup was finished in Chrome, and he entered the card himself. The account is linked under the NWD manager 1611228190 and named "National Closet Company".
+- **Conversions:** all primary.
+  - Submit lead form and website click-to-call were made by `ads-rebuild-1228610019.mjs conversions --apply`.
+  - GA4 property 539664920 is linked to the account (`googleAdsLinks/16450160214`, the same settings as the old account's link).
+  - `booked_consultation` is imported as Book appointment, in the UI.
+  - Google refuses an `AD_CALL` action over the API and offers none in the UI, so calls from ads count through Google's system call action. The call asset uses the account-level setting.
+- **The site:**
+  - `js/main.js` loads both Ads tags. Each conversion goes to every account that has a label for it, so the old account keeps counting past clicks.
+  - The privacy page names both tags (`stage5_privacy.py` too).
+  - `/custom-pantry-nashville` got its own form (`#consult`, Pantry preselected), because it is the Pantries ad group's landing page.
+  - Built and deployed. The tag was checked firing live.
+- **The campaign:** 24585713194 "NCC Search Campaign", **paused**. The rebuild copied the 11-9 campaign. Then `scripts/ads-affordable-luxury-2026-11-30.mjs` reworked it:
+  - Two new ad groups: **Luxury Closets** (12 keywords) → `/free-design`, and **Affordable Closets** (9 keywords) → `/custom-closet-cost-nashville`.
+  - New RSAs in Closets, Pantries and Custom Cabinets with affordable-to-luxury lines.
+  - 13 more keywords across Pantries, Cabinets and Garage.
+  - The total is now 6 groups, 72 broad keywords and 6 RSAs, all in Google's review. Every ad line is something the site says; there are no prices and no phone number.
+- **Negatives:** island, rack(s), free, scullery, coffee bar, heavy duty and stain came out, because each blocked one of our own keywords. "Free" became phrase negatives (for free, free printable, free shelving), plus printable, download and giveaway. The script checks all 184 negatives against every keyword and the searches we want, and none blocks one.
+- **Still owed:**
+  - Michael's go to switch the campaign on.
+  - The 13 images, the business name and the logo. Google refuses them until the advertiser is verified.
+  - Repointing the daily guard and cutover (`ads-guard.mjs`, `ads-adgroup-cutover.mjs`, which assert 8968122786) to the new account before the campaign runs long.
+  - Turning the monitor's Ads check on once the ads run.
+
 ## 2026-11-30 — Google Ads: the campaign to be rebuilt in a new account, 122-861-0019 (not built yet)
 - **Asked (Michael):** "lets start a new ads campaign using this account 122-861-0019 michael@nashvilleswebdesign.com", then "Rebuild as it stands".
 - **Found:** michael@nashvilleswebdesign.com sees 122-861-0019 directly (not under the NWD manager 1611228190), but every API call is refused `CUSTOMER_NOT_ENABLED`: the account's setup was never finished. The same is true of 790-341-2407, also visible to that login. The BCI conflict doesn't arise: BCI's only campaign (3903807644, "Campaign #1") is paused, so nothing of ours bids on the same terms.

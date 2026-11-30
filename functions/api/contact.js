@@ -9,7 +9,7 @@ import { sendLeadAck } from "../_lib/lead-ack.js";
 import { upsertContact } from "../_lib/db.js";
 import { genToken } from "../_lib/tokens.js";
 import { logOutboundEmail } from "../_lib/email-log.js";
-import { spamReason, botReason, turnstileReason } from "../_lib/spam.js";
+import { spamReason, botReason, turnstileReason, scriptlessReason } from "../_lib/spam.js";
 import { visitOf, sourceText, sourceHtml } from "../_lib/visit.js";
 import { saveLeadVisit } from "../_lib/lead-visit.js";
 
@@ -63,7 +63,7 @@ export async function onRequestPost({ request, env }) {
   // All three FAIL OPEN when their signal is absent, so a real lead is never
   // blocked because the check couldn't run.
   const ip = request.headers.get("CF-Connecting-IP") || "";
-  const bot = botReason(data) || (await turnstileReason(env, data.cf_ts, ip));
+  const bot = scriptlessReason(data) || botReason(data) || (await turnstileReason(env, data.cf_ts, ip));
   if (bot) {
     console.warn("[contact.js] bot drop:", bot);
     // kept in lead_drops (never emailed, never in leads) so a real person a check

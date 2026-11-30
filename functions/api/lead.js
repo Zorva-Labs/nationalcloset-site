@@ -2,7 +2,7 @@
 // Receives contact-form submissions and emails the lead to hello@nationalclosetco.com
 // via the shared sendEmail() wrapper (Gmail API — Google Workspace).
 
-import { spamReason, botReason, turnstileReason } from "../_lib/spam.js";
+import { spamReason, botReason, turnstileReason, scriptlessReason } from "../_lib/spam.js";
 import { sendStaffAlert } from "../_lib/email.js";
 import { visitOf, sourceTag, sourceText, sourceHtml } from "../_lib/visit.js";
 
@@ -39,7 +39,7 @@ export async function onRequestPost({ request, env }) {
   // accept (return ok so they don't retry); all checks fail open on a missing
   // signal so a real lead is never dropped.
   const ip = request.headers.get("CF-Connecting-IP") || "";
-  const bot = botReason(data) || (await turnstileReason(env, data.cf_ts, ip));
+  const bot = scriptlessReason(data) || botReason(data) || (await turnstileReason(env, data.cf_ts, ip));
   if (bot) {
     console.warn("[lead.js] bot drop:", bot);
     // kept in lead_drops (never emailed, never in leads); a failure here never changes the answer

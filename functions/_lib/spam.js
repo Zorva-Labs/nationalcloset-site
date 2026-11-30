@@ -99,3 +99,15 @@ export async function turnstileReason(env, token, ip) {
     return null; // network/parse error → fail open
   }
 }
+
+// The no-script hold (2026-11-30, rulebook; ~/fleet/docs/reference/email.md →
+// Forms). Every form on the site sends `hp_ms` (js/main.js, Cloe's call-back),
+// so a post with neither `hp_ms` nor a Turnstile token never ran our script: a
+// form blaster posting straight to the endpoint. It is kept in lead_drops as
+// `no_script`, never emailed and never a lead. Returns 'no_script' or null.
+export function scriptlessReason(data) {
+  const g = (k) => (data && data[k] != null ? String(data[k]).trim() : "");
+  if (/^\d+$/.test(g("hp_ms"))) return null;
+  if (g("cf_ts") || g("cf-turnstile-response")) return null;
+  return "no_script";
+}

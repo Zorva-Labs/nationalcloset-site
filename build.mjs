@@ -202,3 +202,45 @@ if (fs.existsSync(KIT)) {
 
 /* the assistant's search index, from dist/ (site-kit assistant) */
 await import('./scripts/assistant-index.mjs');
+
+/* The CSP's script-src without 'unsafe-inline' on the public pages (rulebook 45,
+   2026-11-30). Every inline script those pages run (the GA4, Ads and Meta
+   loaders, the home page's capacity line, the partner form) is allowed by its
+   sha256, computed here from dist/ so an edited snippet is re-hashed on the next
+   build instead of silently blocked; the async-stylesheet onload handler gets
+   its hash under 'unsafe-hashes'. The customer's token pages, /book, /thanks,
+   the internal calculator and the CRM (inline handlers throughout) keep
+   'unsafe-inline' on rules of their own, each starting with
+   `! Content-Security-Policy` so the site-wide policy does not stack on theirs.
+   Cloudflare reads a _headers line up to 2,000 characters; the build stops
+   before it writes a longer one. */
+{
+  const crypto = await import('node:crypto');
+  const KEEP_INLINE = /^(crm|book|contract|estimate|invoice|proposal|thanks)\/|^calc\.html$/;
+  const sha = (s) => `'sha256-${crypto.createHash('sha256').update(s, 'utf8').digest('base64')}'`;
+  const scripts = new Set(), handlers = new Set();
+  for (const file of walk(OUT).filter((f) => f.endsWith('.html'))) {
+    const rel = path.relative(OUT, file);
+    if (KEEP_INLINE.test(rel)) continue;
+    const h = fs.readFileSync(file, 'utf8');
+    for (const m of h.matchAll(/<script\b(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi)) {
+      if (/type=["']?application\/(ld\+)?json/i.test(m[1])) continue;
+      scripts.add(sha(m[2]));
+    }
+    for (const m of h.matchAll(/\son[a-z]+="([^"]*)"/g)) handlers.add(sha(m[1].replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&')));
+  }
+  const hf = path.join(OUT, '_headers');
+  const lines = fs.readFileSync(hf, 'utf8').split('\n');
+  const i = lines.findIndex((l) => /^\s+Content-Security-Policy:/.test(l));
+  if (i < 0) { console.error('  ✗ CSP: no Content-Security-Policy line in _headers'); process.exit(1); }
+  const original = lines[i];
+  const hashes = [...scripts, ...(handlers.size ? ["'unsafe-hashes'", ...handlers] : [])].join(' ');
+  const strict = original.replace(/(script-src[^;]*?)\s'unsafe-inline'/, (_, a) => `${a} ${hashes}`);
+  if (strict === original) { console.error("  ✗ CSP: script-src has no 'unsafe-inline' to replace"); process.exit(1); }
+  if (strict.length > 2000) { console.error(`  ✗ CSP: the hashed policy is ${strict.length} characters, over Cloudflare's 2,000 per _headers line — shorten the policy or move an inline script into a file`); process.exit(1); }
+  lines[i] = strict;
+  const own = ['/crm/*', '/book/*', '/contract/*', '/estimate/*', '/invoice/*', '/proposal/*', '/thanks/*', '/calc', '/calc.html']
+    .map((p) => `${p}\n  ! Content-Security-Policy\n${original}`).join('\n\n');
+  fs.writeFileSync(hf, `${lines.join('\n').replace(/\n+$/, '')}\n\n# The pages that keep 'unsafe-inline' (inline handlers) — written by build.mjs\n${own}\n`);
+  console.log(`  CSP: ${scripts.size} inline script hash(es)${handlers.size ? ` and ${handlers.size} handler hash(es)` : ''} in place of 'unsafe-inline' on the public pages (${strict.length} characters)`);
+}

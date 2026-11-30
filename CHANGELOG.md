@@ -3,6 +3,20 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-11-30 — Business Profile invite withdrawn; Ads readiness check
+- **Asked (Michael):** "withdraw the pending invite, is everything setup?"
+- **Done:** cancelled the owner invitation to michael@nashvilleswebdesign.com on NCC's listing. People and access now lists michael@elopementsinc.com (primary owner) and zorvalabs@gmail.com (owner).
+- **Checked (API, campaign 24585713194):**
+  - ENABLED and SERVING, primary status Learning.
+  - $130/day, Maximize Clicks with the $14 cap, Search only, presence targeting on 5 counties, 7-day schedule, 184 negatives.
+  - 6 ad groups and 72 keywords, all approved. 6 RSAs approved; strength Excellent ×4, Good ×2.
+  - Assets: 13 sitelinks, 14 callouts, 4 snippets, call, name and logo, all still in Google's review. The NCC location set 9143814293 is on.
+  - 3 primary conversions plus calls from ads. Billing approved. No auto-apply on. The landing pages return 200 and carry the AW-18605014154 tag. No impressions yet today.
+- **Still owed:**
+  - Images, once Google offers Image assets on the account.
+  - The first week's search terms.
+  - The Business Profile lists (615) 857-5668, the old number (it runs the same call flow), while the site and the call asset use (615) 488-3575. Changing the profile's number is Michael's call.
+
 ## 2026-11-30 — Google Ads: NCC's Business Profile is the location asset
 - **Asked (Michael):** "Yes, accept and link". Then "it didnt send" (the owner invitation to michael@).
 - **Done:**

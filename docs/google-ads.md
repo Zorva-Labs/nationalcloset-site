@@ -16,10 +16,10 @@
 | Ad group | Landing page |
 |---|---|
 | Closets | `/free-design` |
-| Luxury Closets | `/free-design` |
+| Luxury Closets | `/luxury-closets-nashville` (its own page and form since 2026-11-30) |
 | Affordable Closets | `/custom-closet-cost-nashville` |
 | Pantries | `/custom-pantry-nashville` (it has its own form since 2026-11-30) |
-| Garage, Laundry & Wardrobes | `/free-design` |
+| Garage, Laundry & Wardrobes | `/custom-garage-storage-nashville` (its own page and form since 2026-11-30) |
 | Custom Cabinets | `/custom-cabinets-nashville` |
 
   Every ad line is a claim the site makes. Since 2026-11-30 the copy is product-led, in the style of the national closet brands (Michael): what goes in each space, the finishes and hardware, affordable to luxury, and the free in-home 3D design. The text is in `scripts/ads-product-copy-1228610019.mjs`, which rewrites all six RSAs in place, refuses a line over Google's length, a price, a phone number or a competitor's name, and validates unless given `--apply`. There are no prices and no phone number in the ads.

@@ -3,6 +3,26 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-11-30 — "Fix everything": landing pages, the hashed CSP, the no-script hold, Enhanced conversions
+- **Asked (Michael):** "fix everything" (the list of suggestions for Ads, landing pages, city pages, SEO and the site), then "Yes, accept" (Google's customer data terms).
+- **Done:**
+  - **Two landing pages** for the ad groups that landed on `/free-design`: `/custom-garage-storage-nashville` and `/luxury-closets-nashville`. Built by `tools/site-build/stage6_landing_pages.py` (its docstring maps each claim to the page it comes from), with the pantry page's form, breadcrumbs, a TL;DR, a FAQ of their own, new OG cards and two new crops of the Fraleys' walk-in. The other pictures are generated ones from the manifest, captioned as design ideas. Linked from the garage guide and the walk-in ideas post; in the sitemap and `llms.txt`.
+  - **Copy:** the city pages, FAQs and repeated sentences (the entry below). The last repeat (the FAQ intro on the garage guide and the walk-in ideas post) is removed, and the gallery form's "Prefer to lock in a time now?" leftover is gone. `site-kit check`: no FAQ question and no sentence repeated across pages.
+  - **CSP:** no `'unsafe-inline'` script on the public pages. `build.mjs` hashes every inline script and handler into `dist/_headers`; the CRM, `/book`, `/thanks`, `/calc` and the token pages keep `'unsafe-inline'` on rules of their own. `purelymail.com` (nothing calls it) and a duplicate Google Analytics host came out of the policy to keep the line under Cloudflare's 2,000 characters. Checked locally under `wrangler pages dev`: no violation, GA4, Meta and the capacity line run.
+  - **No-script hold** on `/api/contact` and `/api/lead`: a post with neither `hp_ms` nor a Turnstile token is kept in `lead_drops` as `no_script`, never emailed. Every form on the site sends `hp_ms`.
+  - **`/api/pv-event`** answers 204 (Cloe's beacon got a 404).
+  - **Gallery:** `blog-large-walkin` and `blog-3d-design-result` are captioned "Illustration" and are out of the "Real projects" filter.
+  - **Postmaster Tools:** nationalclosetco.com added under michael@nashvilleswebdesign.com; verified at once.
+  - **Google Ads 122-861-0019:** customer data terms accepted and Enhanced conversions on through the Google tag. `scripts/ads-landing-pages-1228610019.mjs` moves the Garage, Laundry & Wardrobes and the Luxury Closets RSAs to the new pages (it refuses until both answer 200).
+- **Left on purpose:** `site.json → serviceArea` stays false (Michael's exemption of 2026-11-18). Cloe's own Anthropic key needs a Console workspace and key made by Michael. GBP products need photo uploads.
+- **Still owed:**
+  - **Search terms:** review them around 2026-12-07.
+  - **Image assets:** add them once Google offers them on the account.
+  - **Bidding:** a target cost per lead after about 30 conversions (the guard needs the same change).
+  - **From Terry:** reviews, the portrait, crew photo and video, and the Metricool connection.
+  - **The $6,700 walk-in post:** `blog/large-walk-in-closet-6700` shows `blog-large-walkin.webp` as the photo of the real job. A 2026-09-22 note calls that picture generated, and it looks generated. Replace it with a photo of the install, or say what it is.
+  - **Wording:** the city copy keeps the site's "our own crew/installers" wording, while the installers are 1099 contractors paid through Gusto. Worth checking with Michael.
+
 ## 2026-11-30 — Copy: site-kit check's FAQ and Content repeats cleared; 19 city pages rewritten
 - **Asked:** clear the FAQ and Content warnings by rewriting copy so no page reads as a template with the name swapped. City pages first, each written from what is true of that city.
 - **Before:** 61 sentences of 10 words or more repeated across content pages, and FAQ questions repeated across city, competitor and service pages. `closet-cases.html` had no FAQ.

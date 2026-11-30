@@ -3,6 +3,13 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-11-30 — Business Profile: primary phone is (615) 488-3575
+- **Asked (Michael):** "Yes, change it" (the listing showed the old (615) 857-5668; the site and the ads' call asset use 488-3575).
+- **Done:** as zorvalabs@gmail.com: Edit profile → Contact → Primary phone → (615) 488-3575, saved. It is in Google's review ("up to 10 minutes"). Both numbers run the same CallRail flow, so no call is lost in between.
+- **Still on the listing, not changed:**
+  - The chat texting number is still sms:+1 615-857-5668.
+  - The description still names "wall and Murphy beds", against the standing rule. It also promises "an honest, all-in price".
+
 ## 2026-11-30 — Business Profile invite withdrawn; Ads readiness check
 - **Asked (Michael):** "withdraw the pending invite, is everything setup?"
 - **Done:** cancelled the owner invitation to michael@nashvilleswebdesign.com on NCC's listing. People and access now lists michael@elopementsinc.com (primary owner) and zorvalabs@gmail.com (owner).

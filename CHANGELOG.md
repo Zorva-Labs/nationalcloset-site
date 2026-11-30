@@ -3,6 +3,17 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-11-30 — Google Ads: advertiser verified as National Closet Company; logo and name on the campaign
+- **Asked (Michael):** "zorva labs is the agency, 360 Quarry Rd, Gallatin, TN 37066", with Zorva's EIN letter and photos of NCC's Tennessee charter; then "the ads should show National Closet Company" and "Yes, reset and redo".
+- **Done:**
+  - The agency step went in as Zorva Labs with its EIN letter (Michael uploaded it; the upload sits in Google's payments frame). It is in Google's review, 3–5 business days.
+  - The client step: a new payments profile, National Closet Company (3502-0256-1303), at the principal office on the Secretary of State charter. Google verified it on the spot; the disclosure reads National Closet Company, United States.
+  - `scripts/ads-images-1228610019.mjs --apply` linked the business name and the logo to campaign 24585713194.
+  - `~/Downloads/NCC-TN-SOS-Charter.pdf` was made from the charter photos (not in the repo).
+- **A mistake, fixed:** the first try at the client step used the Zorva Labs profile because the click on "Create new payments profile" didn't take, and the ads named Zorva Labs as the advertiser. Michael approved the reset; the verification was reset and redone as NCC.
+- **Still waiting on Google:** the image assets (no Image option on this account yet; the 12 pictures stay in the library). The Zorva agency review.
+- **Seen:** Lead form ads terms read Accepted in Account settings; Michael is told. The call-terms banner is stale (click-to-call terms accepted).
+
 ## 2026-11-30 — Google Ads: the site's photos and logo uploaded to 122-861-0019; images, name and logo wait on Google
 - **Asked (Michael):** "grab the images from the site and logo as well. take care of everything".
 - **Done:**

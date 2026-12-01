@@ -3,6 +3,17 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-11-30 — Gusto: the to-do list cleared for a contractor-only company
+- **Asked (Michael):** take care of Gusto's eight to-dos; Anthony Potts no longer works here, NCC runs no payroll and only pays 1099 contractors after each job. Chose to stop the W-2 payroll (contractor-only) and said the TN Franchise & Excise and Business Tax accounts already exist.
+- **Done (company `af5d38c7-…`, in Michael's Chrome as hello@ after he signed in):**
+  - **Run payroll:** the only pay schedule ("every other Friday") is hidden in Pay → Settings, so Gusto stops scheduling W-2 payrolls. Reversible only through Gusto support. The Dec 11 payroll's task may still show until the next refresh: it has no one on it, so leave it unrun.
+  - **W-2 review:** checked against the API (Anthony Potts, Lebanon TN, $1,384.62 + $1,661.54 = $3,046.16 gross over the Nov 13 and Nov 27 payrolls) and marked done. Gusto finalizes Jan 4, 2027.
+  - **1099 review:** marked done. 2026 payments so far: Michael Blair $6,250 (+$108 reimbursement), Mike Cornwell $2,450, Jeremy Hale $1,260, Blair Custom Interiors $1,000, Nashville Paint Co $900, RAWDAWGS LLC $750. Every paid contractor has a TIN and address on file.
+  - **Anthony's state taxes:** the missing piece was Tennessee's new-hire report; set to "Gusto will file the new hire report".
+  - **2% shareholders:** dismissed (no employees, no health plan; Gusto lists the company as a C-Corporation).
+- **Waiting on Michael:** the agency mail (2 TN notices, Nov 19: premium rate and employer account number) and both TN tax-setup tasks sit behind Gusto's updated Business Compliance Terms, which only Michael can accept. Moving to Gusto's contractor-only plan isn't self-serve (the plan page offers Solo, Simple, Plus and Premium): today Premium, $179 + $22 a person.
+- **Noticed:** Alexander Baker hasn't finished his Gusto onboarding (no SSN, address or bank account; set to hourly, $35, by check) — he can't be paid or get a 1099 until he does. Mike Cornwell's street has a stray comma ("100 Spadeleaf Blvd,"). Gusto's company page shows "A federal EIN change is in progress". Its two locations are College Grove and Lebanon (Anthony's home), not 513 Red River Road.
+
 ## 2026-11-30 — CRM: a Schedule tab on the client's lead and job pages
 - **Asked (Michael):** a section in the client page's tab bar for scheduled events: consults, meetings, phone calls, installs and the rest for that client, each one able to be rescheduled or cancelled, or confirmed to the team or the client from there.
 - **Done:**

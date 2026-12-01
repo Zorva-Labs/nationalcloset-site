@@ -3,6 +3,16 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-11-30 — CRM: a Schedule tab on the client's lead and job pages
+- **Asked (Michael):** a section in the client page's tab bar for scheduled events: consults, meetings, phone calls, installs and the rest for that client, each one able to be rescheduled or cancelled, or confirmed to the team or the client from there.
+- **Done:**
+  - **Schedule tab** on `crm/lead.html` and `crm/project.html` (after Overview, counting what is still ahead): upcoming events first, then past and cancelled. Each upcoming one has Reschedule, ✉ Client, ✉ Team, Cancel and Open (the calendar editor, or the job for an install). "+ Add event" opens the calendar's quick add pre-filled and stays on the page. Shared component `SSCrm.mountSchedule` in `crm-app.js`; checked at 375px (no sideways scroll, every button 44px) and 1280px.
+  - **API:** `GET /api/appointments?lead_id=|project_id=` (the client's events, installs included); `POST /api/appointments/:id` takes `{action:"cancel", notify_client, notify_team}` and `send_confirmation` with `rescheduled`; new `POST /api/projects/:id/install` (send_client, send_team, cancel).
+  - **Emails:** a confirmation for every customer event type (a consult's is unchanged), a "new time" version, a cancellation, the install-day notes (set, moved, off the schedule), the crew brief for an install day and a short "cancelled" note to the team. Client mail is logged to Messages.
+  - Cache pins `crm-app.js` ncc126, `crm-app.css` ncc131. Tested on a local D1 under `wrangler pages dev` (reschedule, cancel of a consult and an install, add, the job page's redraw), then a read of a real job's schedule on the live CRM.
+- **Not submitted:** no public page changed (`/crm` is noindex), so no `site-kit submit`.
+- **Still owed:** none of the new emails has gone to a real inbox yet; the first real use is the check. The installs' brief says 8:00 AM, as the calendar does; if the crew starts at another hour, say so and it changes in one place (`schedule-notices.js`).
+
 ## 2026-11-30 — Ad landing pages: the title and the form on top, then the page
 - **Asked (Michael):** "the landing pages should have a better design, a title and a short lead form at the top. Then info?"
 - **Done:**

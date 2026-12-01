@@ -17,6 +17,15 @@ export async function onRequestGet(context) {
   const to = url.searchParams.get("to") || "2999-12-31";
   const status = url.searchParams.get("status");
 
+  // ?lead_id= or ?project_id= — one client's events, any date: the Schedule tab
+  // on the lead and the job pages (crm-app.js → mountSchedule).
+  const leadQ = parseInt(url.searchParams.get("lead_id") || "", 10);
+  const projectQ = parseInt(url.searchParams.get("project_id") || "", 10);
+  if (Number.isFinite(leadQ) || Number.isFinite(projectQ)) {
+    const all = await clientEvents(DB, { leadId: Number.isFinite(leadQ) ? leadQ : null, projectId: Number.isFinite(projectQ) ? projectQ : null });
+    return json({ appointments: await scopeToInstaller(DB, auth, all) });
+  }
+
   // Everything that overlaps the window, so a week's vacation that began last
   // month still shows on this month's days.
   let sql = `SELECT a.*, c.name AS contact_name FROM appointments a
@@ -63,10 +72,14 @@ export async function onRequestGet(context) {
   for (const r of rows) r.assignees = apptCrew[r.id] || [];
   for (const e of installEvents) e.assignees = jobCrew[e.project_id] || [];
 
-  let all = [...rows, ...installEvents].sort((a, b) => (a.start_at || "").localeCompare(b.start_at || ""));
-  // An installer's calendar is their jobs only: those jobs' installs, the
-  // visits on those jobs (by job, or by the lead the job came from), and any
-  // visit they are on themselves (_lib/roles.js).
+  const all = [...rows, ...installEvents].sort((a, b) => (a.start_at || "").localeCompare(b.start_at || ""));
+  return json({ appointments: await scopeToInstaller(DB, auth, all) });
+}
+
+// An installer's calendar is their jobs only: those jobs' installs, the
+// visits on those jobs (by job, or by the lead the job came from), and any
+// visit they are on themselves (_lib/roles.js).
+async function scopeToInstaller(DB, auth, all) {
   if (isInstaller(auth)) {
     const mine = await assignedProjectIds(DB, auth);
     const leadIds = mine.length ? ((await DB.prepare(
@@ -77,7 +90,52 @@ export async function onRequestGet(context) {
       : (mine.includes(e.project_id) || (e.lead_id && leadIds.includes(e.lead_id))
          || (e.assignees || []).some((m) => m.id === auth.teamMemberId)));
   }
-  return json({ appointments: all });
+  return all;
+}
+
+// One client's events: the appointments on the lead, on its jobs, or on the
+// same contact, and each job's install day. A job page passes its job; the
+// lead it came from widens it to the visits booked before the job existed.
+async function clientEvents(DB, { leadId, projectId }) {
+  let contactId = null;
+  if (projectId) {
+    const p = await DB.prepare(`SELECT lead_id, contact_id FROM projects WHERE id=?1`).bind(projectId).first();
+    if (!p) return [];
+    leadId = leadId || p.lead_id || null;
+    contactId = p.contact_id || null;
+  }
+  if (leadId && !contactId) {
+    const l = await DB.prepare(`SELECT contact_id FROM leads WHERE id=?1`).bind(leadId).first().catch(() => null);
+    contactId = l?.contact_id || null;
+  }
+  const jobs = ((await DB.prepare(
+    `SELECT p.id, p.name AS project_name, p.install_date, p.status, p.site_address, c.name AS contact_name,
+            c.email AS contact_email, c.phone AS contact_phone,
+            ${wallPaintSql("p")} AS wall_paint, p.painter_booked_at
+       FROM projects p LEFT JOIN contacts c ON c.id = p.contact_id
+      WHERE p.id = ?1 OR (?2 IS NOT NULL AND p.lead_id = ?2)`
+  ).bind(projectId || 0, leadId).all().catch(() => ({ results: [] }))).results) || [];
+  const jobIds = jobs.map((j) => j.id);
+  const rows = ((await DB.prepare(
+    `SELECT a.*, c.name AS contact_name FROM appointments a
+       LEFT JOIN contacts c ON c.id = a.contact_id
+      WHERE (?1 IS NOT NULL AND a.lead_id = ?1)
+         OR (?2 IS NOT NULL AND a.contact_id = ?2)
+         ${jobIds.length ? `OR a.project_id IN (${jobIds.map((_, i) => `?${i + 3}`).join(",")})` : ""}
+      ORDER BY a.start_at ASC LIMIT 200`
+  ).bind(leadId, contactId, ...jobIds).all()).results) || [];
+  const installs = jobs.filter((p) => p.install_date).map((p) => ({
+    id: `install-${p.id}`, project_id: p.id, is_install: true, type: "install", status: p.status,
+    start_at: `${p.install_date}T08:00:00`, end_at: `${p.install_date}T17:00:00`,
+    name: p.contact_name || p.project_name || "Install", project_name: p.project_name || null,
+    email: p.contact_email || "", phone: p.contact_phone || null, site_address: p.site_address || null,
+    wall_paint: p.wall_paint, painter_booked_at: p.painter_booked_at,
+  }));
+  const apptCrew = await getAssigneeMap(DB, "appointment", rows.map((r) => r.id));
+  const jobCrew = await getAssigneeMap(DB, "project", installs.map((e) => e.project_id));
+  for (const r of rows) r.assignees = apptCrew[r.id] || [];
+  for (const e of installs) e.assignees = jobCrew[e.project_id] || [];
+  return [...rows, ...installs].sort((a, b) => (a.start_at || "").localeCompare(b.start_at || ""));
 }
 
 export async function onRequestPost(context) {

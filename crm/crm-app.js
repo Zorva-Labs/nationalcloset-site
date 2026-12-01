@@ -995,6 +995,7 @@ async function quickAddAppointment(prefill = {}) {
       await fetchJSON("/api/appointments", { method: "POST", body: JSON.stringify(body) });
       bg.remove();
       toast(`${t.label} added`, "success");
+      if (typeof prefill.onSaved === "function") { prefill.onSaved(); return; }
       if (location.pathname.includes("/calendar")) location.reload();
       else location.href = "/crm/calendar.html";
     } catch (e) { toast(e.message, "error"); }
@@ -1521,12 +1522,234 @@ function wireAssigneePicker(root) {
 }
 
 
+// ───────── A client's Schedule tab (lead page and job page) ─────────
+// Every consult, call, meeting, repair and install day for one client, from
+// /api/appointments?lead_id= or ?project_id= (installs are the job's
+// install_date). Each upcoming one can be rescheduled, cancelled, or confirmed
+// to the client or the team; the emails are functions/_lib/appointment-emails.js
+// and schedule-notices.js. The full editor is still the calendar (Open).
+const SCHED_CLOSED = ["cancelled", "canceled", "completed", "no_show"];
+const SCHED_TIME_OFF = ["vacation", "unavailable"];
+function schedLocalNow() {
+  const t = new Date(), p = (n) => String(n).padStart(2, "0");
+  return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}T${p(t.getHours())}:${p(t.getMinutes())}`;
+}
+function schedIsUpcoming(e) {
+  if (e.is_install) return !["installing", "completed"].includes(e.status) && e.start_at.slice(0, 10) >= schedLocalNow().slice(0, 10);
+  return !SCHED_CLOSED.includes(e.status) && (e.end_at || e.start_at) >= schedLocalNow();
+}
+function schedUpcoming(events) { return (events || []).filter(schedIsUpcoming); }
+async function fetchSchedule(params) {
+  const q = params.project_id ? `project_id=${params.project_id}` : `lead_id=${params.lead_id}`;
+  return (await fetchJSON(`/api/appointments?${q}`)).appointments || [];
+}
+function schedClock(iso) {
+  const t = (iso || "").split("T")[1];
+  if (!t) return "";
+  const [h, m] = t.split(":").map((n) => parseInt(n, 10));
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+function schedWhen(e) {
+  if (e.is_install) return "Install day";
+  if (e.all_day) {
+    const s = e.start_at.slice(0, 10), t = (e.end_at || e.start_at).slice(0, 10);
+    return s === t ? "All day" : `All day, through ${fmtDay(t)}`;
+  }
+  return `${schedClock(e.start_at)} – ${schedClock(e.end_at)}`;
+}
+// A plain modal the caller wires up (openModal above resolves a button index).
+function schedModal(inner) {
+  const bg = document.createElement("div");
+  bg.className = "modal-bg";
+  bg.innerHTML = `<div class="modal" style="max-width:520px">${inner}</div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener("click", (ev) => { if (ev.target === bg) bg.remove(); });
+  return bg;
+}
+function schedFirst(name) { return String(name || "the client").trim().split(/\s+/)[0]; }
+function schedCanEmailClient(e) { return !!e.email && !SCHED_TIME_OFF.includes((e.type || "").toLowerCase()); }
+
+async function mountSchedule(host, opts = {}) {
+  const { lead_id = null, project_id = null, prefill = {}, onChange } = opts;
+  const ro = (ME && ME.role) === "installer";
+  host.innerHTML = `<div class="card"><div class="card-head"><h2>Schedule</h2>${ro ? "" : `<button class="btn primary sm" data-sched-add>+ Add event</button>`}</div><div data-sched-body class="sched-empty">Loading…</div></div>`;
+  const body = host.querySelector("[data-sched-body]");
+  let events = [];
+
+  const reload = async () => {
+    try { events = await fetchSchedule({ lead_id, project_id }); }
+    catch (err) { body.className = "sched-empty"; body.textContent = err.message || "Could not load the schedule"; return; }
+    draw();
+    if (typeof onChange === "function") onChange(events);
+  };
+  const addBtn = host.querySelector("[data-sched-add]");
+  if (addBtn) addBtn.onclick = () => quickAddAppointment({ ...prefill, lead_id: lead_id || prefill.lead_id || null, project_id, onSaved: reload });
+
+  function row(e) {
+    const up = schedIsUpcoming(e);
+    const d = e.start_at.slice(0, 10);
+    const dt = new Date(d + "T12:00:00Z");
+    const mon = dt.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
+    const dow = dt.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
+    const label = e.is_install ? "Install" : eventTypeLabel(e.type);
+    const key = esc(String(e.id));
+    const open = e.is_install
+      ? `<a class="btn ghost sm" href="/crm/project.html?id=${e.project_id}#tab=overview">Open job</a>`
+      : `<a class="btn ghost sm" href="/crm/calendar.html?appt=${e.id}">Open</a>`;
+    const acts = ro ? open : up ? `
+        <button class="btn secondary sm" data-act="move" data-id="${key}">Reschedule</button>
+        ${schedCanEmailClient(e) ? `<button class="btn secondary sm" data-act="client" data-id="${key}" title="Email ${esc(e.email)} the details">✉ Client</button>` : ""}
+        ${SCHED_TIME_OFF.includes((e.type || "").toLowerCase()) ? "" : `<button class="btn secondary sm" data-act="team" data-id="${key}" title="Email the details to whoever is assigned (everyone, if nobody is)">✉ Team</button>`}
+        <button class="btn danger sm" data-act="cancel" data-id="${key}">Cancel</button>
+        ${open}` : open;
+    const addr = e.site_address ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.site_address)}" target="_blank" rel="noopener">${esc(e.site_address)}</a>` : "";
+    return `<div class="sched-row${up ? "" : " is-off"}" data-type="${esc(e.type || "consultation")}">
+      <div class="sched-date"><span>${esc(dow)}</span><b>${dt.getUTCDate()}</b><span>${esc(mon)} ${d.slice(0, 4) !== String(new Date().getFullYear()) ? d.slice(0, 4) : ""}</span></div>
+      <div class="sched-main">
+        <div><span class="ev-type">${esc(label)}</span> · ${esc(schedWhen(e))}</div>
+        <div class="sched-title">${esc(e.is_install ? (e.project_name || e.name) : e.name)}</div>
+        <div class="sched-meta">${pill(e.status)}${assigneeChips(e.assignees)}${addr ? `<span>${addr}</span>` : ""}</div>
+      </div>
+      <div class="sched-actions">${acts}</div>
+    </div>`;
+  }
+
+  function draw() {
+    const upcoming = events.filter(schedIsUpcoming);
+    const past = events.filter((e) => !schedIsUpcoming(e)).reverse();
+    body.className = "";
+    body.innerHTML = events.length ? `
+      <div class="sched-group">Upcoming · ${upcoming.length}</div>
+      ${upcoming.length ? `<div class="sched-list">${upcoming.map(row).join("")}</div>` : `<div class="sched-empty">Nothing coming up.</div>`}
+      ${past.length ? `<div class="sched-group">Past and cancelled · ${past.length}</div><div class="sched-list">${past.map(row).join("")}</div>` : ""}`
+      : `<div class="sched-empty">Nothing scheduled for this client yet.</div>`;
+    body.querySelectorAll("[data-act]").forEach((b) => b.onclick = () => {
+      const e = events.find((x) => String(x.id) === b.dataset.id);
+      if (!e) return;
+      ({ move: reschedule, cancel: cancelIt, client: emailClient, team: emailTeam })[b.dataset.act](e, b);
+    });
+  }
+
+  // The two "tell people" boxes under a reschedule or a cancel.
+  function notifyBoxes(e, verb) {
+    const canClient = schedCanEmailClient(e);
+    const canTeam = !SCHED_TIME_OFF.includes((e.type || "").toLowerCase());
+    return `<div class="sched-checks">
+      ${canClient ? `<label><input type="checkbox" data-n-client checked/> Email ${esc(schedFirst(e.name))} ${verb} (${esc(e.email)})</label>` : `<p class="muted" style="font-size:12px;margin:0">No email on file, so the client can't be emailed from here.</p>`}
+      ${canTeam ? `<label><input type="checkbox" data-n-team ${(e.assignees || []).length ? "checked" : ""}/> Email the team ${(e.assignees || []).length ? `(${esc(e.assignees.map((m) => shortName(m.name)).join(", "))})` : "(nobody is assigned, so everyone)"}</label>` : ""}
+    </div>`;
+  }
+  const ticked = (bg, attr) => !!bg.querySelector(`[${attr}]`)?.checked;
+  const sentNote = (r) => r && r.error ? ` Client email failed: ${r.error}.` : "";
+
+  async function reschedule(e) {
+    const date = e.start_at.slice(0, 10), time = e.start_at.slice(11, 16) || "10:00";
+    const today = schedLocalNow().slice(0, 10);
+    const bg = schedModal(`
+      <div class="modal-head">Reschedule ${esc(e.is_install ? "the install" : eventTypeLabel(e.type).toLowerCase())} · ${esc(e.name)}</div>
+      <div class="modal-body"><div class="form">
+        ${e.is_install ? `<label><span>Install date</span><input id="rs-date" type="date" value="${date}" min="${today}"/></label>`
+          : e.all_day ? `<div class="row"><label><span>From</span><input id="rs-from" type="date" value="${date}"/></label><label><span>Through</span><input id="rs-through" type="date" value="${(e.end_at || e.start_at).slice(0, 10)}"/></label></div>`
+          : `<div class="row-3 ev-when"><label><span>Date</span><input id="rs-date" type="date" value="${date}"/></label><label><span>Start time</span><input id="rs-time" type="time" value="${time}"/></label><label><span>Duration (min)</span><input id="rs-dur" type="number" min="15" step="15" value="${e.duration_min || 60}"/></label></div>`}
+        ${notifyBoxes(e, "the new time")}
+      </div></div>
+      <div class="modal-foot"><button class="btn ghost" data-cancel>Back</button><button class="btn primary" data-save>Save new time</button></div>`);
+    bg.querySelector("[data-cancel]").onclick = () => bg.remove();
+    bg.querySelector("[data-save]").onclick = async () => {
+      const v = (i) => bg.querySelector("#rs-" + i)?.value;
+      const save = bg.querySelector("[data-save]");
+      const nClient = ticked(bg, "data-n-client"), nTeam = ticked(bg, "data-n-team");
+      try {
+        save.disabled = true; save.textContent = "Saving…";
+        let msgs = [];
+        if (e.is_install) {
+          if (!v("date")) { toast("Pick a date", "error"); save.disabled = false; save.textContent = "Save new time"; return; }
+          await fetchJSON(`/api/projects/${e.project_id}`, { method: "PATCH", body: JSON.stringify({ install_date: v("date") }) });
+          const url = `/api/projects/${e.project_id}/install`;
+          if (nClient) await fetchJSON(url, { method: "POST", body: JSON.stringify({ action: "send_client", kind: "moved" }) }).then(() => msgs.push("client emailed")).catch((err) => msgs.push("client email failed: " + err.message));
+          if (nTeam) await fetchJSON(url, { method: "POST", body: JSON.stringify({ action: "send_team" }) }).then(() => msgs.push("team emailed")).catch((err) => msgs.push("team email failed: " + err.message));
+        } else {
+          let when;
+          if (e.all_day) { if (!v("from")) throw new Error("Pick a date"); when = allDaySpan(v("from"), v("through")); }
+          else {
+            const dur = parseInt(v("dur"), 10) || 60;
+            if (!v("date") || !v("time")) throw new Error("Pick a date and time");
+            when = { start_at: `${v("date")}T${v("time")}:00`, end_at: eventEnd(v("date"), v("time"), dur), duration_min: dur, all_day: 0 };
+          }
+          await fetchJSON(`/api/appointments/${e.id}`, { method: "PATCH", body: JSON.stringify({ ...when, ...(SCHED_CLOSED.includes(e.status) ? { status: "confirmed" } : {}) }) });
+          const url = `/api/appointments/${e.id}`;
+          if (nClient) await fetchJSON(url, { method: "POST", body: JSON.stringify({ action: "send_confirmation", rescheduled: true }) }).then(() => msgs.push("client emailed")).catch((err) => msgs.push("client email failed: " + err.message));
+          if (nTeam) await fetchJSON(url, { method: "POST", body: JSON.stringify({ action: "send_team_brief" }) }).then(() => msgs.push("team emailed")).catch((err) => msgs.push("team email failed: " + err.message));
+        }
+        bg.remove();
+        toast(`Rescheduled${msgs.length ? " · " + msgs.join(" · ") : ""}`, msgs.some((m) => m.includes("failed")) ? "error" : "success");
+        reload();
+      } catch (err) { toast(err.message || "Could not save", "error"); save.disabled = false; save.textContent = "Save new time"; }
+    };
+  }
+
+  async function cancelIt(e) {
+    const what = e.is_install ? "install day" : eventTypeLabel(e.type).toLowerCase();
+    const whenTxt = e.is_install ? fmtDay(e.start_at.slice(0, 10)) : `${fmtDay(e.start_at.slice(0, 10))}, ${schedWhen(e)}`;
+    const bg = schedModal(`
+      <div class="modal-head">Cancel the ${esc(what)}?</div>
+      <div class="modal-body">
+        <p style="margin:0 0 10px;font-size:14px"><strong>${esc(e.name)}</strong> · ${esc(whenTxt)}</p>
+        ${e.is_install ? `<p class="muted" style="font-size:12px;margin:0 0 10px">The date comes off the job, and a Scheduled job goes back to Booked. Invoices already sent stay as they are.</p>` : ""}
+        ${notifyBoxes(e, "that it's cancelled")}
+      </div>
+      <div class="modal-foot"><button class="btn ghost" data-cancel>Keep it</button><button class="btn danger" data-save>Cancel ${esc(what)}</button></div>`);
+    bg.querySelector("[data-cancel]").onclick = () => bg.remove();
+    bg.querySelector("[data-save]").onclick = async () => {
+      const save = bg.querySelector("[data-save]"); save.disabled = true; save.textContent = "Cancelling…";
+      const payload = { action: "cancel", notify_client: ticked(bg, "data-n-client"), notify_team: ticked(bg, "data-n-team") };
+      try {
+        const r = await fetchJSON(e.is_install ? `/api/projects/${e.project_id}/install` : `/api/appointments/${e.id}`, { method: "POST", body: JSON.stringify(payload) });
+        bg.remove();
+        const bits = [];
+        if (payload.notify_client) bits.push(r.client && r.client.error ? `client email failed (${r.client.error})` : "client emailed");
+        if (payload.notify_team) bits.push(r.team && r.team.sent ? "team emailed" : "team email failed");
+        toast(`Cancelled${bits.length ? " · " + bits.join(" · ") : ""}`, bits.some((m) => m.includes("failed")) ? "error" : "success");
+        reload();
+      } catch (err) { toast(err.message || "Could not cancel", "error"); save.disabled = false; save.textContent = `Cancel ${what}`; }
+    };
+  }
+
+  async function emailClient(e, btn) {
+    if (!(await confirmDialog(`Email ${e.name} (${e.email}) the details of this ${e.is_install ? "install day" : eventTypeLabel(e.type).toLowerCase()}?`))) return;
+    btn.disabled = true; btn.textContent = "Sending…";
+    try {
+      await fetchJSON(e.is_install ? `/api/projects/${e.project_id}/install` : `/api/appointments/${e.id}`, {
+        method: "POST", body: JSON.stringify(e.is_install ? { action: "send_client", kind: "confirm" } : { action: "send_confirmation" }),
+      });
+      toast("Confirmation emailed to " + e.email, "success");
+      btn.textContent = "✓ Sent";
+    } catch (err) { toast(err.message || "Could not send", "error"); btn.disabled = false; btn.textContent = "✉ Client"; }
+  }
+
+  async function emailTeam(e, btn) {
+    btn.disabled = true; btn.textContent = "Sending…";
+    try {
+      const r = await fetchJSON(e.is_install ? `/api/projects/${e.project_id}/install` : `/api/appointments/${e.id}`, {
+        method: "POST", body: JSON.stringify({ action: e.is_install ? "send_team" : "send_team_brief" }),
+      });
+      toast(`Sent to ${(r.sent_to || []).join(", ")}${r.assigned ? "" : " (nobody assigned, so the whole team)"}`, "success");
+      btn.textContent = "✓ Sent";
+    } catch (err) { toast(err.message || "Could not send", "error"); btn.disabled = false; btn.textContent = "✉ Team"; }
+  }
+
+  await reload();
+  return { reload };
+}
+
+
 window.SSCrm = {
   fetchJSON, mount, setCrumbs, jobCrumbs, painterBadge, fmtMoney, fmtMoneyShort, parseMoney, fmtDate, fmtDay, fmtDateTime, fmtTime, esc, pill, logout, toast, confirmDialog,
   pickContact, pickJob, openModal, recordPayment,
   quickAddLead, quickAddContact, quickAddJob, quickAddAppointment, quickAddEstimate, quickAddProposal, quickAddContract,
   EVENT_TYPES, BRIEFED_TYPES, eventType, eventTypeLabel, eventTypeOptions, eventEnd, allDaySpan, applyEventTypeFields,
   composeEmail, renderEmailTimeline,
+  mountSchedule, fetchSchedule, schedUpcoming,
   team, assigneePicker, readAssigneePicker, wireAssigneePicker, assigneeChips, initialsOf, shortName,
   PROJECT_STATUSES, SERVICES, serviceDatalist, brandTag, fmtPhone, callChoice, callResult, callIntake,
   me: () => ME, role: () => (ME && ME.role) || null,

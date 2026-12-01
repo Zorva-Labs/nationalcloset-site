@@ -1,6 +1,8 @@
 import { requireAuth, json } from "../../../_lib/auth.js";
 import { recordActivity } from "../../../_lib/db.js";
-import { sendAppointmentConfirmation } from "../../../_lib/appointment-emails.js";
+import { sendAppointmentConfirmation, sendAppointmentCancellation, canConfirmToClient } from "../../../_lib/appointment-emails.js";
+import { sendTeamCancelNotice, briefRecipients } from "../../../_lib/schedule-notices.js";
+import { fmtPretty } from "../../../_lib/dates.js";
 import { sendConsultBrief } from "../../../_lib/consult-brief.js";
 import { getAssignees, setAssignees } from "../../../_lib/team.js";
 import { canSeeAppointment, isInstaller } from "../../../_lib/roles.js";
@@ -8,9 +10,13 @@ import { canSeeAppointment, isInstaller } from "../../../_lib/roles.js";
 // POST /api/appointments/[id]
 //   { action: "send_confirmation" } — (re)send the client the consultation /
 //     measure confirmation email for an existing booking.
+//     With { rescheduled: true } it is worded as a new time. Any event with a
+//     customer on it (not time off) can be confirmed.
 //   { action: "send_team_brief" }   — send the crew brief now, rather than
 //     waiting for the sweep. Claims no event_notices row, so the automatic
 //     day-before and morning-of briefs still go.
+//   { action: "cancel", notify_client, notify_team } — mark it cancelled and,
+//     as ticked, email the customer and the people it was assigned to.
 export async function onRequestPost(context) {
   const auth = await requireAuth(context); if (auth instanceof Response) return auth;
   const id = parseInt(context.params.id, 10);
@@ -20,13 +26,43 @@ export async function onRequestPost(context) {
 
   if (body.action === "send_confirmation") {
     if (!appt.email) return json({ error: "This appointment has no email on file." }, 400);
-    const res = await sendAppointmentConfirmation(context.env, appt, { leadId: appt.lead_id, contactId: appt.contact_id });
+    if (!canConfirmToClient(appt.type)) return json({ error: "Time off has no customer to confirm to." }, 400);
+    const rescheduled = !!body.rescheduled;
+    const res = await sendAppointmentConfirmation(context.env, appt, { leadId: appt.lead_id, contactId: appt.contact_id, rescheduled });
     if (res?.skipped || res?.error) return json({ error: res.error || "Email could not be sent." }, 502);
     await recordActivity(context.env.DB, {
-      entityType: "appointment", entityId: id, action: "confirmation-sent",
+      entityType: "appointment", entityId: id, action: rescheduled ? "new-time-sent" : "confirmation-sent",
       actorKind: "admin", actorId: auth.id, actorName: auth.email,
     });
     return json({ ok: true, sent_to: appt.email });
+  }
+
+  if (body.action === "cancel") {
+    const db = context.env.DB;
+    await db.prepare(`UPDATE appointments SET status='cancelled', updated_at=datetime('now') WHERE id=?1`).bind(id).run();
+    await recordActivity(db, {
+      entityType: "appointment", entityId: id, action: "cancelled",
+      actorKind: "admin", actorId: auth.id, actorName: auth.email,
+      details: { notify_client: !!body.notify_client, notify_team: !!body.notify_team },
+    });
+    const out = { ok: true, client: null, team: null };
+    if (body.notify_client) {
+      if (!appt.email || !canConfirmToClient(appt.type)) out.client = { error: "No email on file" };
+      else {
+        const res = await sendAppointmentCancellation(context.env, appt, { leadId: appt.lead_id, contactId: appt.contact_id });
+        out.client = (res?.skipped || res?.error) ? { error: res.error || "Email could not be sent" } : { sent_to: appt.email };
+      }
+    }
+    if (body.notify_team) {
+      const { recipients } = await briefRecipients(db, id);
+      out.team = await sendTeamCancelNotice(context.env, {
+        recipients, label: eventLabel(appt.type), name: appt.name || "the client",
+        when: fmtPretty(appt.start_at), address: appt.site_address || "",
+        crmLink: `https://nationalclosetco.com/crm/calendar.html?appt=${id}`,
+        entityType: "appointment", entityId: id,
+      }, { id: auth.id, name: auth.email });
+    }
+    return json(out);
   }
 
   if (body.action === "send_team_brief") {
@@ -103,4 +139,11 @@ export async function onRequestDelete(context) {
     actorKind: "admin", actorId: auth.id, actorName: auth.email,
   });
   return json({ ok: true });
+}
+
+// The event's name in the team's cancel note.
+function eventLabel(type) {
+  const t = (type || "consultation").toLowerCase();
+  return ({ consultation: "consultation", measure: "measure visit", install: "install", repair: "repair visit",
+            service: "service visit", follow_up: "follow-up", phone_call: "phone call", meeting: "meeting" })[t] || t.replace(/_/g, " ");
 }

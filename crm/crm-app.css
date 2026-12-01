@@ -1207,3 +1207,30 @@ tr.needs-painter > td:first-child { box-shadow: inset 4px 0 0 #F59E0B; }
   .crumbs a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; }
 }
 
+
+/* A client's Schedule tab (mountSchedule in crm-app.js): one row per consult,
+   call, meeting, repair or install day, with its actions on the right. The
+   colored bar is the event type's, as on the calendar ([data-type] above). */
+.sched-group { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); margin: 18px 0 8px; }
+.sched-group:first-child { margin-top: 4px; }
+.sched-list { display: grid; gap: 8px; }
+.sched-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-left: 4px solid var(--ev-bar); border-radius: var(--r-sm); background: var(--bg); }
+.sched-row.is-off { background: var(--bg-soft); }
+.sched-date { text-align: center; line-height: 1.1; }
+.sched-date b { display: block; font-size: 22px; color: var(--ink); }
+.sched-date span { display: block; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-soft); }
+.sched-main { min-width: 0; font-size: 13px; color: var(--ink-soft); }
+.sched-main .sched-title { font-size: 14px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.sched-main .sched-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-top: 4px; }
+.sched-main a { color: inherit; text-decoration: underline; }
+.sched-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.sched-empty { padding: 20px 0; text-align: center; font-size: 13px; color: var(--ink-soft); }
+.sched-checks { display: grid; gap: 6px; margin-top: 4px; }
+.sched-checks label { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 13px; color: var(--ink); min-height: 36px; }
+.sched-checks input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+@media (max-width: 700px) {
+  .sched-row { grid-template-columns: 48px minmax(0, 1fr); gap: 10px; }
+  .sched-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .sched-actions .btn { min-height: 44px; }
+  .sched-checks label { min-height: 44px; }
+}

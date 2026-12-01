@@ -118,6 +118,10 @@ export function visitLabel(type) {
   if (t === "install") return "install";
   if (t === "service") return "service visit";
   if (t === "repair") return "repair visit";
+  // Sent by hand from a client's Schedule tab (never by the sweep).
+  if (t === "phone_call") return "phone call";
+  if (t === "follow_up") return "follow-up";
+  if (t === "meeting") return "meeting";
   return "in-home consultation";
 }
 
@@ -155,8 +159,13 @@ export async function briefRecipients(db, appointmentId) {
 // Everything the brief needs, resolved once per appointment: who it goes to,
 // the wording, and the merge values. Split out from the send so the rendered
 // email can be inspected without a mail transport.
-export async function briefContext(db, appt) {
-  const { recipients, assigned } = await briefRecipients(db, appt.id);
+//
+// `opts` lets an install day on a job (projects.install_date, not an
+// appointment row) use the same brief: its crew, its CRM link.
+export async function briefContext(db, appt, opts = {}) {
+  const { recipients, assigned } = opts.recipients
+    ? { recipients: opts.recipients, assigned: !!opts.assigned }
+    : await briefRecipients(db, appt.id);
   const tpl = await loadTemplate(db);
   const address = await resolveAddress(db, appt);
   const now = centralNow();
@@ -183,7 +192,7 @@ export async function briefContext(db, appt) {
       rooms: appt.rooms || DASH,
       notes: appt.notes || DASH,
       team_list: going,
-      crm_link: `${SITE_URL}/crm/calendar.html?appt=${appt.id}`,
+      crm_link: opts.crmLink || `${SITE_URL}/crm/calendar.html?appt=${appt.id}`,
     },
   };
 }
@@ -222,9 +231,9 @@ export function renderBrief(tpl, vars, member) {
 
 // Build + send the brief for one appointment. Returns { sent, failed, to: [] }.
 // Never throws.
-export async function sendConsultBrief(env, appt, { actor = {} } = {}) {
+export async function sendConsultBrief(env, appt, { actor = {}, recipients: given, assigned: givenAssigned, crmLink, entityType = "appointment", entityId } = {}) {
   const db = env.DB;
-  const { recipients, assigned, tpl, vars } = await briefContext(db, appt);
+  const { recipients, assigned, tpl, vars } = await briefContext(db, appt, { recipients: given, assigned: givenAssigned, crmLink });
   if (!recipients.length) return { sent: 0, failed: 0, to: [], reason: "no_team_members" };
 
   const sender = alertSender(env);
@@ -249,7 +258,7 @@ export async function sendConsultBrief(env, appt, { actor = {} } = {}) {
   }
 
   await recordActivity(db, {
-    entityType: "appointment", entityId: appt.id,
+    entityType, entityId: entityId ?? appt.id,
     action: sent ? "consult-brief-sent" : "consult-brief-failed",
     actorKind: actor.kind || "system", actorId: actor.id || null,
     actorName: actor.name || "auto-scheduler",

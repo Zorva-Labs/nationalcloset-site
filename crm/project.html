@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="/crm/crm-app.css?v=ncc130" />
+  <link rel="stylesheet" href="/crm/crm-app.css?v=ncc131" />
   <link rel="icon" href="/img/favicon-nc.png" />
 </head>
 <body>
-<script src="/crm/crm-app.js?v=ncc125"></script>
+<script src="/crm/crm-app.js?v=ncc126"></script>
 <script>
 const id = parseInt(new URLSearchParams(location.search).get("id"), 10);
 if (!id) location.href = "/crm/projects.html";
@@ -40,8 +40,12 @@ function bookAppt() {
   await render();
 })();
 
+let schedule = [];   // this client's events (/api/appointments?project_id=)
 async function render() {
-  state = await SSCrm.fetchJSON("/api/projects/" + id);
+  [state, schedule] = await Promise.all([
+    SSCrm.fetchJSON("/api/projects/" + id),
+    SSCrm.fetchSchedule({ project_id: id }).catch(() => []),
+  ]);
   const { project, windows, estimates, proposals, contracts, appointments, lead, email_count } = state;
   document.title = `${project.name} · National Closet Company CRM`;
   SSCrm.setCrumbs([{ label: "Jobs", href: "/crm/projects.html" }, { label: project.name }]);
@@ -127,6 +131,7 @@ async function render() {
 
       <nav class="job__tabs" id="tabs">
         ${tab("overview", "Overview")}
+        ${tab("schedule", "Schedule", SSCrm.schedUpcoming(schedule).length)}
         ${tab("messages", "Messages")}
         ${tab("proposals", "Proposals", proposals.length)}
         ${tab("contracts", "Contracts", contracts.length)}
@@ -472,6 +477,22 @@ function switchTab(tab) {
   else if (tab === "proposals") body.innerHTML = renderDocTab(proposals, "proposal", "PROP", newProposal);
   else if (tab === "contracts") body.innerHTML = renderDocTab(contracts, "contract", "C", newContract);
   else if (tab === "invoices") { body.innerHTML = `<div id="invoices-host" class="muted">Loading…</div>`; loadInvoices(); }
+  else if (tab === "schedule") {
+    body.innerHTML = `<div id="schedule-host"></div>`;
+    SSCrm.mountSchedule(document.getElementById("schedule-host"), {
+      project_id: project.id,
+      prefill: { name: project.contact_name, email: project.contact_email, phone: project.contact_phone, site_address: project.site_address || "", contact_id: project.contact_id, lead_id: project.lead_id || null },
+      onChange: (events) => {
+        schedule = events;
+        // A moved or cancelled install day changes the job's header and stage:
+        // draw the page again (once — the next load matches).
+        const inst = events.find((e) => e.is_install && e.project_id === project.id);
+        if ((inst ? inst.start_at.slice(0, 10) : null) !== (project.install_date || null)) { render(); return; }
+        const c = document.querySelector('.job__tab[data-tab="schedule"] .job__tab-count');
+        if (c) c.textContent = SSCrm.schedUpcoming(events).length;
+      },
+    });
+  }
   else if (tab === "activity") body.innerHTML = `<div id="activity-feed" class="muted">Loading…</div>`, loadActivity();
 }
 

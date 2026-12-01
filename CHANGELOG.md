@@ -3,6 +3,11 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-01 — Riley Woodhouse's pay note: the Rawdogs, LLC sales agreement
+- **Asked (Michael):** "This is the pay scale for Riley Woodhouse. Make a note of it in the crm", with the Independent Contractor Sales Representative Agreement between National Closet Company Inc. and Rawdogs, LLC (Riley's company), effective 2026-11-30. The copy sent was unsigned.
+- **Done:** team member #6 Riley Woodhouse's pay note, written through `PATCH /api/team/6` as hello@ (so it logged itself), summarizes the agreement. Commission only, paid to Rawdogs, LLC. **NCC:** 12% when the sale price is more than 3.0× the cost of goods, 10% at 3.0× or below, on the whole net amount collected. Install labor is left out of the cost of goods. It is paid as each installment clears. **NLC:** 20% of positive job margin before commission, paid after completion. It counts only sales he closes himself. Shared commission needs a written agreement first. Commission is paid by the 15th of the following month with a statement per job. Read back from the admin roster. Nothing calculates pay from the note.
+- **Not done:** the agreement itself isn't stored anywhere in the CRM (not asked). No crew pay entries and nothing in Gusto.
+
 ## 2026-12-01 — Phones: open hours Monday–Friday 8–5 Central on both numbers
 - **Asked (Michael):** both National Closet Company numbers ring only his cell, 629-298-8241, Monday–Friday 8:00 am–5:00 pm Central, and take a message at every other time, ringing no one.
 - **Found:** (615) 488-3575 and (615) 857-5668 both run the flow "Nashville Home Pros Magazine Default Call Flow" (`8cc975a5-…`). Its dial step rings only the saved contact "Michael Blair" (`dest:29025`, +1 629-298-8241) for 20 s, then Voice Assist. Outside open hours it goes straight to Voice Assist, which rings no one. That was all right already. The Schedule step "Open" (`200206476`) was wrong: weekdays 8:00–6:00 **and Saturday 9:00–4:00**, left over from the November menu.

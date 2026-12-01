@@ -224,8 +224,11 @@ async function ingest(file) {
   }
   if (payrolls.length) log.push(`${payrolls.length} payrolls (${prAdded} new paid bills)`);
 
-  // To-dos: replaced wholesale
-  const tasks = data.tasks?.tasks || (Array.isArray(data.tasks) ? data.tasks : null);
+  // To-dos: replaced wholesale. "Run payroll" is left out: NCC runs no W-2 payroll
+  // since Anthony Potts's last check (Nov 27) and its pay schedule is hidden in Gusto
+  // (2026-11-30), but Gusto keeps listing the empty payroll it had already scheduled.
+  const allTasks = data.tasks?.tasks || (Array.isArray(data.tasks) ? data.tasks : null);
+  const tasks = allTasks && allTasks.filter((t) => t.category !== "run_payroll");
   if (tasks) {
     await q(`DELETE FROM gusto_tasks`);
     for (const t of tasks) {

@@ -3,6 +3,12 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-11-30 — Gusto: Alexander Baker reminded; the CRM's Gusto to-dos cleared
+- **Asked (Michael):** "send alexander baker his gusto onboarding reminder and clear out the gusto todos in the crm".
+- **Done:**
+  - **Alexander Baker:** Gusto → People → Onboarding → Send reminder. Gusto confirmed "Invitation resent to Alexander" (to alexbaker.tx@gmail.com). He was at 33%: no SSN, address or bank account yet.
+  - **CRM:** Gusto's list was down to the stale "Run payroll" (the empty Dec 11 payroll left from the hidden pay schedule). `tools/crm/gusto.mjs ingest` now leaves the `run_payroll` category out, so the daily `ncc-gusto-sync` won't bring it back. Re-ingested Gusto's current list: `gusto_tasks` holds 0, so `/crm/payouts` and the dashboard card show no Gusto to-dos.
+
 ## 2026-11-30 — Gusto: the to-do list cleared for a contractor-only company
 - **Asked (Michael):** take care of Gusto's eight to-dos; Anthony Potts no longer works here, NCC runs no payroll and only pays 1099 contractors after each job. Chose to stop the W-2 payroll (contractor-only) and said the TN Franchise & Excise and Business Tax accounts already exist.
 - **Done (company `af5d38c7-…`, in Michael's Chrome as hello@ after he signed in):**

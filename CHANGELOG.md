@@ -3,6 +3,15 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-01 — Phones: open hours Monday–Friday 8–5 Central on both numbers
+- **Asked (Michael):** both National Closet Company numbers ring only his cell, 629-298-8241, Monday–Friday 8:00 am–5:00 pm Central, and take a message at every other time, ringing no one.
+- **Found:** (615) 488-3575 and (615) 857-5668 both run the flow "Nashville Home Pros Magazine Default Call Flow" (`8cc975a5-…`). Its dial step rings only the saved contact "Michael Blair" (`dest:29025`, +1 629-298-8241) for 20 s, then Voice Assist. Outside open hours it goes straight to Voice Assist, which rings no one. That was all right already. The Schedule step "Open" (`200206476`) was wrong: weekdays 8:00–6:00 **and Saturday 9:00–4:00**, left over from the November menu.
+- **Done:** signed in to CallRail as Terry in Chrome, the flow body was read and `PUT` back with only that step's times changed, to `weekdays 0800–1700`. Saturday was removed. The schedule runs on the company's time zone, "Central Time (US & Canada)".
+- **Checked:** the web app reads back one changed step and the name, recording and first step as before. v3 reads both trackers active on the flow, with the same Schedule step, after-hours → Voice Assist (`385301689`), and the dial `dest:29025`, 20 s → Voice Assist (`985860633`). There is no other dial step.
+- **Left alone:** the "Voice Assist Fallback" tracker (615) 469-2734. v3 now answers 404 for its id and finds no tracker with that number, so it may be gone or hidden from v3. Not checked further.
+- **Not changed (Michael's call):** the hours Voice Assist states for the business (`callrail/voice-assist.json → business_profile.business_hours`), the site's `openingHoursSpecification` and the Business Profile still say weekdays 8–6 and Saturday 9–4. Those are the company's stated hours, not phone routing. Change them only if the business hours changed too.
+- No test call placed (only on Michael's say-so). No site deploy: nothing public changed. `CLAUDE.md` and `docs/crm.md` → Phone calls updated.
+
 ## 2026-12-01 — `/crm/traffic`: the Google Ads tab on the new account
 - **Asked (Michael):** "connect the google ads account to the google ads on the traffic page".
 - **Found:** the nightly ads-report sync (`com.zorvalabs.ads-sync`, 06:45 CT) already read `google.adsCustomerId` = 1228610019 this morning, but it only replaces its 35-day window, so the tab showed the new account's name over the old account 8968122786's Aug–Sep history ($2,397.51, "to 15 Sep"). `google.adsManagedSince` was never set.

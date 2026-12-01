@@ -3,6 +3,16 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-01 — `/crm/traffic`: the Google Ads tab on the new account
+- **Asked (Michael):** "connect the google ads account to the google ads on the traffic page".
+- **Found:** the nightly ads-report sync (`com.zorvalabs.ads-sync`, 06:45 CT) already read `google.adsCustomerId` = 1228610019 this morning, but it only replaces its 35-day window, so the tab showed the new account's name over the old account 8968122786's Aug–Sep history ($2,397.51, "to 15 Sep"). `google.adsManagedSince` was never set.
+- **Done:**
+  - `site.json → google.adsManagedSince` = 2026-11-30 (the tab's "managed since").
+  - The old account's rows cleared from the `ads_*` tables and the tab re-synced: it now shows 1228610019 only, campaign 24585713194 "NCC Search Campaign" ($130/day, Maximize clicks), three primary goals. No spend through 11-30. Today it has served 5 impressions and no clicks; that shows tomorrow after the 06:45 sync. The edge side shows one Google Ads visit (11-30, `/custom-pantry-nashville`).
+  - The sync itself (`~/fleet` 5f646d7): a site whose `adsCustomerId` changes now starts its `ads_*` tables clean on the next run.
+  - `docs/traffic.md` updated (it still said the campaign was paused).
+- No site deploy: nothing public changed.
+
 ## 2026-11-30 — Gusto: Alexander Baker reminded; the CRM's Gusto to-dos cleared
 - **Asked (Michael):** "send alexander baker his gusto onboarding reminder and clear out the gusto todos in the crm".
 - **Done:**

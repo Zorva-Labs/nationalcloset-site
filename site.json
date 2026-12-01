@@ -82,6 +82,7 @@
     "notes": "Ads since 2026-11-30: 1228610019 under the NWD manager 1611228190 (NWD creds, API v26); conversions form 5eEKCJvPzcIdEIr5x6dF, click-to-call J-GmCJ7PzcIdEIr5x6dF, GA4 booked_consultation imported (7924324231), calls from ads by Google's system action 179; GA4 linked (googleAdsLinks/16450160214). The old account 8968122786 (login-customer-id 8968122786, GOOGLE_ADS_* creds): form UnZvCNvcxMwcEKmejZlE, click-to-call rm_UCOCV2_AcEKmejZlE, calls-from-ads 7752567517. js/main.js loads both tags. GA4 property lives under the Elopements Inc account (readable with the NWD OAuth token); key events booked_consultation/generate_lead/contact; MP secret NCC_GA4_MP_SECRET",
     "adsLoginCustomerId": "1611228190",
     "adsCampaign": "24585713194 (live since 2026-11-30)",
+    "adsManagedSince": "2026-11-30",
     "adsOld": {
       "customerId": "8968122786",
       "conversionId": "AW-18306256681",

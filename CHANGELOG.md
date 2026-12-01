@@ -3,6 +3,17 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-11-30 — Ad landing pages: the title and the form on top, then the page
+- **Asked (Michael):** "the landing pages should have a better design, a title and a short lead form at the top. Then info?"
+- **Done:**
+  - The five ad landing pages that had a text hero and the form at the very bottom now open with the title and the form: `/luxury-closets-nashville`, `/custom-closet-cost-nashville` (Affordable Closets), `/custom-pantry-nashville`, `/custom-garage-storage-nashville`, `/custom-cabinets-nashville`. `/free-design` (Closets) already did.
+  - Desktop: crumbs, eyebrow, title and intro on the left, the form card beside them. Phone (375px): title → form → intro, so name, phone and space are on the first screen. A trust line under the intro (5.0 on Google → `/reviews`, free in-home 3D design, based in Gallatin).
+  - The form is the same short one (name, phone, optional space, preselected per page), moved, not copied: one form and one `#consult` per page. The bottom form section became a one-line band, "Back to the form ↑". The header's Free Design button already scrolls to a page's own `#consult`.
+  - The form's title and its success line are paragraphs, not headings, so each TL;DR is still the first thing under the title. `site-kit check`: no TL;DR warning; `chunks.mjs`: 62 of 62 content pages clean.
+  - `tools/site-build/stage7_lead_heroes.py` makes the change (idempotent); `stage6_landing_pages.py` runs it after writing its two pages, and a re-run reproduces them byte for byte. CSS pin `ncc135`.
+  - Deployed from a clean worktree of the commit, because the checkout holds another session's uncommitted edits to `functions/_lib/appointment-emails.js` and `consult-brief.js` that were not ours to ship.
+- **Still owed:** nothing new. Worth watching the form rate on these pages against the weeks before 2026-11-30 once the ads have a couple of weeks of clicks.
+
 ## 2026-11-30 — "Fix everything": landing pages, the hashed CSP, the no-script hold, Enhanced conversions
 - **Asked (Michael):** "fix everything" (the list of suggestions for Ads, landing pages, city pages, SEO and the site), then "Yes, accept" (Google's customer data terms).
 - **Done:**

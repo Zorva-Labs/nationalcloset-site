@@ -9,7 +9,7 @@
 Built with the page factory (chrome.page()) so the header, drawer, footer and mobile bar match the site. The head
 is the /custom-pantry-nashville head (the current fonts and the deferred tag loaders), normalized to the shape
 chrome.head() rewrites. The form is that page's form, word for word, with the space preselected.
-Run once from anywhere: python3 tools/site-build/stage6_landing_pages.py, then stage4.py (it renders each page's
+Run once from anywhere: python3 tools/site-build/stage6_landing_pages.py (it ends with stage7's form-on-top hero), then stage4.py (it renders each page's
 TL;DR from tldr.json), apply-alt.mjs and build.mjs. After that, edit the two pages in place or re-run this.
 
 Every claim comes from a page or post already on the site:
@@ -44,7 +44,16 @@ chrome.HEAD_SRC = _h
 
 # ---- the form: the pantry page's consult section, the space preselected ----
 _m = re.search(r'<section class="section section--fog" id="consult">.*?</section>', _p, re.S)
-FORM = _m.group(0).replace('<option selected>Pantry</option>', '<option>Pantry</option>')
+if _m:
+    FORM = _m.group(0)
+else:  # since stage7 the pantry page's form sits in its hero; put it back in the bottom-section shape stage7 expects
+    _c = re.search(r'<div class="phero-lp__form" id="consult"><div class="form-card">\n(.*?)\n      </div></div>', _p, re.S)
+    _card = re.sub(r'<p class="h3 form-card__title" id="consult-title"( style="[^"]*")?>(.*?)</p>', r'<h2 class="h3"\1>\2</h2>', _c.group(1), count=1)
+    _card = _card.replace('<form data-lead aria-labelledby="consult-title">', '<form data-lead>', 1)
+    _card = re.sub(r'<p class="h3 form-success__title">(.*?)</p>', r'<h3 class="h3">\1</h3>', _card, count=1)
+    FORM = ('<section class="section section--fog" id="consult">\n  <div class="wrap">\n'
+            '    <div class="form-card" style="max-width:700px;margin:0 auto">\n' + _card + '\n    </div>\n  </div>\n</section>')
+FORM = FORM.replace('<option selected>Pantry</option>', '<option>Pantry</option>')
 assert '<option selected>' not in FORM and 'data-lead' in FORM and 'type="email"' not in FORM
 
 def consult(space):
@@ -281,3 +290,8 @@ L_SVC = service(L, 'Luxury Walk-In Closet Design & Installation',
 
 build(G, G_TITLE, G_DESC, '/img/custom-garage-storage-og.jpg', 'Garage Storage', g_body, G_SVC)
 build(L, L_TITLE, L_DESC, '/img/luxury-closets-og.jpg', 'Luxury Closets', l_body, L_SVC)
+
+# the title and the form on top (stage7)
+import stage7_lead_heroes
+for _slug in (G, L):
+    stage7_lead_heroes.convert(_slug)

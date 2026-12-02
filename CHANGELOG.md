@@ -3,6 +3,14 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-02 — Ads health check and first search-terms review (account 1228610019)
+- **Asked (Michael):** health check and search-terms review to adjust negative keywords.
+- **Health:** campaign 24585713194 enabled, Maximize Clicks with the $14 cap, Search only, no auto-apply; the guard restored nothing. Report `~/fleet/reports/ads/nationalcloset/2026-12-02.md`: one day of data (Dec 1), 48 impressions, 3 clicks, $12.00, 0 leads, all three clicks on Pantries and sent to `/custom-pantry-nashville`. Three ad groups (Luxury Closets, Affordable Closets, Closets) had no impressions yet; 63.7% of eligible searches lost to budget at $130/day is an early-ramp reading, re-check in a week. One click came from Woodbury (Cannon County), outside the targets, about $4.
+- **Search terms:** 45 distinct searches, none converting, no waste to the report's threshold. Cost went to "high cabinet pull down shelf" ($6.76) and "cabinet styles" ($5.76).
+- **Negatives added (21, `scripts/ads-negatives-2026-12-02.mjs`, which refuses any that would block a keyword or a wanted search):** phrase walzcraft, kabinart, procraft, woodstone, kino (other cabinet makers), hoosier, steel, pull down, zeukmxoo, geitin; exact cabinets empire, cabinets by design, old country cabinets, cabinet styles, kitchen organizers and five retrofit pull-out shelf searches. 205 campaign negatives now.
+- **Left alone on purpose:** "kitchen cabinets", "pantry cabinet" and the pull-out pantry searches (our keywords); "pull out larder drawers" ($1.80) is a watch item. Re-run `terms nationalcloset` in about two weeks, when there are clicks to judge.
+- **Owed:** the report's PDF/Plan was not written (one day of data); do it with the first full week.
+
 ## 2026-12-02 — Riley sent instructions for sending a proposal
 - **Asked (Michael):** "send Riley an email with instructions on how to send a proposal to a client."
 - **Sent** from hello@ through `tools/crm/mail.mjs new` to riley@nationalclosetco.com, subject "How to send a proposal from the CRM", signed Michael (CRM message #2576). It covers signing in and seeing only his own leads and jobs, adding the client's email (the site form doesn't ask for one), starting a proposal from the lead ("+ Send proposal") or the job ("+ Proposal"), the intro, job notes, line items and discount, one option and walls as-is, no wall repair, painting or financing, 50/25/25 or Pay in full, "Save & Send to customer" or "Save & open for customer" on a tablet, the two-day validity, what happens on acceptance (contract, 50% deposit, card, bank or check), customer comments, and "Edit proposal" to change and resend.

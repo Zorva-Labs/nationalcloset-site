@@ -1,6 +1,7 @@
 // GET  /api/invoices?project_id=… | ?lead_id=…   — list invoices (admin)
 // POST /api/invoices                              — create + send an invoice (admin, manual)
 import { requireAuth, json } from "../../_lib/auth.js";
+import { salesScope, sqlIn } from "../../_lib/roles.js";
 import { createInvoice, markInvoicePaid } from "../../_lib/invoices.js";
 
 export async function onRequestGet(context) {
@@ -24,7 +25,10 @@ export async function onRequestGet(context) {
     // narrows the set (the UI also filters client-side for instant tabs).
     const status = (url.searchParams.get("status") || "").toLowerCase();
     const allowed = { open: "open", paid: "paid", void: "void", draft: "draft" };
-    const where = allowed[status] ? `WHERE i.status = '${allowed[status]}'` : "";
+    const conds = allowed[status] ? [`i.status = '${allowed[status]}'`] : [];
+    const sc = await salesScope(context.env.DB, auth);   // a sales login: its own jobs only
+    if (sc) conds.push(`(i.project_id IN ${sqlIn(sc.projects)} OR (i.project_id IS NULL AND i.contact_id IN ${sqlIn(sc.contacts)}))`);
+    const where = conds.length ? `WHERE ${conds.join(" AND ")}` : "";
     rows = (await context.env.DB.prepare(
       `SELECT i.*, c.name AS contact_name, p.name AS project_name
          FROM invoices i

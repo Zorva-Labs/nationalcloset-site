@@ -7,6 +7,7 @@
 //                               it. Used by the Job page Activity tab.
 //   ?contact_id=ID              same idea for a contact's full history.
 import { requireAuth, json } from "../_lib/auth.js";
+import { salesScope, activityScopeSql } from "../_lib/roles.js";
 
 export async function onRequestGet(context) {
   const auth = await requireAuth(context); if (auth instanceof Response) return auth;
@@ -77,6 +78,9 @@ export async function onRequestGet(context) {
   // Legacy strict-match fallback
   let sql = `SELECT * FROM activity_log WHERE 1=1`;
   const binds = [];
+  // A sales login's whole-log view is its own book (_lib/roles.js).
+  const sc = await salesScope(context.env.DB, auth);
+  if (sc) sql += ` AND ${activityScopeSql(sc)}`;
   if (entityType) { binds.push(entityType); sql += ` AND entity_type = ?${binds.length}`; }
   if (entityId)   { binds.push(parseInt(entityId, 10)); sql += ` AND entity_id = ?${binds.length}`; }
   sql += ` ORDER BY created_at DESC LIMIT ${limit}`;

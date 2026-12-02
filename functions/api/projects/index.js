@@ -1,6 +1,7 @@
 import { requireAuth, json } from "../../_lib/auth.js";
 import { contractTotalSql, finalDiscountSql } from "../../_lib/job-total.js";
 import { wallPaintSql } from "../../_lib/painter.js";
+import { salesScope, sqlIn } from "../../_lib/roles.js";
 
 export async function onRequestGet(context) {
   const auth = await requireAuth(context); if (auth instanceof Response) return auth;
@@ -8,12 +9,15 @@ export async function onRequestGet(context) {
   const status = url.searchParams.get("status");
   const contactId = url.searchParams.get("contact_id");
   const countsOnly = url.searchParams.get("counts_only") === "1";
+  // A sales login sees only its own jobs (_lib/roles.js).
+  const sc = await salesScope(context.env.DB, auth);
+  const mine = sc ? `id IN ${sqlIn(sc.projects)}` : "1=1";
 
   // Sidebar drill-down only needs count badges. Short-circuit to a cheap
   // GROUP BY when ?counts_only=1 — no need to load full project rows.
   if (countsOnly) {
     const rows = (await context.env.DB.prepare(
-      `SELECT status, COUNT(*) AS n FROM projects GROUP BY status`
+      `SELECT status, COUNT(*) AS n FROM projects WHERE ${mine} GROUP BY status`
     ).all()).results || [];
     const counts = Object.fromEntries(rows.map((r) => [r.status, r.n]));
     return json({ counts });
@@ -31,7 +35,7 @@ export async function onRequestGet(context) {
                     (SELECT COALESCE(SUM(iv.amount_cents), 0) FROM invoices iv
                       WHERE iv.project_id = p.id AND iv.status = 'paid') AS paid_cents,
                     ${finalDiscountSql()} AS final_discount
-             FROM projects p JOIN contacts c ON c.id = p.contact_id WHERE 1=1`;
+             FROM projects p JOIN contacts c ON c.id = p.contact_id WHERE ${sc ? `p.id IN ${sqlIn(sc.projects)}` : "1=1"}`;
   const binds = [];
   if (status) { binds.push(status); sql += ` AND p.status=?${binds.length}`; }
   else if (url.searchParams.get("include_completed") !== "1") {
@@ -51,7 +55,7 @@ export async function onRequestGet(context) {
 
   // Always include the counts map so the list page can show filter badges.
   const allCountsRows = (await context.env.DB.prepare(
-    `SELECT status, COUNT(*) AS n FROM projects GROUP BY status`
+    `SELECT status, COUNT(*) AS n FROM projects WHERE ${mine} GROUP BY status`
   ).all()).results || [];
   const counts = Object.fromEntries(allCountsRows.map((r) => [r.status, r.n]));
 
@@ -67,5 +71,11 @@ export async function onRequestPost(context) {
               VALUES (?1,?2,?3,?4) RETURNING id`)
     .bind(body.contact_id, body.name, body.description || null, body.site_address || null)
     .first();
+  // A job a sales rep creates is assigned to them, so it stays in their book.
+  if (auth.role === "sales" && auth.teamMemberId) {
+    await context.env.DB.prepare(
+      `INSERT OR IGNORE INTO assignments (entity_type, entity_id, team_member_id) VALUES ('project', ?1, ?2)`
+    ).bind(r.id, auth.teamMemberId).run().catch(() => {});
+  }
   return json({ id: r.id });
 }

@@ -6,7 +6,7 @@ import { bumpLeadStatusForward } from "../../_lib/lifecycle.js";
 import { sendAppointmentConfirmation, isClientVisit } from "../../_lib/appointment-emails.js";
 import { getAssigneeMap, setAssignees } from "../../_lib/team.js";
 import { wallPaintSql } from "../../_lib/painter.js";
-import { isInstaller, assignedProjectIds } from "../../_lib/roles.js";
+import { isInstaller, assignedProjectIds, salesScope } from "../../_lib/roles.js";
 
 export async function onRequestGet(context) {
   const auth = await requireAuth(context);
@@ -80,6 +80,14 @@ export async function onRequestGet(context) {
 // visits on those jobs (by job, or by the lead the job came from), and any
 // visit they are on themselves (_lib/roles.js).
 async function scopeToInstaller(DB, auth, all) {
+  // A sales login's calendar is its own book: its visits, the visits on its
+  // leads and jobs, and those jobs' installs (_lib/roles.js → salesScope).
+  const sc = await salesScope(DB, auth);
+  if (sc) {
+    return all.filter((e) => e.is_install
+      ? sc.projects.includes(Number(e.project_id))
+      : sc.appointments.includes(Number(e.id)));
+  }
   if (isInstaller(auth)) {
     const mine = await assignedProjectIds(DB, auth);
     const leadIds = mine.length ? ((await DB.prepare(
@@ -196,6 +204,10 @@ export async function onRequestPost(context) {
 
   // Who is going out on this one. Saved before the response so the CRM never
   // shows a booking that briefly has nobody on it.
+  // A visit a sales rep books with nobody on it is theirs, so it stays in their book.
+  if (auth.role === "sales" && auth.teamMemberId && !(Array.isArray(body.assignee_ids) && body.assignee_ids.length)) {
+    body.assignee_ids = [auth.teamMemberId];
+  }
   if (Array.isArray(body.assignee_ids)) {
     await setAssignees(DB, "appointment", r.id, body.assignee_ids, { kind: "admin", id: auth.id, name: auth.email })
       .catch((e) => console.error("[appointments] assign failed:", e?.message || e));

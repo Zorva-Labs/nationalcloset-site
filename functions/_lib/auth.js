@@ -1,6 +1,6 @@
 // Shared auth + crypto helpers for the National Closet Company CRM.
 // Pages Functions skips files in directories that start with "_".
-import { canCall, normalizeRole } from "./roles.js";
+import { canCall, normalizeRole, salesCanReach } from "./roles.js";
 
 const PBKDF2_ITERATIONS = 100_000;
 const SESSION_DAYS = 7;
@@ -119,6 +119,13 @@ export async function requireAuth(context) {
   if (!canCall(user.role, context.request.method, url.pathname)) {
     return new Response(JSON.stringify({ error: "Your login doesn't have access to this.", role: user.role }), {
       status: 403,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    });
+  }
+  // A sales login reaches only its own leads and jobs (_lib/roles.js → salesCanReach).
+  if (user.role === "sales" && !(await salesCanReach(context.env.DB, user, context.request))) {
+    return new Response(JSON.stringify({ error: "This isn't assigned to you. Ask an admin to assign you to the visit or the job.", scope: true }), {
+      status: 404,
       headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
     });
   }

@@ -1,4 +1,5 @@
 import { requireAuth, json } from "../../_lib/auth.js";
+import { salesScope, sqlIn } from "../../_lib/roles.js";
 import { upsertContact } from "../../_lib/db.js";
 
 export async function onRequestGet(context) {
@@ -20,8 +21,10 @@ export async function onRequestGet(context) {
       FROM contacts c
   `;
   const binds = [];
+  const sc = await salesScope(context.env.DB, auth);   // a sales login: its own clients only
+  sql += sc ? ` WHERE c.id IN ${sqlIn(sc.contacts)}` : ` WHERE 1=1`;
   if (q) {
-    sql += ` WHERE c.name LIKE ?1 OR c.email LIKE ?1 OR c.phone LIKE ?1 OR c.address_city LIKE ?1`;
+    sql += ` AND (c.name LIKE ?1 OR c.email LIKE ?1 OR c.phone LIKE ?1 OR c.address_city LIKE ?1)`;
     binds.push(`%${q}%`);
   }
   sql += ` ORDER BY datetime(c.updated_at) DESC LIMIT 200`;

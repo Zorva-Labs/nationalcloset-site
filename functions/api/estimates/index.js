@@ -1,4 +1,5 @@
 import { requireAuth, json } from "../../_lib/auth.js";
+import { salesScope, sqlIn } from "../../_lib/roles.js";
 import { genToken, nextSequence, formatDocNumber } from "../../_lib/tokens.js";
 import { recordActivity } from "../../_lib/db.js";
 
@@ -13,6 +14,8 @@ export async function onRequestGet(context) {
              JOIN contacts c ON c.id = p.contact_id
              WHERE 1=1`;
   const binds = [];
+  const sc = await salesScope(context.env.DB, auth);   // a sales login: its own jobs only
+  if (sc) sql += ` AND e.project_id IN ${sqlIn(sc.projects)}`;
   if (status) { binds.push(status); sql += ` AND e.status=?${binds.length}`; }
   if (projectId) { binds.push(parseInt(projectId, 10)); sql += ` AND e.project_id=?${binds.length}`; }
   sql += ` ORDER BY e.created_at DESC LIMIT 200`;

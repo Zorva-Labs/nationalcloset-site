@@ -115,6 +115,9 @@ async function fetchJSON(url, opts = {}) {
     throw new Error("Unauthorized");
   }
   const body = (res.headers.get("content-type") || "").includes("json") ? await res.json() : await res.text();
+  // A sales login opening a lead or job that isn't theirs (_lib/roles.js):
+  // say so, rather than leave a blank page.
+  if (res.status === 404 && body && body.scope) toast(body.error, "error");
   if (!res.ok) throw new Error((body && body.error) || "HTTP " + res.status);
   return body;
 }

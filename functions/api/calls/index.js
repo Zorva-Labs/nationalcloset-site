@@ -2,6 +2,7 @@
 // ?lead_id=N one lead's calls · ?choice=estimate|service|message|none · ?limit=
 // admin and sales (_lib/roles.js).
 import { requireAuth, json } from "../../_lib/auth.js";
+import { salesScope, sqlIn } from "../../_lib/roles.js";
 
 export async function onRequestGet(context) {
   const guard = await requireAuth(context);
@@ -15,6 +16,9 @@ export async function onRequestGet(context) {
   const leadId = parseInt(url.searchParams.get("lead_id") || "", 10);
   if (leadId > 0) { binds.push(leadId); where.push(`c.lead_id = ?${binds.length}`); }
 
+  // A sales login sees only the calls on its own leads and clients (_lib/roles.js).
+  const sc = await salesScope(context.env.DB, guard);
+  if (sc) where.push(`(c.lead_id IN ${sqlIn(sc.leads)} OR c.contact_id IN ${sqlIn(sc.contacts)})`);
   const choice = url.searchParams.get("choice");
   if (choice === "none") where.push("c.menu_choice IS NULL");
   else if (["estimate", "service", "message"].includes(choice)) { binds.push(choice); where.push(`c.menu_choice = ?${binds.length}`); }

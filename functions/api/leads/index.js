@@ -1,6 +1,7 @@
 import { requireAuth, json } from "../../_lib/auth.js";
 import { upsertContact, recordActivity } from "../../_lib/db.js";
 import { BRANDS } from "../../_lib/brands.js";
+import { salesScope, sqlIn } from "../../_lib/roles.js";
 
 const ALLOWED_STATUSES = new Set([
   "new",
@@ -43,6 +44,9 @@ export async function onRequestGet(context) {
     where.push(`brand = ?${binds.length + 1}`);
     binds.push(brand);
   }
+  // A sales login sees only its own leads (_lib/roles.js).
+  const sc = await salesScope(context.env.DB, guard);
+  if (sc) where.push(`id IN ${sqlIn(sc.leads)}`);
   if (search) {
     const like = `%${search}%`;
     const i = binds.length + 1;
@@ -65,7 +69,7 @@ export async function onRequestGet(context) {
 
   // Quick counts by status for the sidebar
   const counts = await context.env.DB.prepare(
-    `SELECT status, COUNT(*) AS n FROM leads GROUP BY status`
+    `SELECT status, COUNT(*) AS n FROM leads ${sc ? `WHERE id IN ${sqlIn(sc.leads)}` : ""} GROUP BY status`
   ).all();
   const byStatus = Object.fromEntries((counts.results || []).map((r) => [r.status, r.n]));
 
@@ -105,6 +109,12 @@ export async function onRequestPost(context) {
      VALUES (?1,?2,?3,?4,?5,?6,?7,'crm-manual',?8,?9,?10,?11,?12) RETURNING id`
   ).bind(name, phone, email, location, interest, message, status, contactId,
          addressStreet, addressCity, addressState, addressZip).first();
+
+  // A lead a sales rep adds is theirs (leads.assigned_to = their team member id),
+  // so it stays in their book (_lib/roles.js → salesScope).
+  if (guard.role === "sales" && guard.teamMemberId) {
+    await DB.prepare(`UPDATE leads SET assigned_to=?1 WHERE id=?2`).bind(String(guard.teamMemberId), r.id).run().catch(() => {});
+  }
 
   await recordActivity(DB, {
     entityType: "lead", entityId: r.id, action: "created",

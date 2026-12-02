@@ -957,18 +957,18 @@ function renderOverview(s) {
           <div id="materials-host">${renderMaterialsCard(project)}</div>
         </div>
 
-        <!-- Job drawings — PDFs attached to the proposal follow the client here -->
-        <div class="card" style="margin-top:14px">
+        <!-- Job drawings — shown only on a job that has drawing files (Michael,
+             2026-12-02: "remove the mention of drawings"; there is no upload now) -->
+        ${(s.drawings && s.drawings.length) ? `<div class="card" style="margin-top:14px">
           <div class="card-head"><h3>Job drawings</h3></div>
-          ${(s.drawings && s.drawings.length) ? `<div style="display:flex;flex-direction:column;gap:2px">${s.drawings.map((d) => `
+          <div style="display:flex;flex-direction:column;gap:2px">${s.drawings.map((d) => `
             <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line-soft)">
               <span style="font-size:16px">📄</span>
               <a href="/api/attachments/${d.id}" target="_blank" rel="noopener" style="flex:1;font-weight:600;color:var(--ink);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e(d.filename)}</a>
               <a class="btn ghost sm" href="/api/attachments/${d.id}?dl=1">Download</a>
             </div>`).join("")}</div>
-            ${(() => { const ap = (s.proposals || []).find((p) => p.drawings_initials); return ap ? `<p style="font-size:12px;margin:10px 0 0;color:#15803D">✓ Customer initialed “${e(ap.drawings_initials)}” confirming these drawings${ap.drawings_confirmed_at ? ` · ${SSCrm.fmtDate(ap.drawings_confirmed_at)}` : ""}</p>` : ""; })()}`
-            : `<p class="muted" style="font-size:13px;margin:0">No drawings attached. Add them on the proposal.</p>`}
-        </div>
+            ${(() => { const ap = (s.proposals || []).find((p) => p.drawings_initials); return ap ? `<p style="font-size:12px;margin:10px 0 0;color:#15803D">✓ Customer initialed “${e(ap.drawings_initials)}” confirming these drawings${ap.drawings_confirmed_at ? ` · ${SSCrm.fmtDate(ap.drawings_confirmed_at)}` : ""}</p>` : ""; })()}
+        </div>` : ""}
 
         <!-- Job notes — extra details promised to the client (from the proposal) -->
         <div class="card" style="margin-top:14px">

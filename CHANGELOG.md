@@ -6,7 +6,8 @@ Newest first. One entry per session that changed this repo: what changed, why, w
 ## 2026-12-02 — Riley sent instructions for sending a proposal
 - **Asked (Michael):** "send Riley an email with instructions on how to send a proposal to a client."
 - **Sent** from hello@ through `tools/crm/mail.mjs new` to riley@nationalclosetco.com, subject "How to send a proposal from the CRM", signed Michael (CRM message #2576). It covers signing in and seeing only his own leads and jobs, adding the client's email (the site form doesn't ask for one), starting a proposal from the lead ("+ Send proposal") or the job ("+ Proposal"), the intro, job notes, line items and discount, one option and walls as-is, no wall repair, painting or financing, 50/25/25 or Pay in full, "Save & Send to customer" or "Save & open for customer" on a tablet, the two-day validity, what happens on acceptance (contract, 50% deposit, card, bank or check), customer comments, and "Edit proposal" to change and resend.
-- **Not in it:** drawings. The proposal page has no upload for them today, though the job page says "Add them on the proposal".
+- **Not in it:** drawings. The proposal page has no upload for them today, though the job page said "Add them on the proposal".
+- **Then (Michael: "remove the mention of drawings"):** the job page's "Job drawings" card shows only on a job that has drawing files, the way the installer's page already did. The empty "No drawings attached. Add them on the proposal." line is gone. Jobs 22, 26 and 27 keep their 4 files and the customer's initials. Checked locally: job 22 still shows its drawings, and job 60 has no mention of drawings.
 
 ## 2026-12-02 — Sales logins see only their own leads and jobs
 - **Asked (Michael):** could Riley Woodhouse create proposals and send them to the clients he is assigned to? He could, but a sales login saw and could send on every lead and job in the CRM. Michael: "limit them".

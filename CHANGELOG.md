@@ -3,6 +3,40 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-02 — Three cabinet service pages: kitchen cabinets, bathroom vanities, built-ins
+- **Asked (Michael):** build the separate cabinetry pages the conversion audit recommended (kitchen, vanities, built-ins and media walls, laundry/mudroom, home office, bars and hutches), each with its own Keyword Planner target, from real facts only.
+- **The facts check first:** the CRM showed one finished cabinet-type job ever, Keith & Irena's office storage wall (job 22). No kitchen, vanity, media wall, bar or hutch has ever been sold. Of about 65 leads, 8 asked for something cabinet-like: 4 home offices, 2 media walls or built-ins, 1 "custom cabinets", 1 pair of garage cabinets. The cabinet copy from September rested on the parent company, which came off the site on 10-01. So the questions went to Michael first.
+- **Michael's answers (2026-12-02), now the source for every cabinet claim:**
+  - "We build them with an internal team of professional cabinet and closet builders."
+  - Every construction: "solid wood, frameless, face frame, melamine. All types."
+  - "2 to 4 weeks is most common, but during busy times can be longer."
+  - "We are licensed and insured, that's all to mention."
+  - Kitchens: "we do it all" (the old cabinets and countertops out, the new ones in). On countertops: "We work with a countertop company, but we still do it all. Do not mention specifics." So the pages say the countertops are part of the job and name no partner, stone or process.
+  - Vanities: yes.
+  - Media walls: "No electrical."
+  - Past cabinet jobs to show: skipped, so the only real job on the pages is Keith & Irena's wall.
+- **The set, by Keyword Planner demand in Nashville:**
+  - `/custom-kitchen-cabinets-nashville`: "custom kitchen cabinets nashville" 90/mo (210 in the last three months), "kitchen cabinets nashville" 70.
+  - `/custom-bathroom-vanities-nashville`: "bathroom vanity nashville" 40.
+  - `/custom-built-ins-nashville`: built-ins, media walls, home offices, dry bars and dining hutches together, because each of those is 10–20 a month on its own.
+- **Not built, and why:**
+  - Laundry and mudroom stay on `/custom-garage-storage-nashville`, which already targets "laundry room cabinets" and is that ad group's landing page.
+  - "dry bar nashville" (880) is the blow-dry salon and "hutch" (260) is furniture shopping, so neither gets a page.
+- **How the pages are built:** `tools/site-build/stage8_cabinet_pages.py`, on the stage6 pattern with stage7's form-on-top hero.
+  - The form is preselected to Kitchen Cabinets, Bathroom Vanity or Media / Wall Unit; the space vocabulary is unchanged.
+  - Each page has a TL;DR in `tldr.json`, question headings, its own FAQ of 6–7 from `site-kit faq --topic` research, breadcrumbs through Custom Cabinets, Service, BreadcrumbList and WebPage schema, and an OG card (cropped from `cab-kitchen-run`, `cab-vanity` and `cab-media`, and added to `convert.mjs`).
+  - The `cab-*` pictures are captioned as design ideas. The vanity and kitchen pages say plainly what we don't do: wall repair, painting and electrical. The built-ins page says the TV mount and wiring are for the homeowner's electrician.
+- **Linked in:**
+  - The hub's room list now links all three pages, laundry links to the garage page, and the home office line links Keith & Irena's story. The hub also names the construction types, and its timing FAQ now gives the 2–4 weeks.
+  - The home page's Home Offices and Media & Wall Units tiles go to the built-ins page.
+  - The footer's Services column, sitewide through the stage4 sweep (78 pages), adds Kitchen Cabinets and Bathroom Vanities, and Home Offices goes to the built-ins page.
+  - The three pages are in `sitemap.xml` and `llms.txt`, which also gained the timing, licensed and insured, and no wall repair, paint or electrical.
+- **Checked:** `site-kit check` (no failures; one duplicate FAQ question with the Keith & Irena post was reworded), `chunks.mjs` clean, no prices in `dist/` outside the usual pages. In the browser pane at 375px: no overflow, the form on the first screen, every tap 44px or more. Also checked at 1280px.
+- **Deployed:** `site-kit submit` sent 5 URLs (IndexNow 200, Search Console and Bing).
+- **Still owed:**
+  - Photos of a real NCC kitchen, vanity or built-in when one is done: they replace the design-idea pictures.
+  - The form card on every landing page still reads "Book your free in-home design". Its button says Request, but the card title was left as it is sitewide.
+
 ## 2026-12-02 — Conversion pass from an outside audit (home hero, services-first nav, "Request" buttons)
 - **Asked (Michael):** "make recommended changes to the website to help with conversions" from a ChatGPT conversion audit of the site (shared link; 20 recommendations, scored 66/100). Done where it fits the standing calls; the rest is listed below with the reason.
 - **Home hero:** the headline is now "Custom Closets & Cabinets." (was "Custom Closets Made Affordable."), so a cabinet or pantry shopper sees their project in the first line; "Saving marriages one closet at a time" is off the hero (the "We're Closet Freaks!" slogan stays). The lead names the range first and the value second: designed free in your home, built to the inch, our own crew, "for well under what the national franchises charge". The CTA is still above the fold on a 375px phone (bottom at 565px).

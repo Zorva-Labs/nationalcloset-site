@@ -21,6 +21,10 @@ const EXTRA = {
   'svc-reachin':        [['svc-reachin-og.jpg', 1200, 630]],
   'svc-garage':         [['svc-garage-og.jpg', 1200, 630]],
   'cab-kitchen':        [['cab-kitchen-800.webp', 800, 533], ['cab-kitchen-480.webp', 480, 320], ['custom-cabinets-og.jpg', 1200, 630]],
+  // the OG cards of the three cabinet pages (2026-12-02, tools/site-build/stage8_cabinet_pages.py)
+  'cab-kitchen-run':    [['custom-kitchen-cabinets-og.jpg', 1200, 630]],
+  'cab-vanity':         [['custom-bathroom-vanities-og.jpg', 1200, 630]],
+  'cab-media':          [['custom-built-ins-og.jpg', 1200, 630]],
   'blog-affordable-custom-closet-company':  [['blog-affordable-custom-closet-company-og.jpg', 1200, 630]],
   'blog-affordable-custom-closet-systems':  [['blog-affordable-custom-closet-systems-og.jpg', 1024, 1024]],
   'blog-custom-closet-cost':                [['blog-custom-closet-cost-og.jpg', 1200, 630]],

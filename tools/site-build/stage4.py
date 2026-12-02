@@ -127,6 +127,12 @@ def sweep(path):
     for label, href in (('Custom Walk-In Closets', '/custom-closets-nashville'), ('Reach-In Closet Systems', '/custom-closets-nashville'),
                         ('Garage Storage', '/custom-garage-storage-nashville')):
         f2 = re.sub(r'<a href="/?#services">' + label + '</a>', '<a href="' + href + '">' + label + '</a>', f2)
+    # the cabinet pages (2026-12-02, stage8_cabinet_pages.py): kitchens and vanities under Custom Cabinets, Home Offices to built-ins
+    f2 = re.sub(r'<a href="/?#services">Home Offices</a>', '<a href="/custom-built-ins-nashville">Home Offices</a>', f2)
+    if '/custom-kitchen-cabinets-nashville' not in f2:
+        f2, n = re.subn(r'(<a href="/custom-cabinets-nashville">Custom Cabinets</a>)',
+                        r'\1\n          <a href="/custom-kitchen-cabinets-nashville">Kitchen Cabinets</a>\n          <a href="/custom-bathroom-vanities-nashville">Bathroom Vanities</a>', f2, count=1)
+        assert n == 1, path
     assert COPY_OLD in f2 or COPY_NEW in f2, path
     f2 = f2.replace(COPY_OLD, COPY_NEW)
     # the booking page's footer still carried the Klarna line

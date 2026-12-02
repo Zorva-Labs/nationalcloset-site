@@ -3,7 +3,7 @@ head template, FAQ item, and the new site navigation. Everything is lifted from 
 live city page so new pages match the rest of the site exactly."""
 import re, html, json, os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # the checkout this file is in (a worktree edits itself)
-PIN = 'ncc135'
+PIN = 'ncc136'
 SITE = 'https://nationalclosetco.com'
 PHONE = '615-488-3575'; TEL = 'tel:+16154883575'
 # Who built and hosts the site. The footer credit is the whole sentence as one nofollow link;
@@ -30,8 +30,12 @@ FOOTER = block(BODY, r'<footer class="footer">')
 MOBICTA = block(BODY, r'<div class="mobicta[^"]*">')
 FAQ_ITEM = block(block(BODY, r'<section[^>]*id="faq"[^>]*>'), r'<div class="faq__item">')
 
-NAV = [('/gallery', 'Gallery'), ('/our-work', 'Our Work'), ('/custom-cabinets-nashville', 'Cabinets'), ('/custom-closet-cost-nashville', 'Pricing'),
-       ('/about', 'About'), ('/reviews', 'Reviews'), ('/closet-cases', 'Closet Cases')]
+# The services first, so a visitor finds their project in one tap (2026-12-02, conversion pass); Gallery and
+# Closet Cases moved to the drawer and the footer, where they don't compete with the services.
+NAV = [('/custom-closets-nashville', 'Closets'), ('/custom-cabinets-nashville', 'Cabinets'), ('/custom-pantry-nashville', 'Pantries'),
+       ('/custom-garage-storage-nashville', 'Garage'), ('/our-work', 'Our Work'), ('/custom-closet-cost-nashville', 'Pricing'),
+       ('/reviews', 'Reviews'), ('/about', 'About')]
+DRAWER_EXTRA = [('/gallery', 'Gallery'), ('/closet-cases', 'Closet Cases')]
 
 def nav_links_html(current=None):
     out = ['<nav class="nav__links" aria-label="Primary">']
@@ -41,7 +45,7 @@ def nav_links_html(current=None):
     out.append('</nav>'); return ''.join(out)
 
 def drawer_links_html():
-    items = [('/#top', 'Home')] + NAV
+    items = [('/#top', 'Home')] + NAV + DRAWER_EXTRA
     return '\n'.join(f'  <a class="drawer__link" href="{h}"><span>{l}</span><span class="n">{i+1:02d}</span></a>' for i, (h, l) in enumerate(items))
 
 def with_new_nav(header, drawer, current=None):

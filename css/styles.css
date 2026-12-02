@@ -867,3 +867,15 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 800; line-height: 1.0
   body .ask-fab { bottom: calc(56px + 0.75rem + env(safe-area-inset-bottom, 0px)); }
   body .ask-nudge { bottom: calc(56px + 4.5rem + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* Home: the three payments as a bar (2026-12-02, conversion pass) and the multi-room line under the service tiles */
+.pay3 { max-width: 70ch; margin-top: 1.2rem; }
+.pay3__bar { display: flex; gap: 4px; height: 12px; border-radius: 100px; overflow: hidden; }
+.pay3__bar span, .pay3__steps li { flex: 1; }
+.pay3__bar span:first-child, .pay3__steps li:first-child { flex: 2; }
+.pay3__bar span:nth-child(1) { background: var(--clay-deep); }
+.pay3__bar span:nth-child(2) { background: var(--clay); }
+.pay3__bar span:nth-child(3) { background: var(--ink); }
+.pay3__steps { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; gap: 4px; font-size: .9rem; line-height: 1.35; color: var(--ink-soft); }
+.pay3__steps b { display: block; font-family: var(--display); font-size: 1.35rem; font-weight: 800; color: var(--ink); }
+.svc-multi { margin: 1.8rem auto 0; max-width: 62ch; text-align: center; color: var(--ink-soft); line-height: 1.6; }

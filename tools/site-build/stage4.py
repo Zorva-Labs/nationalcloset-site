@@ -37,8 +37,12 @@ def block(s, start_pat):
         if depth == 0: return s[i:i + t.end()]
     raise SystemExit('unclosed ' + start_pat)
 
-NAV = [('/gallery', 'Gallery'), ('/our-work', 'Our Work'), ('/custom-cabinets-nashville', 'Cabinets'), ('/custom-closet-cost-nashville', 'Pricing'),
-       ('/about', 'About'), ('/reviews', 'Reviews'), ('/closet-cases', 'Closet Cases')]
+# The services first, so a visitor finds their project in one tap (2026-12-02, conversion pass); Gallery and
+# Closet Cases moved to the drawer and the footer, where they don't compete with the services.
+NAV = [('/custom-closets-nashville', 'Closets'), ('/custom-cabinets-nashville', 'Cabinets'), ('/custom-pantry-nashville', 'Pantries'),
+       ('/custom-garage-storage-nashville', 'Garage'), ('/our-work', 'Our Work'), ('/custom-closet-cost-nashville', 'Pricing'),
+       ('/reviews', 'Reviews'), ('/about', 'About')]
+DRAWER_EXTRA = [('/gallery', 'Gallery'), ('/closet-cases', 'Closet Cases')]
 
 def nav_links_html(current=None):
     out = ['<nav class="nav__links" aria-label="Primary">']
@@ -48,7 +52,7 @@ def nav_links_html(current=None):
     out.append('</nav>'); return ''.join(out)
 
 def drawer_links_html():
-    items = [('/#top', 'Home')] + NAV
+    items = [('/#top', 'Home')] + NAV + DRAWER_EXTRA
     return '\n'.join(f'  <a class="drawer__link" href="{h}"><span>{l}</span><span class="n">{i+1:02d}</span></a>' for i, (h, l) in enumerate(items))
 
 TOP_OLD = '<span class="nav__top-msg">Family-owned · Serving Nashville &amp; all of Middle TN</span>'
@@ -119,6 +123,10 @@ def sweep(path):
     # the privacy policy in the Company column, after FAQ (2026-09-27; the page is stage5_privacy.py's)
     if 'href="/privacy"' not in f2:
         f2, n = re.subn(r'(<a href="/?#faq">FAQ</a>)', r'\1\n          <a href="/privacy">Privacy</a>', f2, count=1); assert n == 1, path
+    # Services column: the closet and garage lines go to their own pages, not the home page's tiles (2026-12-02)
+    for label, href in (('Custom Walk-In Closets', '/custom-closets-nashville'), ('Reach-In Closet Systems', '/custom-closets-nashville'),
+                        ('Garage Storage', '/custom-garage-storage-nashville')):
+        f2 = re.sub(r'<a href="/?#services">' + label + '</a>', '<a href="' + href + '">' + label + '</a>', f2)
     assert COPY_OLD in f2 or COPY_NEW in f2, path
     f2 = f2.replace(COPY_OLD, COPY_NEW)
     # the booking page's footer still carried the Klarna line

@@ -3,6 +3,12 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-02 — Gusto connector reconnected with payment access
+- **Asked (Michael):** he changed the Gusto connector's permissions and asked whether it can do everything now.
+- **Checked:** the first test still had the old token, with no contractor-payment permission, and `get_contractor_payment_draft` was refused. After Michael reconnected, the token carries `contractor_payments:write` and the draft read works on `af5d38c7-…`. Contractor payment drafts can be prepared from here again with `pay_contractors` (`docs/crm.md` → Crew pay and Gusto). A person still submits every payment in Gusto.
+- **Gusto's state:** no open draft. The two payments from today's entries below were submitted, both by direct deposit dated 12-02 and both Unfunded at the time of the check: RAWDAWGS LLC $1,500 wages, and Michael Blair $743.48 in reimbursements ($696.50 + $46.98). The daily `ncc-gusto-sync` marks bills #21, #22 and #23 paid once Gusto funds them.
+- **Still owed:** nothing.
+
 ## 2026-12-02 — Riley Woodhouse: one-time November salary, $1,500
 - **Asked (Michael):** "pay Riley Woodhouse $1500 labeled one-time salary for November in both the crm and in gusto."
 - **CRM:** bill #21, Riley Woodhouse (team member #6), $1,500.00, category Contractor pay, no job, "One-time salary — November 2026" (`source='crew_pay'`, written straight into the D1 like the 11-24 reimbursement, because `/api/payouts` needs a job). It is separate from his commission under the Rawdogs, LLC agreement. Marked prepared (`gusto.mjs mark-prepared 21`); the daily sync closes it when Gusto funds the payment (same contractor and amount).

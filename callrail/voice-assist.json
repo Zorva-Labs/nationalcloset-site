@@ -52,12 +52,7 @@
       {
         "when": "Weekdays",
         "from": "8:00AM",
-        "to": "6:00PM"
-      },
-      {
-        "when": "Saturday",
-        "from": "9:00AM",
-        "to": "4:00PM"
+        "to": "5:00PM"
       }
     ],
     "speed": 1,

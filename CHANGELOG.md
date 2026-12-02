@@ -12,9 +12,9 @@ Newest first. One entry per session that changed this repo: what changed, why, w
   - Hours → Monday–Friday 8–5 (Michael), to match the phones since 12-01: the footer on 78 pages, the LocalBusiness `openingHoursSpecification` on the home page and in `tools/site-build/sections/head.html`, and the office hours in the Gallatin and La Vergne copy. Saturday is gone.
   - The home page's Service catalog now links each service to its own page: kitchen cabinets, bathroom vanities and a new "Built-Ins & Media Walls" entry to today's three cabinet pages; home office and media centers to built-ins; pantry and garage/laundry to theirs.
 - **Checked:** `site-kit check` clean (the image-repeat and two orphan-image notices were there before); home JSON-LD parses; at 375px no overflow on the home and Gallatin pages. Deployed, live `llms.txt` reads 7, submitted (16 URLs to IndexNow, sitemap to Search Console and Bing).
+- **The phone agent's hours, the same day (Michael: "Yes, update it"):** `callrail/voice-assist.json → business_profile.business_hours` is now weekdays 8:00 AM–5:00 PM, Saturday removed, and it was written into CallRail through the web app's `business_profile/ai_details/940760506` PUT in Chrome (the session had lapsed; Michael signed in again). Read back: the new hours, and every other profile field byte-identical. The flow's Schedule step was already Mon–Fri 8–5 (12-01), so the agent's stated hours and when it answers now agree.
 - **Still owed:**
   - The Business Profile's hours read 9 am–8 pm Monday–Saturday and 1–6 pm Sunday. Michael or the zorvalabs@ owner login changes them to Monday–Friday 8–5 (hours, unlike the category, don't need verification again).
-  - The phone agent's `business_hours` in `callrail/voice-assist.json` (and in CallRail) still say weekdays 8–6 and Saturday 9–4, so it can tell a caller the old hours. Updating it means writing the profile into CallRail as Terry.
   - Reviews are the report's first lever: the crew asks on install day from their own phones with nationalclosetco.com/review, on top of the CRM's email request.
 
 ## 2026-12-02 — Steve Nickell added as an installer, in the CRM and Gusto

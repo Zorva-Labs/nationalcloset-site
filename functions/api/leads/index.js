@@ -77,7 +77,7 @@ export async function onRequestGet(context) {
 }
 
 // POST /api/leads — admin manually adds a lead (phone call, walk-in, referral).
-// Only name is required; email/phone/etc. are optional. When an email is given
+// Name and phone are required; email and the rest are optional. When an email is given
 // we also upsert a contact so the lead ties into the customer record.
 export async function onRequestPost(context) {
   const guard = await requireAuth(context);
@@ -87,6 +87,8 @@ export async function onRequestPost(context) {
 
   const name = (b.name || "").toString().trim();
   if (!name) return json({ error: "Name is required" }, 400);
+  // Name and phone, the same two the site's form asks for (Michael, 2026-12-02).
+  if (!(b.phone || "").toString().trim()) return json({ error: "Phone is required" }, 400);
   const email = (b.email || "").toString().trim() || null;
   const phone = (b.phone || "").toString().trim() || null;
   const location = (b.location || "").toString().trim() || null;
@@ -107,7 +109,7 @@ export async function onRequestPost(context) {
     `INSERT INTO leads (name, phone, email, location, interest, message, status, source_page, contact_id,
                         address_street, address_city, address_state, address_zip)
      VALUES (?1,?2,?3,?4,?5,?6,?7,'crm-manual',?8,?9,?10,?11,?12) RETURNING id`
-  ).bind(name, phone, email, location, interest, message, status, contactId,
+  ).bind(name, phone, email || "", location, interest, message, status, contactId,
          addressStreet, addressCity, addressState, addressZip).first();
 
   // A lead a sales rep adds is theirs (leads.assigned_to = their team member id),

@@ -758,7 +758,7 @@ async function quickAddLead() {
         <div class="form">
           <label><span>Name</span><input id="ql-name" autofocus required placeholder="Full name"/></label>
           <div class="row">
-            <label><span>Phone</span><input id="ql-phone" type="tel"/></label>
+            <label><span>Phone</span><input id="ql-phone" type="tel" required/></label>
             <label><span>Email <span class="muted" style="font-weight:400">(optional)</span></span><input id="ql-email" type="email"/></label>
           </div>
           <label><span>Interested in <span class="muted" style="font-weight:400">(optional)</span></span><input id="ql-interest" list="ql-service-options" placeholder="e.g. Walk-in closet, custom cabinets, pantry"/></label>${serviceDatalist("ql-service-options")}
@@ -779,6 +779,7 @@ async function quickAddLead() {
     const save = async () => {
       const name = val("name");
       if (!name) { toast("Name is required", "error"); bg.querySelector("#ql-name").focus(); return; }
+      if (!val("phone")) { toast("Phone is required", "error"); bg.querySelector("#ql-phone").focus(); return; }
       const btn = bg.querySelector("[data-save]"); btn.disabled = true; btn.textContent = "Creating…";
       try {
         const { id } = await fetchJSON("/api/leads", { method: "POST", body: JSON.stringify({

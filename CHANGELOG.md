@@ -3,6 +3,20 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-02 — From an outside AI visibility report: review count, hours, service schema
+- **Asked (Michael):** is the "AI Search Visibility Report" (outside vendor, Semrush-based, 36 answers from ChatGPT, Gemini and Google AI Mode) legit, and what can we improve; then "fix and deploy".
+- **The report:** accurate on the whole. The site is strong for AI (cost questions, the California Closets comparison, #1 for Hendersonville/Gallatin in all three engines); the gap is outside proof: 7 Google reviews against 41–586 for the companies AI lists first, and no Franklin/Brentwood or cabinet answers. Two of its recommendations are against standing calls and were not taken: publish price ranges (no prices on the site, 2026-11-08) and ask for reviews by text from the CRM (no SMS). Its "make sure 615-857-5668 forwards" was already true (both numbers on the same flow since 11-16); the Business Profile shows only 615-488-3575, so ChatGPT's old number comes from print or a directory.
+- **Business Profile category stays "Cabinet store"** (Michael: changing it means going through verification again). "Cabinet maker" is already a secondary category.
+- **Fixed:**
+  - Review count 6 → 7 everywhere it is printed (18 places on the pages, `/reviews` copy, `llms.txt`, `site.json`), checked against the Business Profile (SerpApi, 5.0 from 7).
+  - Hours → Monday–Friday 8–5 (Michael), to match the phones since 12-01: the footer on 78 pages, the LocalBusiness `openingHoursSpecification` on the home page and in `tools/site-build/sections/head.html`, and the office hours in the Gallatin and La Vergne copy. Saturday is gone.
+  - The home page's Service catalog now links each service to its own page: kitchen cabinets, bathroom vanities and a new "Built-Ins & Media Walls" entry to today's three cabinet pages; home office and media centers to built-ins; pantry and garage/laundry to theirs.
+- **Checked:** `site-kit check` clean (the image-repeat and two orphan-image notices were there before); home JSON-LD parses; at 375px no overflow on the home and Gallatin pages. Deployed, live `llms.txt` reads 7, submitted (16 URLs to IndexNow, sitemap to Search Console and Bing).
+- **Still owed:**
+  - The Business Profile's hours read 9 am–8 pm Monday–Saturday and 1–6 pm Sunday. Michael or the zorvalabs@ owner login changes them to Monday–Friday 8–5 (hours, unlike the category, don't need verification again).
+  - The phone agent's `business_hours` in `callrail/voice-assist.json` (and in CallRail) still say weekdays 8–6 and Saturday 9–4, so it can tell a caller the old hours. Updating it means writing the profile into CallRail as Terry.
+  - Reviews are the report's first lever: the crew asks on install day from their own phones with nationalclosetco.com/review, on top of the CRM's email request.
+
 ## 2026-12-02 — Steve Nickell added as an installer, in the CRM and Gusto
 - **Asked (Michael):** "add Steve Nickell as an installer +1 (313) 693-2312 stevienickell@gmail.com in the crm and in gusto".
 - **CRM:** team member #12 "Steve Nickell", role Installer, stevienickell@gmail.com, 313-693-2312, with its activity-log entry, linked to his Gusto uuid so crew pay can go on a job for him. No CRM sign-in was made (as with Jeremy Hale); his calendar link is made the first time it is opened on `/crm/team`.

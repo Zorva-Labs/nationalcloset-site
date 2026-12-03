@@ -164,15 +164,38 @@ export async function sendEmail(env, opts) {
 // Gmail treats the inbound copy as a duplicate (which is also why forwarding
 // crm@ back to hello@ can never work). With a second sender, "Reply" in hello@
 // reaches the customer and the reply is captured by the CRM's Sent sync.
+//
+// When Gmail refuses (2026-12-03: hello@ rate-limited all day, and every alert
+// failed with it), the alert goes the second road: Cloudflare Email Sending
+// through the private Worker nationalcloset-mail (MAIL binding,
+// workers/mail), from website@leads.nashvilleswebdesign.com under the same
+// label. It carries no attachments and no threading headers; the result says
+// `via: "cloudflare"`.
+export const FALLBACK_FROM = "website@leads.nashvilleswebdesign.com";
 export async function sendStaffAlert(env, { label = "National Closet Co. CRM", cc, subject, html, text, replyTo, attachments, messageId, inReplyTo, references }) {
   const sender = alertSender(env);
-  return sendEmail(env, {
+  const res = await sendEmail(env, {
     from: `${label} <${sender}>`,
     sendAs: sender,
     to: staffInbox(env),
     cc,
     subject, html, text, replyTo, attachments, messageId, inReplyTo, references,
   });
+  if (!(res.skipped || res.error) || !env.MAIL) return res;
+  try {
+    const to = [staffInbox(env), ...String(cc || "").split(",")].map((s) => s.trim()).filter(Boolean);
+    const r = await env.MAIL.fetch("https://mail/", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ from: `${label} <${FALLBACK_FROM}>`, to, subject, text, html, replyTo }),
+    });
+    const out = await r.json().catch(() => ({}));
+    if (r.ok && out.ok) return { status: 200, via: "cloudflare", messageId: res.messageId || out.messageId, gmailError: res.error || res.reason };
+    console.error("[email] fallback send failed:", out.error || r.status);
+    return { ...res, error: `${res.error || res.reason}; fallback: ${out.error || r.status}` };
+  } catch (e) {
+    console.error("[email] fallback send threw:", e?.message || e);
+    return res;
+  }
 }
 
 // Keep the display name, swap the address: "Name <a@b>" → "Name <c@d>".

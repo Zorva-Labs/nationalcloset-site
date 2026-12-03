@@ -1,0 +1,16 @@
+# nationalcloset-mail — the CRM's second road for staff alerts, through Cloudflare
+# Email Sending (2026-12-03: Gmail refused every send from hello@, and a text and
+# call alerts went with it). _lib/email.js sendStaffAlert() uses it only when the
+# Gmail send fails. Pages projects cannot hold a send_email binding, so this
+# private Worker owns it and the Pages functions reach it over the MAIL service
+# binding (../../wrangler.toml). No route and no workers.dev host.
+# Deploy: set -a; . ~/.env; set +a; cd workers/mail && npx wrangler deploy
+name = "nationalcloset-mail"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+# The sender is on the estate's sending domain, leads.nashvilleswebdesign.com,
+# onboarded for Email Sending on this account. Keep this unrestricted.
+[[send_email]]
+name = "SEND"

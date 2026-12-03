@@ -44,3 +44,10 @@ database_id = "f5787ce4-29f9-43be-bf0e-cb486f1ec8e9"
 [[r2_buckets]]
 binding = "FILES"
 bucket_name = "nationalcloset-files"
+
+# The staff alerts' second road (2026-12-03): Cloudflare Email Sending through
+# the private Worker nationalcloset-mail (workers/mail), used only when Gmail
+# refuses a send. _lib/email.js sendStaffAlert().
+[[services]]
+binding = "MAIL"
+service = "nationalcloset-mail"

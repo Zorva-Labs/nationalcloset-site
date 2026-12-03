@@ -36,3 +36,6 @@ Every visit on the CRM calendar with a customer is announced twice, to the custo
 
 ## Review requests
 - `_lib/review-requests.js`: completed projects 12 h+, design visits 2+ days (within 30, and not for a lead marked lost or a client with a signed job), 9am–8pm CT, once per contact per 90 days, ten per tick, email only — **no SMS, owner declined Twilio**. The wording is the `review_request` and `review_request_visit` rows in `email_templates`; the link in them is `/review` (`docs/content.md`).
+
+## The staff alerts' second road (2026-12-03)
+Gmail refused every send from hello@ on Dec 2–3, and crm@'s staff alerts go through hello@, so they failed too (a text alert among them). `sendStaffAlert()` in `functions/_lib/email.js` now tries Gmail and, on any refusal, posts the same alert to the private Worker `nationalcloset-mail` (`workers/mail`, `MAIL` service binding), which sends it through Cloudflare Email Sending from `website@leads.nashvilleswebdesign.com` under the same display name, to `STAFF_EMAIL` and the cc. No attachments and no threading on that road; the result carries `via: "cloudflare"`. Customer mail (acknowledgments, confirmations, reminders) still goes only through hello@'s Gmail.

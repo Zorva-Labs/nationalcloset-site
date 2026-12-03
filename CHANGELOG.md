@@ -3,6 +3,10 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-03 — Home hero: "& Cabinets." on one line, slogan and proof chips removed
+- **Asked (Michael):** "make the & and Cabinets on the same line and resize to fit. Remove the closet freaks statement", then "remove these from the hero" (the four check-marked chips).
+- **Done:** the hero's copy column is a CSS container, and the headline is capped at `17cqi` (`.hero h1.display`, both breakpoints) with `white-space: nowrap` on its last line, so "& Cabinets." always fits on one line. At 1024px, where it used to break, it is now 81px instead of 87px; at 375px and 1280px nothing changed (it already fit). "Custom Closets" can still wrap onto two lines where the column is narrow. The handwritten "We're Closet Freaks!" line and its `.hero__slogan` styles are gone, and so is `.hero__slogan` in the WebPage `speakable` selectors. The chips paragraph (free 3D design, one exact price, lifetime warranty, three payments) is removed from the home hero only; `.proof-chips` stays because the cabinet, luxury, garage and about pages still use it. Inline CSS re-synced with `stage4.py sync_inline_css()`. Checked at 375, 1024 and 1280; deployed and submitted. The "closet freaks" line in the story section and the truck photo are unchanged.
+
 ## 2026-12-03 — Text alerts: texts to the CallRail numbers reach hello@ and the lead
 - **Asked (Michael):** "is texting turned on in call rail for national closet? … can we receive them?", then "Yes, add alerts".
 - **Found:** texting is on for (615) 488-3575 and receives (Terry's test today), but no message flow forwarded anything and the CRM's webhook took calls only, so texts sat in CallRail's inbox. Two customer texts to (615) 857-5668 on Oct 22–23 (one cancelling a visit) were never seen there.

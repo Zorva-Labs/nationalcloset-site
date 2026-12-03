@@ -2,13 +2,13 @@
   "host": "nationalclosetco.com",
   "endpoint": "https://www.bing.com/indexnow",
   "version": 2,
-  "submitted": "2026-12-02T22:43:06.817Z",
+  "submitted": "2026-12-03T21:35:03.760Z",
   "google": {
     "property": "sc-domain:nationalclosetco.com",
     "sitemaps": [
       "https://nationalclosetco.com/sitemap.xml"
     ],
-    "submitted": "2026-12-02T22:43:07.636Z"
+    "submitted": "2026-12-03T21:35:04.352Z"
   },
   "bing": {
     "site": "https://nationalclosetco.com/",
@@ -19,8 +19,8 @@
   },
   "urls": {
     "https://nationalclosetco.com/": {
-      "hash": "62e48459e2d4be08",
-      "changed": "2026-12-02"
+      "hash": "6ce472935cfc36ec",
+      "changed": "2026-12-03"
     },
     "https://nationalclosetco.com/custom-cabinets-nashville": {
       "hash": "b048a885334a1f6b",

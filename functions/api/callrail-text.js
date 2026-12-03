@@ -7,7 +7,8 @@
 //    (migration 0097). A repeated webhook changes nothing. CallRail never
 //    resends, so a 500 is only for a write that failed.
 // 2. Tie it to who sent it: a known number links to its lead and client; a
-//    number the CRM has never seen gets a lead in the New column (source "text").
+//    number the CRM has never seen gets a lead in the New column (source "text"),
+//    brand NLC when it came to Nashville Luxury Closets & Cabinets' number.
 // 3. Tell the office: each text received goes to STAFF_EMAIL, copied to
 //    CALL_ALERT_CC like the call alerts, with the last few messages of the
 //    conversation, threaded under the conversation's first alert.
@@ -22,8 +23,10 @@ import { signatureOk } from "../_lib/callrail-sign.js";
 import { sourceHtml, sourceTag, sourceText } from "../_lib/visit.js";
 import { findCaller, lastTen, prettyPhone } from "../_lib/calls.js";
 
-// Our CallRail numbers: (615) 488-3575 main, (615) 857-5668 old, (615) 469-2734 the agent's fallback.
-const OWN = new Set(["6154883575", "6158575668", "6154692734"]);
+// Our CallRail numbers: NCC's (615) 488-3575 main, (615) 857-5668 old, (615) 469-2734 the agent's
+// fallback; NLC's (615) 551-5868 (its own CallRail company and webhook 2731528, own signing key).
+const OWN = new Set(["6154883575", "6158575668", "6154692734", "6155515868"]);
+const NLC_NUMBERS = new Set(["6155515868"]);
 
 const str = (v, n = 4000) => (v == null ? "" : String(v)).trim().slice(0, n);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -37,7 +40,7 @@ function whenCentral(iso) {
 const mediaOf = (m) => { try { return JSON.parse(m.media_urls || "[]"); } catch { return []; } };
 const bodyOf = (m) => m.content || (mediaOf(m).length ? "(a picture)" : "(empty)");
 
-function alertFor(row, convo, who, isNewLead, base) {
+function alertFor(row, convo, who, isNewLead, base, brand) {
   const phone = prettyPhone(row.customer_number);
   const to = prettyPhone(row.tracking_number);
   const leadUrl = row.lead_id > 0 ? `${base}/crm/lead.html?id=${row.lead_id}` : `${base}/crm/leads.html`;
@@ -60,7 +63,7 @@ function alertFor(row, convo, who, isNewLead, base) {
   const cell = 'style="padding:6px 12px 6px 0;color:#6C665B;vertical-align:top"';
   const link = 'style="color:#B4502A;font-weight:700"';
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#1F1D1A">
-<p style="margin:0 0 12px;font-weight:700">Text from ${esc(who)}</p>
+<p style="margin:0 0 12px;font-weight:700">Text from ${esc(who)}${brand === "NLC" ? " to Nashville Luxury Closets &amp; Cabinets" : ""}</p>
 <table style="border-collapse:collapse;font-size:15px">
 <tr><td ${cell}>Phone</td><td><a href="tel:${esc(String(row.customer_number || "").replace(/[^\d+]/g, ""))}" ${link}>${esc(phone)}</a></td></tr>
 <tr><td ${cell}>To</td><td>${esc(to)}</td></tr>
@@ -75,13 +78,17 @@ ${earlier.length ? `<p style="margin:16px 0 6px;color:#6C665B;font-size:13px">Ea
 ${sourceHtml(visit)}
 </div>`;
   const snippet = bodyOf(row).replace(/\s+/g, " ").slice(0, 60);
-  const subject = `Text from ${who}: ${snippet}${isNewLead ? " (new lead)" : ""}`;
+  const subject = `${brand === "NLC" ? "[NLC] " : ""}Text from ${who}: ${snippet}${isNewLead ? " (new lead)" : ""}`;
   return { subject: (subject + sourceTag(visit)).slice(0, 180), text: `${lines.join("\n")}\n\n${sourceText(visit)}`, html };
 }
 
 export async function onRequestPost({ request, env }) {
   const raw = await request.text();
-  if (!(await signatureOk(env.CALLRAIL_SIGNING_KEY, raw, request.headers.get("signature") || ""))) {
+  // Each CallRail company signs with its own key: NCC's, or NLC's (CALLRAIL_SIGNING_KEY_NLC).
+  const given = request.headers.get("signature") || "";
+  const signedBy = (await signatureOk(env.CALLRAIL_SIGNING_KEY, raw, given)) ? "NCC"
+    : (await signatureOk(env.CALLRAIL_SIGNING_KEY_NLC, raw, given)) ? "NLC" : null;
+  if (!signedBy) {
     console.warn("[callrail-text] refused, bad or missing signature");
     return json({ ok: false, error: "signature" }, 401);
   }
@@ -95,6 +102,7 @@ export async function onRequestPost({ request, env }) {
   const direction = OWN.has(src) ? "out" : OWN.has(dst) ? "in" : ("agent" in msg ? "out" : "in");
   const customer = direction === "in" ? src : dst;
   const tracking = direction === "in" ? dst : src;
+  const brand = signedBy === "NLC" || NLC_NUMBERS.has(tracking) ? "NLC" : "NCC";
 
   const db = env.DB;
   // ---- 1. store ------------------------------------------------------------
@@ -137,9 +145,9 @@ export async function onRequestPost({ request, env }) {
         if (claim.meta && claim.meta.changes) {
           try {
             const lead = await db.prepare(
-              `INSERT INTO leads (name, phone, email, location, message, interest, source_page, utm_source, utm_medium, contact_id)
-               VALUES (?1, ?2, '', NULL, ?3, NULL, 'text', 'phone', 'text', ?4) RETURNING id`
-            ).bind(who, prettyPhone(row.customer_number), `Texted ${prettyPhone(row.tracking_number)}: ${bodyOf(row)}`, row.contact_id || null).first();
+              `INSERT INTO leads (name, phone, email, location, message, interest, source_page, utm_source, utm_medium, contact_id, brand)
+               VALUES (?1, ?2, '', NULL, ?3, NULL, 'text', 'phone', 'text', ?4, ?5) RETURNING id`
+            ).bind(who, prettyPhone(row.customer_number), `Texted ${prettyPhone(row.tracking_number)}: ${bodyOf(row)}`, row.contact_id || null, brand).first();
             await db.prepare("UPDATE texts SET lead_id = ?1 WHERE id = ?2").bind(lead.id, row.id).run();
             row.lead_id = lead.id;
             isNewLead = true;
@@ -175,8 +183,8 @@ export async function onRequestPost({ request, env }) {
   let sent = false, why = null, messageId = null;
   try {
     const res = await sendStaffAlert(env, {
-      label: "National Closet Co. Texts", cc: env.CALL_ALERT_CC || undefined,
-      ...alertFor(row, convo, who, isNewLead, new URL(request.url).origin),
+      label: brand === "NLC" ? "Nashville Luxury Closets Texts" : "National Closet Co. Texts", cc: env.CALL_ALERT_CC || undefined,
+      ...alertFor(row, convo, who, isNewLead, new URL(request.url).origin, brand),
       inReplyTo: first ? first.mail_message_id : undefined,
       references: first ? first.mail_message_id : undefined,
     });

@@ -153,7 +153,58 @@ export async function sendEmail(env, opts) {
     listUnsubscribe: opts.listUnsubscribe,
     attachments: opts.attachments,
   };
-  return sendViaGmail(env, msg);
+  const fromAsAsked = msg.from;
+  const res = await sendViaGmail(env, msg);
+  if (!(res.skipped || res.error) || !env.MAIL) return res;
+  return sendViaCloudflare(env, { ...msg, from: fromAsAsked }, res);
+}
+
+// ── Second road: Cloudflare Email Sending ───────────────────────────
+// When Gmail refuses (2026-12-03: hello@ was rate-limited by Google from 05:42
+// UTC and every customer email, reminder and brief failed), the same message
+// goes through the private Worker nationalcloset-mail (MAIL binding) with
+// Cloudflare Email Sending. nationalclosetco.com is onboarded for it (DKIM
+// cf-bounce._domainkey, aligned with the domain, so DMARC p=reject passes), so
+// the From stays hello@ (or crm@ for alerts), the Reply-To and threading
+// headers (In-Reply-To, References) are kept, and replies still land in
+// hello@'s Gmail. Cloudflare refuses a Message-ID of ours and writes its own
+// (@nationalclosetco.com), so the result's messageId is Cloudflare's and an
+// email_messages row already stored under ours is moved to it: a customer's
+// reply then threads onto the right lead. What it lacks: no copy in hello@'s
+// Sent folder (the CRM logs the send as always).
+// The result says via: "cloudflare" and carries the Gmail error as gmailError.
+async function sendViaCloudflare(env, m, gmailRes) {
+  const gmailError = gmailRes.error || gmailRes.reason || "gmail_failed";
+  try {
+    const headers = { "X-NCC-Origin": "crm" };
+    if (m.inReplyTo) headers["In-Reply-To"] = m.inReplyTo;
+    if (m.references) headers["References"] = m.references;
+    if (m.listUnsubscribe) headers["List-Unsubscribe"] = "<mailto:hello@nationalclosetco.com?subject=Unsubscribe>";
+    const r = await env.MAIL.fetch("https://mail/", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        single: true, from: m.from, to: m.to, cc: m.cc, bcc: m.bcc,
+        subject: m.subject, text: m.text, html: m.html, replyTo: m.reply,
+        headers, attachments: m.attachments,
+      }),
+    });
+    const out = await r.json().catch(() => ({}));
+    if (r.ok && out.ok) {
+      console.log(`[email] Gmail refused (${gmailError}); sent through Cloudflare → ${m.to.map(addrOf).join(", ")}: ${String(m.subject || "").slice(0, 60)}${out.headerNote ? " (threading headers dropped: " + out.headerNote + ")" : ""}`);
+      const cfId = String(out.messageId || "").trim();
+      const realId = cfId ? (cfId.startsWith("<") ? cfId : `<${cfId}>`) : m.messageId;
+      if (realId !== m.messageId && env.DB) {
+        await env.DB.prepare(`UPDATE email_messages SET message_id_header=?1 WHERE message_id_header=?2`)
+          .bind(realId, m.messageId).run().catch(() => {});
+      }
+      return { status: 200, via: "cloudflare", messageId: realId, crmMessageId: m.messageId, gmailError };
+    }
+    console.error("[email] Cloudflare send failed too:", out.error || r.status);
+    return { ...gmailRes, error: `${gmailError}; cloudflare: ${out.error || r.status}` };
+  } catch (e) {
+    console.error("[email] Cloudflare send threw:", e?.message || e);
+    return { ...gmailRes, error: `${gmailError}; cloudflare: ${e?.message || e}` };
+  }
 }
 
 // ── Internal alerts ──────────────────────────────────────────────────

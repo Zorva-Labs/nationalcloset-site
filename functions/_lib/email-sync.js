@@ -10,6 +10,7 @@
 // a Gmail cursor.
 
 import { getGoogleAccessToken, googleConfigured, impersonationUser } from "./google-auth.js";
+import { gmailBlockedUntil, noteGmailRateLimit, isGmailRateLimit } from "./gmail-backoff.js";
 import { deriveThreadKey } from "./email-vars.js";
 import { recordActivity } from "./db.js";
 import { bumpLeadStatusForward } from "./lifecycle.js";
@@ -26,6 +27,9 @@ export async function runEmailSync(env, opts = {}) {
 export async function runGmailSync(env, { maxPerRun = 50, mailbox = MAILBOX } = {}) {
   const { DB } = env;
   const user = impersonationUser(env);
+  // Calling a rate-limited mailbox keeps it limited: wait out the time Google gave.
+  const blocked = await gmailBlockedUntil(env, user);
+  if (blocked) return { skipped: true, reason: "rate_limited", until: new Date(blocked).toISOString() };
   let token;
   try { token = await getGoogleAccessToken(env, user); }
   catch (e) { return { skipped: true, reason: "auth_failed", error: e?.message || String(e) }; }
@@ -58,7 +62,10 @@ export async function runGmailSync(env, { maxPerRun = 50, mailbox = MAILBOX } = 
   try {
     const res = await fetch(api(`messages?q=${q}&maxResults=${maxPerRun}`), { headers: auth });
     const json = await res.json();
-    if (!res.ok) return { skipped: true, reason: "list_failed", error: json?.error?.message || res.status };
+    if (!res.ok) {
+      if (isGmailRateLimit(res.status, json)) await noteGmailRateLimit(env, user, json?.error?.message);
+      return { skipped: true, reason: "list_failed", error: json?.error?.message || res.status };
+    }
     ids = (json.messages || []).map((x) => x.id);
   } catch (e) { return { skipped: true, reason: "list_failed", error: e?.message || String(e) }; }
 
@@ -72,7 +79,11 @@ export async function runGmailSync(env, { maxPerRun = 50, mailbox = MAILBOX } = 
     try {
       const gRes = await fetch(api(`messages/${gid}?format=RAW`), { headers: auth });
       const g = await gRes.json();
-      if (!gRes.ok) { errors.push({ gid, error: g?.error?.message || gRes.status }); continue; }
+      if (!gRes.ok) {
+        errors.push({ gid, error: g?.error?.message || gRes.status });
+        if (isGmailRateLimit(gRes.status, g)) { await noteGmailRateLimit(env, user, g?.error?.message); break; }
+        continue;
+      }
       const internal = Number(g.internalDate || 0);
       if (internal && internal <= lastInternal) { skipped++; continue; } // second-granular after: overlap
 

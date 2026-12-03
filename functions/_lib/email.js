@@ -12,6 +12,7 @@
 //   STAFF_EMAIL        — where internal alerts are delivered (default hello@)
 //   ALERT_FROM_USER    — the Workspace user internal alerts are sent as (default crm@)
 import { getGoogleAccessToken, googleConfigured, impersonationUser, base64url } from "./google-auth.js";
+import { gmailBlockedUntil, noteGmailRateLimit, isGmailRateLimit, coolingDownError } from "./gmail-backoff.js";
 
 const DEFAULT_FROM = "National Closet Company <hello@nationalclosetco.com>";
 const DEFAULT_REPLY = "hello@nationalclosetco.com";
@@ -217,6 +218,13 @@ async function sendViaGmail(env, m) {
       return { skipped: true, error: e2?.message || "google_token_failed", messageId: m.messageId };
     }
   }
+  // A rate-limited mailbox stays refused while it is still being called: skip
+  // until the time Google gave (_lib/gmail-backoff.js).
+  const blocked = await gmailBlockedUntil(env, user);
+  if (blocked) {
+    console.error("[email]", coolingDownError(user, blocked));
+    return { skipped: true, reason: "rate_limited", error: coolingDownError(user, blocked), messageId: m.messageId };
+  }
   guardReplyTo(m);
   const raw = buildMime(m);
   const rawB64 = base64url(new TextEncoder().encode(raw));
@@ -231,7 +239,9 @@ async function sendViaGmail(env, m) {
     let json; try { json = JSON.parse(body); } catch { json = { raw: body.slice(0, 240) }; }
     if (!res.ok) {
       console.error("[email] Gmail send failed:", res.status, body.slice(0, 240));
-      return { skipped: true, status: res.status, error: json?.error?.message || ("gmail_http_" + res.status), json, messageId: m.messageId };
+      const rateLimited = isGmailRateLimit(res.status, json);
+      if (rateLimited) await noteGmailRateLimit(env, user, json?.error?.message);
+      return { skipped: true, status: res.status, reason: rateLimited ? "rate_limited" : undefined, error: json?.error?.message || ("gmail_http_" + res.status), json, messageId: m.messageId };
     }
     console.log(`[email] sent as ${user} → ${m.to.map(addrOf).join(", ")}: ${String(m.subject || "").slice(0, 60)}`);
     return { status: res.status, json, messageId: m.messageId, gmailId: json?.id, sentAs: user };

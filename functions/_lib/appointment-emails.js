@@ -73,6 +73,7 @@ export async function sendAppointmentConfirmation(env, appt, { leadId = null, co
   await logOutboundEmail(env, {
     to: appt.email, subject, html, text, messageId,
     leadId, contactId, templateKind: rescheduled ? "appointment_moved" : "consult_confirm", status: failed ? "failed" : "sent",
+    errorCode: failed ? (res?.reason || "send_error") : null, errorMessage: failed ? String(res?.error || "send_failed").slice(0, 240) : null,
   }).catch(() => {});
   return res;
 }
@@ -150,6 +151,7 @@ async function sendOtherConfirmation(env, appt, { leadId, contactId, rescheduled
     to: appt.email, subject, html, text, messageId,
     leadId, contactId, projectId: appt.project_id || null,
     templateKind: rescheduled ? "appointment_moved" : "appointment_confirm", status: failed ? "failed" : "sent",
+    errorCode: failed ? (res?.reason || "send_error") : null, errorMessage: failed ? String(res?.error || "send_failed").slice(0, 240) : null,
   }).catch(() => {});
   return res;
 }
@@ -186,6 +188,7 @@ export async function sendAppointmentCancellation(env, appt, { leadId = null, co
     to: appt.email, subject, html, text, messageId,
     leadId, contactId, projectId: appt.project_id || null,
     templateKind: "appointment_cancelled", status: failed ? "failed" : "sent",
+    errorCode: failed ? (res?.reason || "send_error") : null, errorMessage: failed ? String(res?.error || "send_failed").slice(0, 240) : null,
   }).catch(() => {});
   return res;
 }

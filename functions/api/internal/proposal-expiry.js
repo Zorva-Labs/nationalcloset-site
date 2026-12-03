@@ -71,6 +71,12 @@ async function sweep(context) {
     });
     const result = await sendEmail(context.env, { to: p.contact_email, subject, html });
     const failed = result?.skipped || result?.error || (result?.status && result.status >= 400);
+    // Gmail is rate-limited: take the stamp back so a later tick sends it once
+    // the block lifts (while the window is still open), and log nothing yet.
+    if (failed && result?.reason === "rate_limited") {
+      await DB.prepare(`UPDATE proposals SET expiry_reminder_sent_at=NULL WHERE id=?1`).bind(p.id).run().catch(() => {});
+      continue;
+    }
     await logOutboundEmail(context.env, {
       to: p.contact_email, subject, html, messageId: result?.messageId,
       projectId: p.project_id, templateKind: "proposal_expiring",
@@ -79,9 +85,9 @@ async function sweep(context) {
       errorMessage: failed ? (result?.error || "send_failed").toString().slice(0, 240) : null,
     }).catch(() => {});
     await recordActivity(DB, {
-      entityType: "proposal", entityId: p.id, action: "expiry-reminder-sent",
+      entityType: "proposal", entityId: p.id, action: failed ? "expiry-reminder-failed" : "expiry-reminder-sent",
       actorKind: "system", actorName: "auto-scheduler",
-      details: { to: p.contact_email, valid_until: p.valid_until },
+      details: { to: p.contact_email, valid_until: p.valid_until, ...(failed ? { error: String(result?.error || "send_failed").slice(0, 160) } : {}) },
     }).catch(() => {});
     if (!failed) reminded++;
   }

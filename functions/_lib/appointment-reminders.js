@@ -115,6 +115,8 @@ async function sendVisitReminder(env, a, when) {
     to: a.email, subject, html, text, messageId,
     leadId: a.lead_id || null, contactId: a.contact_id || null, projectId: a.project_id || null,
     templateKind: when === "eve" ? "visit_reminder_eve" : "consult_reminder", status: failed ? "failed" : "sent",
+    errorCode: failed ? (res?.reason || "send_error") : null,
+    errorMessage: failed ? String(res?.error || "send_failed").slice(0, 240) : null,
   }).catch(() => {});
   return !failed;
 }

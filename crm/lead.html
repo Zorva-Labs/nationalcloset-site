@@ -123,7 +123,7 @@ function render() {
       ${tab("contract", "Contract", contracts.length)}
       ${tab("invoices", "Invoices", invoices.length)}
       ${tab("messages", "Messages")}
-      ${tab("calls", "Calls")}
+      ${tab("calls", "Calls & texts")}
       ${tab("notes", "Notes", notes.length)}
     </nav>
     <div class="job__body" id="tab-body"></div>`;
@@ -141,7 +141,7 @@ function switchTab(tabName) {
   else if (tabName === "contract") body.innerHTML = renderContractTab();
   else if (tabName === "invoices") body.innerHTML = renderInvoicesTab();
   else if (tabName === "messages") { body.innerHTML = `<div class="card"><div class="card-head"><h2>Messages</h2><span class="muted" style="font-size:12px">${state.lead.email ? "" : "Add an email to enable"}</span></div><div id="email-timeline"></div></div>`; mountTimeline(); }
-  else if (tabName === "calls") { body.innerHTML = `<div class="card"><div class="card-head"><h2>Calls</h2></div><div id="call-list" class="muted" style="font-size:13px">Loading…</div></div>`; mountCalls(); }
+  else if (tabName === "calls") { body.innerHTML = `<div class="card"><div class="card-head"><h2>Calls</h2></div><div id="call-list" class="muted" style="font-size:13px">Loading…</div></div><div class="card"><div class="card-head"><h2>Texts</h2></div><div id="text-list" class="muted" style="font-size:13px">Loading…</div></div>`; mountCalls(); }
   else if (tabName === "notes") body.innerHTML = renderNotesTab();
   else if (tabName === "schedule") {
     body.innerHTML = `<div id="schedule-host"></div>`;
@@ -343,7 +343,8 @@ async function createLeadInvoice(type) {
 async function mountCalls() {
   const host = document.getElementById("call-list");
   try {
-    const { calls } = await SSCrm.fetchJSON(`/api/calls?lead_id=${id}`);
+    const data = await SSCrm.fetchJSON(`/api/calls?lead_id=${id}`);
+    const calls = data.calls || [];
     const e = SSCrm.esc;
     host.innerHTML = calls.length ? `<div class="tbl"><table>
       <thead><tr><th>When</th><th>Reason</th><th>Result</th><th>Recording</th></tr></thead>
@@ -353,6 +354,17 @@ async function mountCalls() {
         <td><span style="white-space:nowrap">${e(SSCrm.callResult(c))}</span>${SSCrm.callIntake(c) ? `<div style="font-size:12px;color:var(--ink-soft);margin-top:2px;max-width:28rem">${e(SSCrm.callIntake(c))}</div>` : ""}</td>
         <td>${c.recording_url ? `<a href="${e(c.recording_url)}" target="_blank" rel="noopener">Listen</a>` : "—"}</td>
       </tr>`).join("")}</tbody></table></div>` : "No calls from this number yet.";
+    // Texts to our CallRail numbers (/api/callrail-text, migration 0097). Replies are made in CallRail.
+    const tHost = document.getElementById("text-list");
+    const texts = data.texts || [];
+    if (tHost) tHost.innerHTML = texts.length ? `<div class="tbl"><table>
+      <thead><tr><th>When</th><th>Who</th><th>Message</th></tr></thead>
+      <tbody>${texts.map((t) => { let pics = []; try { pics = JSON.parse(t.media_urls || "[]"); } catch {}
+        return `<tr>
+        <td style="white-space:nowrap">${e(SSCrm.fmtDateTime(t.sent_at))}</td>
+        <td style="white-space:nowrap">${t.direction === "in" ? "Them" : e(t.agent || "Us")}</td>
+        <td style="white-space:pre-wrap;max-width:32rem">${e(t.content || (pics.length ? "(a picture)" : ""))}${pics.map((u, i) => ` <a href="${e(u)}" target="_blank" rel="noopener">Picture ${i + 1}</a>`).join("")}</td>
+      </tr>`; }).join("")}</tbody></table></div><p style="margin:8px 0 0">Reply from CallRail's inbox; the CRM does not send texts.</p>` : "No texts from this number yet.";
   } catch (err) { host.textContent = err.message; }
 }
 

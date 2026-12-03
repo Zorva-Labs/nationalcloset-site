@@ -3,6 +3,12 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-03 — Text alerts: texts to the CallRail numbers reach hello@ and the lead
+- **Asked (Michael):** "is texting turned on in call rail for national closet? … can we receive them?", then "Yes, add alerts".
+- **Found:** texting is on for (615) 488-3575 and receives (Terry's test today), but no message flow forwarded anything and the CRM's webhook took calls only, so texts sat in CallRail's inbox. Two customer texts to (615) 857-5668 on Oct 22–23 (one cancelling a visit) were never seen there.
+- **Done:** `functions/api/callrail-text.js`, CallRail's text-received and text-sent webhooks: every message stored in `texts` (migration 0097, applied), tied to the lead by number (a new number gets a lead in New, source "text"), and each text received mailed to hello@ with Terry copied, threaded per conversation with its last five messages. The lead's tab is now **Calls & texts**. CallRail integration 2720607 now posts `sms_received_webhook` and `sms_sent_webhook` to it. Tested locally with signed payloads (lead made once, repeat ignored, the tab shows them) and live with a signed probe (secret bound). Nothing texts anyone from the CRM.
+- **Still to do:** the first real text end to end. Texting is off on the old number (615) 857-5668 (`sms_enabled: false`), so it receives no texts now; turning it on is Michael's call.
+
 ## 2026-12-03 — Ads: campaign update, 82 negatives on the cabinet searches (account 1228610019)
 - **Asked (Michael):** an update on the campaign, then "Yes, add them" to the cabinet negatives, then a draft update to Terry.
 - **Where it stands (read from the API, 12-03 midday):** still LEARNING on Maximize Clicks, $130/day, $14 cap. Since go-live: 1,773 impressions, 73 clicks, $336.82. 12-02 spent $250.33 against the $130 budget (Google's up-to-2x daily overdelivery, evened out over the month). One real lead: Jacob Craft (lead #114, 12-02, garage ad → `/custom-garage-storage-nashville`, gclid saved, already at consult); Google's 2 conversions are his form and his booked consult. The three closet groups are now serving (Luxury 3 clicks, Affordable 5, Closets 1).

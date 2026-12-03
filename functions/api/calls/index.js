@@ -36,5 +36,15 @@ export async function onRequestGet(context) {
       LIMIT ${limit}`
   );
   const { results } = await (binds.length ? stmt.bind(...binds) : stmt).all();
-  return json({ calls: results || [] });
+
+  // One lead's texts ride along (migration 0097, /api/callrail-text), under the same sales scope.
+  let texts = [];
+  if (leadId > 0 && (!sc || (sc.leads || []).map(Number).includes(leadId))) {
+    const t = await context.env.DB.prepare(
+      `SELECT id, direction, customer_number, tracking_number, content, media_urls, agent, sent_at
+         FROM texts WHERE lead_id = ?1 ORDER BY id DESC LIMIT 200`
+    ).bind(leadId).all().catch(() => ({ results: [] }));
+    texts = t.results || [];
+  }
+  return json({ calls: results || [], texts });
 }

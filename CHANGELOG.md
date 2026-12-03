@@ -6,7 +6,8 @@ Newest first. One entry per session that changed this repo: what changed, why, w
 ## 2026-12-03 — Networx profile filled in
 - **Asked (Michael):** fill out the profile at accounts.networx.com/profile (public page networx.com/c.national-closet-company). Done in his Chrome session; no repo files changed.
 - **Filled, from `llms.txt` and `/about`:** main services (Custom Closets & Custom Cabinets), the company description, what sets us apart, best known for, the offer (free in-home design visit), social links (Facebook, Instagram, website, Business Profile), seven highlights (1 Year Guarantee and Workmanship Guarantee for the one-year install guarantee, Extended Warranty for the lifetime component warranty, Family-owned, Locally-owned, Free Consultation, Free In-home Estimate), the logo, a real walk-in as the background, and eight real job photos with captions (Fraley pantry and walk-in, the large walk-in, the 3D-design reach-in, the closet makeover, Keith and Irena's office wall). No prices, no financing, no awards (none to name).
-- **Left as found, to settle:** Networx lists the address as College Grove, TN 37046 (not editable on the profile or Settings; Networx support changes it) and the year founded as 2020 ("7 years in business"), while the site says family-owned since 2012.
+- **Year founded 2020 → 2012** (Michael: "Yes, set 2012"), to match the site's "family-owned since 2012"; the public page now reads 15 years in business.
+- **Still to settle:** Networx lists the address as College Grove, TN 37046. It can't be edited on the profile or in Settings, so Networx support has to change it to 513 Red River Road, Gallatin, TN 37066.
 
 ## 2026-12-02 — From an outside AI visibility report: review count, hours, service schema
 - **Asked (Michael):** is the "AI Search Visibility Report" (outside vendor, Semrush-based, 36 answers from ChatGPT, Gemini and Google AI Mode) legit, and what can we improve; then "fix and deploy".

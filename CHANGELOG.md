@@ -3,6 +3,13 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-04 — Gusto year-end compliance check for Terry
+
+- **Asked:** Terry, 2026-12-04, forwarding Gusto's "new tasks" mail: "Can you make sure that we are compliant with all legal and tax-related stuff?"
+- **Found (Gusto connector, company af5d38c7…):** C-corp, approved, on Gusto's premium plan. One W-2 employee, Anthony Potts (terminated 11-16), paid in two payrolls (11-13 and 11-27), regular salary only. $14,110 in contractor pay through Gusto since November to six contractors. Two of Gusto's tasks are open: tax exemptions (due 12-28) and special compensation for W-2s (due 01-02). Alex Baker and Steve Nickell have not finished their Gusto invites, so there is no W-9 or tax ID for either, and neither has been paid. Gusto lists the company at College Grove and Lebanon, not 513 Red River Road.
+- **Done:** We have no Gusto login (the connector cannot close tasks), so nothing was changed in Gusto. Replied to Terry from michael@leadgendigitalmarketing.com (message 1a24210f55b409f2): mark exemptions "none" and special compensation "none"; don't pay Baker or Nickell until they finish onboarding; tell us about any 2026 contractor pay made outside Gusto, for the 1099s; update the address if it should be Red River Road; the corporate return stays with his CPA.
+- **Still owed (Terry):** the two Gusto task clicks; Baker and Nickell finishing onboarding.
+
 ## 2026-12-04 — Invoices ask for bank transfer (ACH) first
 
 - **Asked:** Michael, 2026-12-04: "can we set the invoice to ask for ACH as the preferred payment method?"

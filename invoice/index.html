@@ -166,7 +166,8 @@
               <p>Hand your check to your Project Manager, and we'll mark this invoice paid as soon as it's received. Questions? Call or text <a href="tel:+16154883575">615-488-3575</a>.</p>
             </div>
             <form id="pay-form">
-              <p style="font-size:13px;font-weight:700;color:var(--ink);margin:0 0 10px">Pay by bank transfer or card</p>
+              <p style="font-size:13px;font-weight:700;color:var(--ink);margin:0 0 4px">Bank transfer (ACH) preferred</p>
+              <p style="font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 12px">We ask that you pay by bank transfer when you can. Choose your bank and sign in, or enter your routing and account number. A card works too.</p>
               <div id="payment-element"></div>
               <button class="btn" id="pay-btn" type="submit">Pay ${money(base)}</button>
               <div class="msg" id="msg"></div>
@@ -186,8 +187,9 @@
       };
       elements = stripe.elements({ clientSecret: data.client_secret, appearance });
       // Offer every payment method enabled in the Stripe Dashboard, but list
-      // BANK TRANSFER (ACH) first as the preferred option, then card, then the
-      // wallets. (ACH must be enabled in the Stripe Dashboard to appear.)
+      // BANK TRANSFER (ACH) first, so it is the tab that opens selected: ACH is
+      // the preferred method (Michael, 2026-12-04), then card, then the wallets.
+      // (ACH must be enabled in the Stripe Dashboard to appear; it is.)
       const paymentElement = elements.create("payment", {
         paymentMethodOrder: ["us_bank_account", "card", "cashapp", "link"],
       });

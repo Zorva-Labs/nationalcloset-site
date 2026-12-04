@@ -3,6 +3,12 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-04 — Invoices ask for bank transfer (ACH) first
+
+- **Asked:** Michael, 2026-12-04: "can we set the invoice to ask for ACH as the preferred payment method?"
+- **Found:** ACH (`us_bank_account`) was already on in the live Stripe account and listed first on `/invoice/`, so its tab already opened selected. Nothing on the page or in the email said it was preferred: the label read "Pay by bank transfer or card" and the email listed "card, bank transfer (ACH) or digital wallet". Of the last 34 Stripe payments, 20 were card, 9 ACH and 5 Link.
+- **Done:** `invoice/index.html`: the label is now "Bank transfer (ACH) preferred", with a line under it asking the customer to pay by bank transfer when they can (bank sign-in, or routing and account number) and saying a card works too. `_lib/invoices.js`: the invoice email asks for bank transfer (ACH) first, says the button opens the invoice with it selected, then names card, wallet and check; the plain-text version says the same. Card, Link and check are unchanged, and no method pays more or less. The contract terms (`_lib/lifecycle.js`) were not changed. Checked in a test-mode Payment Element at 375px; built, deployed, and the live page carries the new label.
+
 ## 2026-12-04 — Scott Schroeder: the $500 paint option added to his job
 
 - **Asked:** Michael, 2026-12-04: "Scott Schroeder wants to add the $500 paint option. Can you update his existing final balance."

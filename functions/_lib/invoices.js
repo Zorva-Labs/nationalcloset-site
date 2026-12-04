@@ -449,14 +449,14 @@ export async function sendInvoiceEmail(env, invoice, project) {
       </table>
       <p>${invoice.description}.</p>
       ${note}
-      <p>You can pay securely online using the button below — by card, bank transfer (ACH) or digital wallet. Or make your check for <strong>${money(due)}</strong> payable to <strong>National Closet Company</strong> and hand it to your Project Manager.</p>
+      <p>We ask that you pay by <strong>bank transfer (ACH)</strong> when you can. The button below opens your invoice with it selected: choose your bank and sign in, or enter your routing and account number. A card or digital wallet works too, or make your check for <strong>${money(due)}</strong> payable to <strong>National Closet Company</strong> and hand it to your Project Manager.</p>
     `,
     ctaLabel: `Pay ${money(due)}`,
     ctaUrl: payUrl,
   });
   const text = `Invoice ${invoice.number}: ${money(due)} due.`
     + (disc > 0 ? `\nIncludes a ${money(disc)} discount${project.final_discount_note ? ` (${project.final_discount_note})` : ""}.` : "")
-    + (noteText ? `\n${noteText}` : "") + `\nPay securely online: ${payUrl}\nOr pay by check, payable to National Closet Company, handed to your Project Manager.`;
+    + (noteText ? `\n${noteText}` : "") + `\nPay online by bank transfer (ACH), our preferred method: ${payUrl}\nA card or digital wallet works too, or pay by check, payable to National Closet Company, handed to your Project Manager.`;
   const messageId = makeMessageId();
   const to = project.contact_name ? `${project.contact_name} <${project.contact_email}>` : project.contact_email;
 

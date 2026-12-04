@@ -3,6 +3,14 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-04 — Google Ads: closets/cabinets split, $100/day each (account 1228610019)
+- **Asked:** Terry: "Can we push Nashville Luxury Closets & Cabinets for the cabinet searches and NCC for closets/pantries/garages?" Michael: "do the split and set the budget to $100 per day for both. Make sure landers make sense."
+- **NLC's campaign first, so cabinets never went dark:** two new NLC pages (kitchen cabinets, bathroom vanities) were built and deployed, then "NLC Cabinets Search" (24596025074) went live in this account at $100/day, five ad groups on five NLC pages (`~/nashvilleluxuryclosets-site/CHANGELOG.md`, same day).
+- **Then this campaign (`scripts/ads-split-2026-12-04.mjs`, read back):** budget $130 → $100/day; the Custom Cabinets ad group and the "custom laundry room cabinets" keyword (Garage, Laundry & Wardrobes) paused; 32 cabinet phrase negatives (kitchen cabinets, vanity, built ins, media wall, custom cabinets, cabinet maker, mudroom, home office, bar cabinets, fireplace and the rest), none blocking an NCC keyword or a wanted closet/pantry/garage search; the "Custom Cabinets" sitelink and the "Custom Cabinets Too" callout unlinked. 326 negatives now. The script refused to run until NLC's campaign was live, and checked that each campaign's keywords are all blocked in the other.
+- **Landers checked:** Closets → `/free-design`, Luxury → `/luxury-closets-nashville`, Affordable → `/custom-closet-cost-nashville`, Pantries → `/custom-pantry-nashville`, Garage & Wardrobes → `/custom-garage-storage-nashville` (it covers wardrobes): each answers with its own H1 and a form. The cost guide is the loosest fit for "affordable" searches and the Affordable Closets ad is the one rated Average; both are on the 12-07 list.
+- **The guard** (`ads-guard.mjs`) now watches the NLC campaign too (`nlc`, found by name): $14 cap, Search only, auto-apply. First run clean.
+- **Owed:** the NLC ads clear review; the 12-07 read (learning ends), now per campaign; the Affordable Closets ad; tell Terry it is done (no letter sent).
+
 ## 2026-12-04 — Ads check and 7 more negatives (account 1228610019)
 - **Asked (Michael):** "check the google ads", then "Yes, add them" to the negatives.
 - **Health (API, 12-04 early afternoon):** campaign 24585713194 enabled and serving, still LEARNING (Maximize Clicks, $14 cap, Search only, $130/day); the 07:15 guard restored nothing; old campaign paused. All six ads approved; ad strength Excellent except Affordable Closets (Average). Every click from the five target counties.

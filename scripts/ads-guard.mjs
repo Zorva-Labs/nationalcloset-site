@@ -30,6 +30,10 @@ const nwd = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.ads-nwd-creds.j
 const ACCOUNTS = [
   { label: 'new', customer: '1228610019', login: '1611228190', campaign: '24585713194', api: 'https://googleads.googleapis.com/v26',
     auth: async () => ({ authorization: `Bearer ${await token(nwd.client_id, nwd.client_secret, nwd.refresh_token)}`, ...(env.NWD_GOOGLE_ADS_DEVELOPER_TOKEN ? { 'developer-token': env.NWD_GOOGLE_ADS_DEVELOPER_TOKEN } : {}) }) },
+  // Nashville Luxury Closets & Cabinets' cabinet campaign, in the same account since 2026-12-04 (the split: NLC takes
+  // the cabinet searches, NCC closets, pantries and garages). Found by name, so it needs no id here.
+  { label: 'nlc', customer: '1228610019', login: '1611228190', campaignName: 'NLC Cabinets Search', api: 'https://googleads.googleapis.com/v26',
+    auth: async () => ({ authorization: `Bearer ${await token(nwd.client_id, nwd.client_secret, nwd.refresh_token)}`, ...(env.NWD_GOOGLE_ADS_DEVELOPER_TOKEN ? { 'developer-token': env.NWD_GOOGLE_ADS_DEVELOPER_TOKEN } : {}) }) },
   { label: 'old', customer: '8968122786', login: '8968122786', campaign: '24052252978', oldAdGroup: '205288786704', api: 'https://googleads.googleapis.com/v25',
     auth: async () => ({ authorization: `Bearer ${await token(env.GOOGLE_ADS_CLIENT_ID, env.GOOGLE_ADS_CLIENT_SECRET, env.GOOGLE_ADS_REFRESH_TOKEN)}`, 'developer-token': env.GOOGLE_ADS_DEVELOPER_TOKEN }) },
 ];
@@ -44,6 +48,11 @@ async function guard(a) {
   if (cust.id !== a.customer || !/National Closet/.test(cust.descriptiveName)) throw new Error('guard: wrong account ' + cust.descriptiveName);
 
   let fixed = 0;
+  if (a.campaignName) {
+    const found = (await gaql(`SELECT campaign.id FROM campaign WHERE campaign.name = '${a.campaignName}' AND campaign.status != 'REMOVED'`))[0];
+    if (!found) { log(`no campaign "${a.campaignName}"`); return 'ABSENT'; }
+    a.campaign = found.campaign.id;
+  }
   const res = `customers/${a.customer}/campaigns/${a.campaign}`;
   // 1) bidding strategy + cap, networks
   const c = (await gaql(`SELECT campaign.bidding_strategy_type, campaign.target_spend.cpc_bid_ceiling_micros, campaign.network_settings.target_search_network, campaign.network_settings.target_content_network, campaign.status FROM campaign WHERE campaign.id = ${a.campaign}`))[0].campaign;

@@ -3,6 +3,10 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-04 — NLC's cabinet campaign cut to Williamson County
+- **Asked (Michael):** "NLCC should only advertise in Williamson county."
+- **What:** "NLC Cabinets Search" (24596025074) now targets Williamson County alone; Davidson, Rutherford, Sumner and Wilson removed. "NCC Search Campaign" is unchanged (five counties, cabinets paused), so a cabinet search from those four counties now shows neither company's ad. Recorded in `docs/google-ads.md` and in nashvilleluxuryclosets-site.
+
 ## 2026-12-04 — Gusto year-end compliance check for Terry
 
 - **Asked:** Terry, 2026-12-04, forwarding Gusto's "new tasks" mail: "Can you make sure that we are compliant with all legal and tax-related stuff?"

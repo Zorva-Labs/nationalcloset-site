@@ -3,6 +3,13 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-04 — Scott Schroeder: the $500 paint option added to his job
+
+- **Asked:** Michael, 2026-12-04: "Scott Schroeder wants to add the $500 paint option. Can you update his existing final balance."
+- **Found:** job 77 (Walk-In Closet), contract C-2026-0035 signed 10-23 on Option 1 of PROP-2026-0059 at $2,715.00 (laundry $2,000 + pantry $715; its "Patch & Paint" line was $0). Option 2's wall finishing was the $500 line. Paid so far: the deposit INV-2026-0042, $1,539.50 by check #1095. No second or final invoice raised yet, no install date.
+- **Done (live D1, one file):** a "Patch & Paint" line, Whole project, $500.00 added to the contract's lines; the contract total, Option 1's line and totals and the proposal's selected total all raised to $3,215.00; an `activity_log` row "contract-amended" on the job. The deposit stays as paid. Read back through the live CRM API: billing total $3,215.00, balance $1,675.50. The second payment and the final payment are figured from the total less what is invoiced, so each will now be $837.75 (before: $587.75 each). Scott was not emailed.
+- **Note:** this is a one-off on Michael's say-so for a contract signed before the 11-18 no-painting call; the standing call is unchanged. The signed contract's scope text still says wall repair and painting are not included; it was not rewritten.
+
 ## 2026-12-04 — Google Ads: closets/cabinets split, $100/day each (account 1228610019)
 - **Asked:** Terry: "Can we push Nashville Luxury Closets & Cabinets for the cabinet searches and NCC for closets/pantries/garages?" Michael: "do the split and set the budget to $100 per day for both. Make sure landers make sense."
 - **NLC's campaign first, so cabinets never went dark:** two new NLC pages (kitchen cabinets, bathroom vanities) were built and deployed, then "NLC Cabinets Search" (24596025074) went live in this account at $100/day, five ad groups on five NLC pages (`~/nashvilleluxuryclosets-site/CHANGELOG.md`, same day).

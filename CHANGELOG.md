@@ -3,6 +3,13 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-04 — Ads check and 7 more negatives (account 1228610019)
+- **Asked (Michael):** "check the google ads", then "Yes, add them" to the negatives.
+- **Health (API, 12-04 early afternoon):** campaign 24585713194 enabled and serving, still LEARNING (Maximize Clicks, $14 cap, Search only, $130/day); the 07:15 guard restored nothing; old campaign paused. All six ads approved; ad strength Excellent except Affordable Closets (Average). Every click from the five target counties.
+- **Since go-live:** 2,212 impressions, 94 clicks, $412.20 (12-01 $12.00, 12-02 $250.33, 12-03 $133.47, 12-04 $16.40 so far). Still one ad lead, Jacob Craft (#114); no ad calls counted. Custom Cabinets has $263.83 (64%); the 12-03 negatives went in at 15:00, so they are not yet tested. The closet groups are serving (14 clicks, about $59, no lead). 67% lost to budget on 12-03 is pacing while learning, not a budget limit.
+- **Negatives added (7, `scripts/ads-negatives-2026-12-04.mjs`, checked against the 72 keywords and 57 wanted searches, read back):** phrase novasolo, spaceplanner, amish, electric, spice rack organizer, small cabinet, counter top. "g5193 rbms5lbw40zd" was already covered by the 12-03 phrase. Left alone: "glass cabinets kitchen" and "pantry kitchen shelves". 294 campaign negatives now.
+- **Next:** around 12-07, when learning ends: whether Cabinets gets a lower ceiling or a campaign of its own, and a rewrite of the Affordable Closets ad.
+
 ## 2026-12-03 — CRM mail sends again: Cloudflare Email Sending when Gmail refuses, From hello@
 - **Asked (Michael):** "fix emails from crm".
 - **Cause, unchanged:** Google still refuses every Gmail API call for hello@ (21:45 UTC: "User-rate limit exceeded. Retry after 22:00"), and each call moves the time out again, so waiting it out from code doesn't work. See the entry below.

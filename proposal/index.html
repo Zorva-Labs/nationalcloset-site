@@ -131,7 +131,6 @@ async function load() {
   } catch (e) { document.getElementById("root").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 
-const EXPIRY_DAYS = 2;
 function isExpired(p) {
   if (p.status === "accepted" || p.status === "declined") return false;
   if (p.expired === true || p.status === "expired") return true;
@@ -147,7 +146,12 @@ function expiryDateStr(p) {
   const iso = s.includes("T") ? s : s.replace(" ", "T") + (s.length <= 10 ? "T00:00:00Z" : "Z");
   const d = new Date(iso);
   if (isNaN(d.getTime())) return "";
-  return d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "America/Chicago" });
+  const day = d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "America/Chicago" });
+  // A date picked in the CRM runs to the end of that day; the 2-day default
+  // ends at the hour it was sent. Same wording as the emails.
+  const t = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
+  if (/^11:59\s*PM$/i.test(t)) return `through ${day}`;
+  return `until ${t.replace(/\s*(AM|PM)$/i, (m, ap) => " " + ap.toLowerCase())} on ${day}`;
 }
 
 function renderExpired(p) {
@@ -163,7 +167,7 @@ function renderExpired(p) {
     <div class="expired-card">
       <div class="badge">Proposal expired</div>
       <h2>This proposal has expired</h2>
-      <p>Prices for materials, shipping, and labor can change from week to week, so we're only able to guarantee a quote for <strong>${EXPIRY_DAYS} days</strong> from the day it's sent. This proposal (<strong>${esc(p.number)}</strong>) has now passed that window.</p>
+      <p>Prices for materials, shipping, and labor can change from week to week, so we're only able to guarantee a quote for a short time. This proposal (<strong>${esc(p.number)}</strong>) has now passed that window.</p>
       <p>No problem at all — we'd be glad to put together fresh pricing for you. Tell us anything that's changed (optional) and we'll send an updated proposal right away.</p>
       <textarea id="req-msg" placeholder="Anything you'd like us to know? (optional)"></textarea>
       <button class="btn" type="button" onclick="requestUpdate()">Request an updated proposal</button>
@@ -215,7 +219,7 @@ function render(p, tiers, attachments) {
 
     <h1>Your custom closet <em>proposal</em>.</h1>
     ${p.intro ? `<p class="doc-intro">${esc(p.intro)}</p>` : ""}
-    ${(!isAccepted && expDate) ? `<div class="expiry-bar"><span class="clock">⏳</span><span><b>This proposal expires ${expDate}.</b> Prices for materials, shipping, and labor can change from week to week, so we can only hold this pricing for ${EXPIRY_DAYS} days from the day it was sent. Accept before then to lock it in.</span></div>` : ""}
+    ${(!isAccepted && expDate) ? `<div class="expiry-bar"><span class="clock">⏳</span><span><b>This proposal is good ${expDate}.</b> Prices for materials, shipping, and labor can change from week to week, so we can only hold this pricing until then. Accept before then to lock it in.</span></div>` : ""}
 
     <div class="opt-grid">${tiers.map((t, i) => `
       <div class="opt ${p.selected_tier === t.tier ? "is-picked" : ""}" data-tier="${esc(t.tier)}" ${isAccepted ? "" : `onclick="pickTier('${esc(t.tier)}')" role="button" tabindex="0"`}>

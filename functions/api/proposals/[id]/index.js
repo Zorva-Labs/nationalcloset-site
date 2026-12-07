@@ -3,6 +3,7 @@ import { recomputeTierTotals, recordActivity } from "../../../_lib/db.js";
 import { syncLeadQuotedFromProposal } from "../../../_lib/lifecycle.js";
 import { deleteProposalDeep } from "../../../_lib/cascade.js";
 import { markupLine, quoteMarkupRate } from "../../../_lib/financials.js";
+import { endOfCentralDayUtc, parseValidUntil } from "../../../_lib/proposal-expiry.js";
 
 export async function onRequestGet(context) {
   const auth = await requireAuth(context); if (auth instanceof Response) return auth;
@@ -27,6 +28,14 @@ export async function onRequestPatch(context) {
   const auth = await requireAuth(context); if (auth instanceof Response) return auth;
   const id = parseInt(context.params.id, 10);
   const body = await context.request.json().catch(() => ({}));
+
+  // The expiration date, from the proposal page's Expiration card (2026-12-07).
+  // body.expires_on = "YYYY-MM-DD" (Central): good through the end of that day,
+  // kept by send/resend while it is ahead. null = back to the 2-day default.
+  if (body.expires_on !== undefined) {
+    const r = await setExpiry(context.env.DB, id, body.expires_on, auth);
+    if (r instanceof Response) return r;
+  }
 
   // Update proposal-level fields
   const allowed = ["status","intro","notes_internal","valid_until","default_contract_type","job_notes","promo_note","cost_rates","payment_plan"];
@@ -83,6 +92,39 @@ export async function onRequestPatch(context) {
     actorKind: "admin", actorId: auth.id, actorName: auth.email,
   });
   return json({ ok: true });
+}
+
+async function setExpiry(DB, id, expiresOn, auth) {
+  const p = await DB.prepare(`SELECT id, status, valid_until, valid_until_set FROM proposals WHERE id=?1`).bind(id).first();
+  if (!p) return json({ error: "Not found" }, 404);
+  if (p.status === "accepted" || p.status === "declined") {
+    return json({ error: `This proposal was ${p.status}; its expiration no longer applies.` }, 400);
+  }
+  let validUntil = null, set = 0, status = p.status;
+  if (expiresOn === null || expiresOn === "") {
+    // Back to the default. Only a draft can go back (its clock starts at the
+    // send); a sent proposal always has a date, so it is moved, not cleared.
+    if (p.status !== "draft") return json({ error: "Pick a date: a sent proposal always has one." }, 400);
+  } else {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(expiresOn))) return json({ error: "Pick a valid date." }, 400);
+    validUntil = endOfCentralDayUtc(String(expiresOn));
+    set = 1;
+    const ahead = parseValidUntil(validUntil).getTime() > Date.now();
+    // Moving the date also moves the state: an expired proposal given a later
+    // date opens again for the customer; a sent one given a past date expires.
+    if (p.status === "expired" && ahead) status = "sent";
+    if ((p.status === "sent" || p.status === "viewed") && !ahead) status = "expired";
+  }
+  await DB.prepare(
+    `UPDATE proposals SET valid_until=?2, valid_until_set=?3, status=?4,
+       expiry_reminder_sent_at=NULL, updated_at=datetime('now') WHERE id=?1`
+  ).bind(id, validUntil, set, status).run();
+  await recordActivity(DB, {
+    entityType: "proposal", entityId: id, action: "expiry-changed",
+    actorKind: "admin", actorId: auth.id, actorName: auth.email,
+    details: { from: p.valid_until_set || p.status !== "draft" ? p.valid_until : null, to: validUntil, status_from: p.status, status_to: status },
+  });
+  return null;
 }
 
 export async function onRequestDelete(context) {

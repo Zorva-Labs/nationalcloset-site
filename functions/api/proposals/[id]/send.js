@@ -2,7 +2,7 @@ import { requireAuth, json } from "../../../_lib/auth.js";
 import { sendEmail, brandedEmail, escapeHtml } from "../../../_lib/email.js";
 import { recordActivity } from "../../../_lib/db.js";
 import { logOutboundEmail } from "../../../_lib/email-log.js";
-import { EXPIRY_DAYS, expiryReasonHtml } from "../../../_lib/proposal-expiry.js";
+import { EXPIRY_DAYS, expiryReasonHtml, parseValidUntil } from "../../../_lib/proposal-expiry.js";
 
 const SITE_URL = "https://nationalclosetco.com";
 
@@ -25,9 +25,15 @@ export async function onRequestPost(context) {
   ).bind(id).all()).results || [];
   const money = (c) => { const d = (c || 0) / 100; return "$" + d.toLocaleString("en-US", { minimumFractionDigits: d % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
 
-  // Valid for EXPIRY_DAYS from this send. Computed here so the email names the
-  // exact expiry date and the stored valid_until matches it to the second.
-  const validUntil = new Date(Date.now() + EXPIRY_DAYS * 86400 * 1000).toISOString().slice(0, 19).replace("T", " ");
+  // Valid for EXPIRY_DAYS from this send — unless someone picked the date on the
+  // proposal page and it is still ahead: then the send keeps it (2026-12-07).
+  // Computed here so the email names the exact date and the stored valid_until
+  // matches it to the second.
+  const picked = p.valid_until_set ? parseValidUntil(p.valid_until) : null;
+  const keepPicked = !!picked && picked.getTime() > Date.now() + 3600 * 1000;
+  const validUntil = keepPicked
+    ? picked.toISOString().slice(0, 19).replace("T", " ")
+    : new Date(Date.now() + EXPIRY_DAYS * 86400 * 1000).toISOString().slice(0, 19).replace("T", " ");
 
   const url = `${SITE_URL}/proposal/?t=${p.view_token}`;
   const subject = `Your proposal — ${p.number}`;
@@ -98,12 +104,13 @@ export async function onRequestPost(context) {
     }, 502);
   }
 
-  // Mark sent, stamp the 2-day expiry, and re-arm the "expires tomorrow"
-  // reminder (a resend gives the customer a fresh window + a fresh reminder).
+  // Mark sent, stamp the expiry, and re-arm the "expires tomorrow" reminder (a
+  // resend gives the customer a fresh 2-day window + a fresh reminder, or keeps
+  // the date picked in the CRM while it is ahead).
   await context.env.DB.prepare(
-    `UPDATE proposals SET status='sent', sent_at=datetime('now'), valid_until=?2,
+    `UPDATE proposals SET status='sent', sent_at=datetime('now'), valid_until=?2, valid_until_set=?3,
        expiry_reminder_sent_at=NULL, updated_at=datetime('now') WHERE id=?1`
-  ).bind(id, validUntil).run();
+  ).bind(id, validUntil, keepPicked ? 1 : 0).run();
   await recordActivity(context.env.DB, {
     entityType: "proposal", entityId: id, action: "sent",
     actorKind: "admin", actorId: auth.id, actorName: auth.email,

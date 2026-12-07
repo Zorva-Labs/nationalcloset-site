@@ -60,6 +60,8 @@ function render() {
       </div>
     </div>
 
+    ${expiryCard(p)}
+
     <div class="card">
       <div class="card-head"><h2>Intro</h2></div>
       <div class="form">
@@ -106,6 +108,76 @@ function render() {
   `;
   // After the DOM is in place, size each tier-title textarea to its content
   requestAnimationFrame(autoGrowAllTitles);
+}
+
+// ── Expiration (2026-12-07) ──
+// valid_until is UTC; everything shown and picked here is Central. A picked date
+// runs to the end of that day; send/resend keep it while it is ahead
+// (valid_until_set). A draft is on no clock until it is sent.
+function expParse(v) {
+  if (!v) return null;
+  const s = String(v).trim();
+  const d = new Date(s.includes("T") ? s : s.replace(" ", "T") + (s.length <= 10 ? "T00:00:00Z" : "Z"));
+  return isNaN(d.getTime()) ? null : d;
+}
+function expCentralDate(d) { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(d); }
+function expLabel(d) {
+  const day = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
+  const t = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
+  return /^11:59\s*PM$/i.test(t) ? `end of ${day}` : `${t.toLowerCase()} ${day}`;
+}
+function expRelative(d) {
+  const ms = d.getTime() - Date.now();
+  const h = Math.round(Math.abs(ms) / 3600000);
+  const span = h < 48 ? `${h} hour${h === 1 ? "" : "s"}` : `${Math.round(h / 24)} days`;
+  return ms > 0 ? `in ${span}` : `${span} ago`;
+}
+function expiryCard(p) {
+  if (p.status === "accepted" || p.status === "declined") return "";
+  const d = expParse(p.valid_until);
+  const isDraft = p.status === "draft";
+  const picked = isDraft ? (p.valid_until_set && d ? d : null) : d;
+  let line;
+  if (isDraft) {
+    line = picked
+      ? `Good through <strong>${SSCrm.esc(expLabel(picked))}</strong> once it is sent.`
+      : `Not running yet: it starts when you send it and lasts <strong>2 days</strong>, unless you pick a date.`;
+  } else if (!d) {
+    line = `No expiration date on file.`;
+  } else if (d.getTime() <= Date.now() || p.status === "expired") {
+    line = `<strong style="color:var(--danger-text)">Expired</strong> ${SSCrm.esc(expLabel(d))} (${expRelative(d)}). Pick a later date to open it again for the customer.`;
+  } else {
+    line = `Expires <strong>${SSCrm.esc(expLabel(d))}</strong> (${expRelative(d)})${p.valid_until_set ? "" : " · the 2-day default"}.`;
+  }
+  const today = expCentralDate(new Date());
+  const value = picked ? expCentralDate(picked) : "";
+  return `<div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h2>Expiration</h2></div>
+      <p style="margin:0 0 10px;font-size:14px">${line}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px"><span>Good through</span>
+          <input type="date" id="exp-date" value="${value}" min="${today}" style="min-height:44px;padding:6px 10px;border:1px solid var(--line-soft);border-radius:var(--r-sm);font:inherit;font-size:14px"/></label>
+        <button class="btn secondary sm" style="min-height:44px" onclick="saveExpiry()">${isDraft ? "Set date" : (p.status === "expired" || (d && d.getTime() <= Date.now()) ? "Extend" : "Change date")}</button>
+        ${isDraft && picked ? `<button class="btn ghost sm" style="min-height:44px" onclick="clearExpiry()">Use the 2-day default</button>` : ""}
+      </div>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">Runs to 11:59 pm Central on the date you pick. ${isDraft ? "Sending keeps it while it is still ahead." : "The customer's link follows the new date right away; no email goes out, and Resend keeps the date."}</p>
+    </div>`;
+}
+async function saveExpiry() {
+  const v = (document.getElementById("exp-date") || {}).value;
+  if (!v) { SSCrm.toast("Pick a date first", "error"); return; }
+  try {
+    await SSCrm.fetchJSON("/api/proposals/" + id, { method: "PATCH", body: JSON.stringify({ expires_on: v }) });
+    SSCrm.toast("Expiration date saved", "success");
+    state = await SSCrm.fetchJSON("/api/proposals/" + id); render();
+  } catch (e) { SSCrm.toast(e.message, "error"); }
+}
+async function clearExpiry() {
+  try {
+    await SSCrm.fetchJSON("/api/proposals/" + id, { method: "PATCH", body: JSON.stringify({ expires_on: null }) });
+    SSCrm.toast("Back to 2 days from sending", "success");
+    state = await SSCrm.fetchJSON("/api/proposals/" + id); render();
+  } catch (e) { SSCrm.toast(e.message, "error"); }
 }
 
 // Auto-grow the tier-title textarea so long titles ("The Smart-Home Package") wrap

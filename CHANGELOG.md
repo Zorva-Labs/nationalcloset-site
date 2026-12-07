@@ -3,6 +3,11 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-07 — Proposal expiration: see it and change it in the CRM
+- **Asked (Michael):** "I need to be able to see and adjust the expiration date of proposals."
+- **What:** the CRM proposal page has an Expiration card: when it expires (Central, with "in 2 days" / "expired 3 days ago"), and a "Good through" date picker that saves the end of that day, Central. An expired proposal given a later date opens again for the customer; a draft can carry a date that the send keeps (or go back to the 2-day default); send and resend now keep a picked date while it is still ahead, where before every send stamped a fresh 2 days. The proposals list has an Expires column. Migration 0098 (`proposals.valid_until_set`) applied to the live D1. The customer page, the proposal email and the reminder no longer say "2 days"; they name the deadline ("good through Sunday, December 20" or "good until 2:15 pm on Wednesday, December 9"). A change sends no email; resend if the customer should hear about it.
+- **Checked:** on the local D1 (`nationalcloset-local-crm`): changing a sent one, extending an expired one (status back to sent, the customer's link open again), clearing a sent one refused, the draft card and the list at 375px. Live: the API returns the new column.
+
 ## 2026-12-04 — NLC's cabinet campaign cut to Williamson County
 - **Asked (Michael):** "NLCC should only advertise in Williamson county."
 - **What:** "NLC Cabinets Search" (24596025074) now targets Williamson County alone; Davidson, Rutherford, Sumner and Wilson removed. "NCC Search Campaign" is unchanged (five counties, cabinets paused), so a cabinet search from those four counties now shows neither company's ad. Recorded in `docs/google-ads.md` and in nashvilleluxuryclosets-site.

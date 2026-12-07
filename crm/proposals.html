@@ -5,6 +5,21 @@
 <body>
 <script src="/crm/crm-app.js?v=ncc128"></script>
 <script>
+// The expiration as the proposal page shows it, in Central (2026-12-07). Only a
+// sent, viewed or expired proposal is on the clock; a draft shows a picked date.
+function expiresCell(p) {
+  const live = ["sent", "viewed", "expired"].includes(p.status);
+  if (!p.valid_until || !(live || (p.status === "draft" && p.valid_until_set))) return `<span class="muted">—</span>`;
+  const s = String(p.valid_until).trim();
+  const d = new Date(s.includes("T") ? s : s.replace(" ", "T") + (s.length <= 10 ? "T00:00:00Z" : "Z"));
+  if (isNaN(d.getTime())) return `<span class="muted">—</span>`;
+  const label = d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" });
+  if (p.status === "draft") return `<span class="muted">${label} (when sent)</span>`;
+  if (d.getTime() <= Date.now() || p.status === "expired") return `<span style="color:var(--danger-text);font-weight:600">${label} · expired</span>`;
+  const soon = d.getTime() - Date.now() < 86400000;
+  return soon ? `<strong>${label} · &lt;24h</strong>` : label;
+}
+
 (async () => {
   const user = await SSCrm.mount({ title: "Proposals", subtitle: "Every proposal & the option the client picked", wide: true });
   if (!user) return;
@@ -12,13 +27,14 @@
   const page = document.getElementById("page");
   if (!proposals.length) { page.innerHTML = `<div class="tbl"><div class="empty">No proposals yet.</div></div>`; return; }
   page.innerHTML = `<div class="tbl"><table>
-    <thead><tr><th>#</th><th>Project / Customer</th><th>Status</th><th>Option picked</th><th class="num">Total</th><th>Created</th></tr></thead>
+    <thead><tr><th>#</th><th>Project / Customer</th><th>Status</th><th>Option picked</th><th class="num">Total</th><th>Expires</th><th>Created</th></tr></thead>
     <tbody>${proposals.map((p) => `<tr class="clickable" onclick="location.href='/crm/proposal.html?id=${p.id}'">
       <td><strong>${SSCrm.esc(p.number)}</strong></td>
       <td>${SSCrm.esc(p.project_name)}<div class="muted" style="font-size:12px">${SSCrm.esc(p.contact_name)}</div></td>
       <td>${SSCrm.pill(p.status)}</td>
       <td>${p.selected_tier ? `<span class="pill" data-s="accepted">${SSCrm.esc(p.selected_title || p.selected_tier)}</span>` : `<span class="muted">—</span>`}</td>
       <td class="money">${p.proposed_total_cents ? SSCrm.fmtMoney(p.proposed_total_cents) : `<span class="muted">—</span>`}</td>
+      <td>${expiresCell(p)}</td>
       <td class="muted">${SSCrm.fmtDate(p.created_at)}</td>
     </tr>`).join("")}</tbody></table></div>`;
 })();

@@ -3,12 +3,13 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
-## 2026-12-07 — Ads status read (account 1228610019), nothing changed
+## 2026-12-07 — Ads status read and 66 negatives across both campaigns (account 1228610019)
 - **Asked (Michael):** "give us an update on google ads".
 - **Health (API, 12-07 midday):** both campaigns enabled and serving, the 07:15 guard restored nothing, all 11 ads approved (Affordable Closets still Average, the rest Excellent). Both are still LEARNING: NCC's restarted on the 12-04 split (`LEARNING_COMPOSITION_CHANGE`), NLC's is new, so the 12-07 learning-ends read moves to about 12-11.
 - **Since go-live (11-30 to 12-07 midday):** NCC Search 4,371 impressions, 186 clicks, $733.06, of it $268.53 in the now-paused Custom Cabinets; NLC Cabinets 1,125 / 33 / $288.42 (average click $8.74, NCC's $3.94). $1,021.48 in all; one ad lead, still Jacob Craft (#114, 12-02, form + booked consult); no ad calls counted; no NLC lead. NCC lost 40% of impressions to budget and 37% to rank; NLC 56% to rank, none to budget.
 - **Search terms since 12-04:** NLC is buying research and off-target searches (ferguson nashville, "before and after", "inspo", renovation costs, european hinges, bathroom mirror, medicine cabinet, design your own house); NCC a few furniture and software ones (furniture companies, unfinished furniture stores, grabsketch, home by me, tool grid, pilaster system).
-- **Owed:** a negatives batch for each campaign on Michael's yes; the Affordable Closets ad rewrite; the learning-ends read about 12-11.
+- **Negatives (Michael: "Yes, block them"), each checked against its campaign's keywords and a list of wanted searches with plurals folded, applied and read back:** NCC 36 (`scripts/ads-negatives-2026-12-07.mjs`): furniture, pottery barn, ballard designs, room store, harbor freight, prestige remodeling, the planning tools (grabsketch, home by me, floorplanner, room planner, room designer, space planner, design your own, house designs, interior design), chests of drawers, floating shelves, tool grid, pilaster, inset cabinets, movable, cabinet accessories, counter height, pots and pans, gray cabinets, storage unit, garage builder, murphy bed and a few exact one-offs; 362 campaign negatives now. Left alone: our own name, closet and shoe organizer searches, and "storage cabinet"/"storage rack", which would catch the garage keywords. NLC 30, recorded in `~/nashvilleluxuryclosets-site` (its `scripts/ads-negatives-2026-12-07.mjs`); 332 there now.
+- **Owed:** the Affordable Closets ad rewrite; the learning-ends read about 12-11, with whether the new negatives cut the off-target clicks.
 
 ## 2026-12-07 — Proposal expiration: see it and change it in the CRM
 - **Asked (Michael):** "I need to be able to see and adjust the expiration date of proposals."

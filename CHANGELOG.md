@@ -3,6 +3,13 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-07 — Ads status read (account 1228610019), nothing changed
+- **Asked (Michael):** "give us an update on google ads".
+- **Health (API, 12-07 midday):** both campaigns enabled and serving, the 07:15 guard restored nothing, all 11 ads approved (Affordable Closets still Average, the rest Excellent). Both are still LEARNING: NCC's restarted on the 12-04 split (`LEARNING_COMPOSITION_CHANGE`), NLC's is new, so the 12-07 learning-ends read moves to about 12-11.
+- **Since go-live (11-30 to 12-07 midday):** NCC Search 4,371 impressions, 186 clicks, $733.06, of it $268.53 in the now-paused Custom Cabinets; NLC Cabinets 1,125 / 33 / $288.42 (average click $8.74, NCC's $3.94). $1,021.48 in all; one ad lead, still Jacob Craft (#114, 12-02, form + booked consult); no ad calls counted; no NLC lead. NCC lost 40% of impressions to budget and 37% to rank; NLC 56% to rank, none to budget.
+- **Search terms since 12-04:** NLC is buying research and off-target searches (ferguson nashville, "before and after", "inspo", renovation costs, european hinges, bathroom mirror, medicine cabinet, design your own house); NCC a few furniture and software ones (furniture companies, unfinished furniture stores, grabsketch, home by me, tool grid, pilaster system).
+- **Owed:** a negatives batch for each campaign on Michael's yes; the Affordable Closets ad rewrite; the learning-ends read about 12-11.
+
 ## 2026-12-07 — Proposal expiration: see it and change it in the CRM
 - **Asked (Michael):** "I need to be able to see and adjust the expiration date of proposals."
 - **What:** the CRM proposal page has an Expiration card: when it expires (Central, with "in 2 days" / "expired 3 days ago"), and a "Good through" date picker that saves the end of that day, Central. An expired proposal given a later date opens again for the customer; a draft can carry a date that the send keeps (or go back to the 2-day default); send and resend now keep a picked date while it is still ahead, where before every send stamped a fresh 2 days. The proposals list has an Expires column. Migration 0098 (`proposals.valid_until_set`) applied to the live D1. The customer page, the proposal email and the reminder no longer say "2 days"; they name the deadline ("good through Sunday, December 20" or "good until 2:15 pm on Wednesday, December 9"). A change sends no email; resend if the customer should hear about it.

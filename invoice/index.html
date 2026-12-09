@@ -77,6 +77,11 @@
     const token = new URLSearchParams(location.search).get("t");
     const root = document.getElementById("root");
     const money = (c) => "$" + (c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const longDateI = (iso) => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+      if (!m) return "the agreed date";
+      return ["January","February","March","April","May","June","July","August","September","October","November","December"][+m[2] - 1] + " " + (+m[3]) + ", " + m[1];
+    };
     const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     let stripe, elements;
 
@@ -155,7 +160,7 @@
           <div class="pay">
             ${plan ? `<div class="plan">
               <label class="plan-opt"><input type="radio" name="plan" value="deposit" ${plan.current_plan !== "full" ? "checked" : ""}/>
-                <span><b>Pay deposit</b> · ${money(plan.deposit_cents)}<small>Releases your order to the manufacturer. The rest is billed 25% when your install is scheduled and 25% the day of install.</small></span></label>
+                <span><b>Pay deposit</b> · ${money(plan.deposit_cents)}<small>${plan.payment_plan === "quarters" ? `Locks in your price. The rest is billed 25% ${plan.second_payment_due ? "by " + longDateI(plan.second_payment_due) : "by the agreed date"}, 25% when your install is scheduled and 25% at completion.` : "Releases your order to the manufacturer. The rest is billed 25% when your install is scheduled and 25% the day of install."}</small></span></label>
               <label class="plan-opt"><input type="radio" name="plan" value="full" ${plan.current_plan === "full" ? "checked" : ""}/>
                 <span><b>Pay in full</b> · ${money(plan.full_cents)}<small>Settle the whole project now — nothing due later.</small></span></label>
             </div>` : ""}

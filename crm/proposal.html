@@ -85,7 +85,13 @@ function render() {
     </div>
 
     <div class="form-actions" style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink)" title="One invoice for the full amount at signing instead of the 50% / 25% / 25% schedule"><input type="checkbox" id="pay-in-full" ${p.payment_plan === "full" ? "checked" : ""}/> Pay in full <span class="muted" style="font-size:11px">· one invoice, no 50/25/25</span></label>
+      <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink)" title="How the customer pays. 50/25/25 is the standard terms.">Payments
+        <select id="pay-plan" onchange="document.getElementById('pay-due-wrap').style.display = this.value === 'quarters' ? 'flex' : 'none'" style="min-height:36px">
+          <option value="installments" ${!["full","quarters"].includes(p.payment_plan) ? "selected" : ""}>50 / 25 / 25 (standard)</option>
+          <option value="quarters" ${p.payment_plan === "quarters" ? "selected" : ""}>25 / 25 / 25 / 25</option>
+          <option value="full" ${p.payment_plan === "full" ? "selected" : ""}>Pay in full</option>
+        </select></label>
+      <label id="pay-due-wrap" style="display:${p.payment_plan === "quarters" ? "flex" : "none"};align-items:center;gap:6px;font-size:13px;color:var(--ink)" title="25% at signing, 25% by this date, 25% when the install is scheduled, 25% at completion">2nd 25% due by <input type="date" id="pay-due" value="${p.second_payment_due ? SSCrm.esc(p.second_payment_due) : ""}" style="min-height:36px"/></label>
       <button class="btn secondary" onclick="saveAll()">💾 Save proposal</button>
       ${canSend ? `<button class="btn primary" onclick="saveThenSend()">📧 Save &amp; Send to customer →</button>` : ""}
       ${canSend
@@ -371,7 +377,9 @@ async function saveAll() {
     await SSCrm.fetchJSON("/api/proposals/" + id, { method: "PATCH", body: JSON.stringify({
       intro: document.getElementById("intro").value.trim(),
       job_notes: jn ? jn.value.trim() : "",
-      payment_plan: (document.getElementById("pay-in-full") && document.getElementById("pay-in-full").checked) ? "full" : "installments",
+      payment_plan: document.getElementById("pay-plan") ? document.getElementById("pay-plan").value : "installments",
+      ...(document.getElementById("pay-plan") && document.getElementById("pay-plan").value === "quarters"
+        ? { second_payment_due: (document.getElementById("pay-due") || {}).value || "" } : {}),
       tiers,
     })});
     SSCrm.toast("Saved", "success");

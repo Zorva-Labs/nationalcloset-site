@@ -30,7 +30,8 @@ async function planInfo(db, inv) {
   const depositCents = Math.min(billing.depositCents || 0, total);
   const fullCents = Math.max(depositCents, total - paidElsewhere);
   if (fullCents <= depositCents) return null; // deposit already covers the job
-  return { deposit_cents: depositCents, full_cents: fullCents, current_plan: inv.type === "full" ? "full" : "deposit" };
+  return { deposit_cents: depositCents, full_cents: fullCents, current_plan: inv.type === "full" ? "full" : "deposit",
+    payment_plan: billing.paymentPlan || "installments", second_payment_due: billing.secondPaymentDue || null };
 }
 
 // An unpaid deposit on a proposal with more than one option: the proposal's

@@ -216,7 +216,7 @@ function render(k, lines) {
     ${isExecuted && !(window.__payInv && (k.deposit_cents || 0) > 0) ? `
       <div class="signed-box">
         <h2>Your job is booked! 🎉</h2>
-        <p>Signed on ${formatDt(k.signed_by_customer_at)}.${k.deposit_cents > 0 ? ` Due now: <strong style="color:var(--color-champagne)">${money(k.deposit_cents)}</strong>.` : ""} Thank you! We'll reach out after we receive and process your order to coordinate the rest — nothing else is needed from you right now. Your remaining payments come later: 25% once your materials arrive and we schedule your install, and the final 25% the day of installation — or you're welcome to pay in full at any time instead.</p>
+        <p>Signed on ${formatDt(k.signed_by_customer_at)}.${k.deposit_cents > 0 ? ` Due now: <strong style="color:var(--color-champagne)">${money(k.deposit_cents)}</strong>.` : ""} Thank you! We'll reach out after we receive and process your order to coordinate the rest — nothing else is needed from you right now. Your remaining payments come later: ${k.payment_plan === "quarters" ? `25% ${k.second_payment_due ? "by " + longDateK(k.second_payment_due) : "by the agreed date"}, 25% once your materials arrive and we schedule your install, and the final 25% when your installation is complete` : "25% once your materials arrive and we schedule your install, and the final 25% the day of installation"} — or you're welcome to pay in full at any time instead.</p>
         <button onclick="window.print()" class="no-print" style="margin-top:18px;padding:13px 24px;background:var(--color-champagne);color:var(--color-ink);border:0;font:inherit;font-weight:700;font-size:0.9rem;border-radius:8px;cursor:pointer">🖨 Print / Save PDF</button>
       </div>
     ` : isSigned ? `
@@ -487,6 +487,12 @@ async function sign() {
   } catch (e) { alert(e.message); btn.disabled = false; btn.textContent = "Sign & book the job"; }
 }
 
+// "2027-01-01" → "January 1, 2027" (the quarters plan's second payment).
+function longDateK(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+  if (!m) return "the agreed date";
+  return ["January","February","March","April","May","June","July","August","September","October","November","December"][+m[2] - 1] + " " + (+m[3]) + ", " + m[1];
+}
 function money(c) { if (c == null) return "—"; return "$" + (c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 function formatDt(iso) { if (!iso) return ""; const d = new Date(iso.replace(" ", "T")); return d.toLocaleString(undefined, { dateStyle: "long", timeStyle: "short" }); }

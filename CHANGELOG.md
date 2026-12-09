@@ -3,6 +3,13 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-08 — Jordan Delaney's proposal on 25/25/25/25 terms; a third payment plan in the CRM
+- **Asked (Michael):** "Make the proposal for Jordan Delaney" with 25% due to lock in the price, 25% by January 1, 25% upon scheduling, 25% at completion.
+- **The proposal:** PROP-2026-0063 on job #94 (lead #112, 119 Pima Trl, Lebanon; from ChatGPT 11-27, visit 12-01), the draft already made that evening: one option, "Multiple Spaces", $8,997, good through 12-11. Set to the new plan with the second payment due 2027-01-01: $2,249.25 at signing, by January 1, at scheduling and at completion. **Still a draft, not sent**; the view counters bumped by our check of the customer page were reset.
+- **The plan (`quarters`):** the CRM knew only 50/25/25 and pay-in-full, and accepting a proposal makes the contract and its 50% deposit on its own, so the terms are built in rather than patched by hand. Payments picker on the proposal page (with the date), migration 0099 (`second_payment_due` on proposals and contracts), `_lib/payment-plan.js`; the contract's Payment Schedule reads four installments with the date; the deposit is 25%; paying it raises the dated 25% invoice; scheduling and final bill 25% each; the customer's proposal, contract, invoice page and receipt word it (`docs/crm.md` → Payment plans). Tested on a copy of the live schema: four invoices of $2,249.25 summing to $8,997, no duplicate on a re-run, 50/25/25 unchanged.
+- **Fixed on the way:** pay-in-full contracts made from the live template kept the 50/25/25 wording (the swap matched only the code's fallback text); the section is now replaced by its heading.
+- **Still open:** send PROP-2026-0063 when Michael says. The contract says manufacturing begins after the 25% deposit; change it if materials should wait for the January payment.
+
 ## 2026-12-07 — Ads status read and 66 negatives across both campaigns (account 1228610019)
 - **Asked (Michael):** "give us an update on google ads".
 - **Health (API, 12-07 midday):** both campaigns enabled and serving, the 07:15 guard restored nothing, all 11 ads approved (Affordable Closets still Average, the rest Excellent). Both are still LEARNING: NCC's restarted on the 12-04 split (`LEARNING_COMPOSITION_CHANGE`), NLC's is new, so the 12-07 learning-ends read moves to about 12-11.

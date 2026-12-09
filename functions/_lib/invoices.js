@@ -11,6 +11,7 @@ import { markProjectBooked } from "./lifecycle.js";
 import { sendStageEmail } from "./stage-emails.js";
 import { depositForTotal } from "./financials.js";
 import { contractTotalSql, acceptedTierSql, finalDiscountSql } from "./job-total.js";
+import { normalizePlan, depositForPlan, longDate } from "./payment-plan.js";
 
 const SITE_URL = "https://nationalclosetco.com";
 
@@ -151,15 +152,15 @@ export async function getProjectBilling(db, projectId, scope = {}) {
 
   let k = null;
   if (scope.contractId) {
-    k = await db.prepare(`SELECT id, proposal_id, total_cents, deposit_cents, payment_plan FROM contracts WHERE id=?1 AND project_id=?2`)
+    k = await db.prepare(`SELECT id, proposal_id, total_cents, deposit_cents, payment_plan, second_payment_due FROM contracts WHERE id=?1 AND project_id=?2`)
       .bind(scope.contractId, projectId).first().catch(() => null);
   }
   if (!k && scope.proposalId) {
-    k = await db.prepare(`SELECT id, proposal_id, total_cents, deposit_cents, payment_plan FROM contracts WHERE proposal_id=?1 AND status != 'void' ${RANK}`)
+    k = await db.prepare(`SELECT id, proposal_id, total_cents, deposit_cents, payment_plan, second_payment_due FROM contracts WHERE proposal_id=?1 AND status != 'void' ${RANK}`)
       .bind(scope.proposalId).first().catch(() => null);
   }
   if (!k && !scope.contractId && !scope.proposalId) {
-    k = await db.prepare(`SELECT id, proposal_id, total_cents, deposit_cents, payment_plan FROM contracts WHERE project_id=?1 ${RANK}`)
+    k = await db.prepare(`SELECT id, proposal_id, total_cents, deposit_cents, payment_plan, second_payment_due FROM contracts WHERE project_id=?1 ${RANK}`)
       .bind(projectId).first().catch(() => null);
   }
   if (k) {
@@ -172,11 +173,12 @@ export async function getProjectBilling(db, projectId, scope = {}) {
       depositCents: k.deposit_cents && k.deposit_cents > 0 ? k.deposit_cents : depositForTotal(dealTotal),
       contractId: k.id,
       proposalId: k.proposal_id || null,
-      paymentPlan: k.payment_plan || "installments",
+      paymentPlan: normalizePlan(k.payment_plan),
+      secondPaymentDue: k.second_payment_due || null,
     };
   }
   const p = await db.prepare(
-    `SELECT id, selected_total_cents, payment_plan FROM proposals WHERE project_id=?1 AND status='accepted'
+    `SELECT id, selected_total_cents, payment_plan, second_payment_due FROM proposals WHERE project_id=?1 AND status='accepted'
         ${scope.proposalId ? "AND id=?2" : ""}
       ORDER BY datetime(created_at) DESC LIMIT 1`
   ).bind(...(scope.proposalId ? [projectId, scope.proposalId] : [projectId])).first().catch(() => null);
@@ -184,8 +186,9 @@ export async function getProjectBilling(db, projectId, scope = {}) {
     const dealTotal = p.selected_total_cents || 0;
     return {
       totalCents: net(rawTotal || dealTotal), finalDiscountCents, dealTotalCents: dealTotal,
-      depositCents: depositForTotal(dealTotal), contractId: null, proposalId: p.id,
-      paymentPlan: p.payment_plan === "full" ? "full" : "installments",
+      depositCents: depositForPlan(normalizePlan(p.payment_plan), dealTotal, depositForTotal(dealTotal)), contractId: null, proposalId: p.id,
+      paymentPlan: normalizePlan(p.payment_plan),
+      secondPaymentDue: p.second_payment_due || null,
     };
   }
   return { totalCents: net(rawTotal), finalDiscountCents, dealTotalCents: 0, depositCents: 0, contractId: null, proposalId: null };
@@ -236,6 +239,13 @@ export async function createInvoice(env, opts) {
      2026-11-16). Now the scheduling invoice is raised first, so the balance
      bills the last 25%. Only the "Invoice the full remaining balance" box
      (`early`) skips it, and a scheduling invoice someone voided stays voided. */
+  /* Quarters (25/25/25/25): the dated second 25% is billed before the
+     scheduling and final invoices, so they split the half that is left. */
+  if ((type === "scheduling" || type === "balance") && opts.amountCents == null && billing.paymentPlan === "quarters") {
+    await ensureSecondPayment(env, projectId, { actor: opts.actor, send: opts.send })
+      .catch((e) => console.error("[invoice/second-before-scheduling]", String(e)));
+  }
+
   if (type === "balance" && !opts.early && opts.amountCents == null && billing.paymentPlan !== "full") {
     const sched = await db.prepare(
       `SELECT id FROM invoices WHERE project_id=?1 AND type='scheduling' LIMIT 1`
@@ -294,11 +304,13 @@ export async function createInvoice(env, opts) {
     (billing.paymentPlan === "full" && type === "deposit")
       ? "Payment in full — due at signing"
       : ({
-          deposit: `Deposit${pctTag} to release your custom closet order`,
-          scheduling: `Second payment${pctTag} — your installation is scheduled`,
+          deposit: billing.paymentPlan === "quarters"
+            ? `Deposit${pctTag} to lock in your price`
+            : `Deposit${pctTag} to release your custom closet order`,
+          scheduling: `${billing.paymentPlan === "quarters" ? "Third" : "Second"} payment${pctTag} — your installation is scheduled`,
           balance: opts.early
             ? `Remaining balance${pctTag} — your installation is scheduled`
-            : `Final payment${pctTag} — due the day of installation`,
+            : `Final payment${pctTag} — due ${billing.paymentPlan === "quarters" ? "at completion" : "the day of installation"}`,
           full: "Custom closet project — payment",
         })[type]
   ) || "Invoice";
@@ -665,8 +677,12 @@ export async function markInvoicePaid(env, invoice, { method = "card", paymentIn
     // balance that follows a deposit). This is NOT a balance owed on the
     // invoice the customer just paid — that invoice is paid in full.
     const futureBalance = Math.max(0, (billing.totalCents || 0) - paidSum);
+    const quarters = billing.paymentPlan === "quarters";
+    const dueLong = longDate(billing.secondPaymentDue);
     const futureLabel = {
-      deposit: "Remaining (25% at scheduling, 25% at install)",
+      deposit: quarters
+        ? `Remaining (25% ${dueLong ? `by ${dueLong}` : "by the agreed date"}, 25% at scheduling, 25% at completion)`
+        : "Remaining (25% at scheduling, 25% at install)",
       scheduling: "Remaining (due the day of installation)",
     }[invoice.type] || "Remaining project balance";
 
@@ -682,7 +698,9 @@ export async function markInvoicePaid(env, invoice, { method = "card", paymentIn
           ${hasTotal && futureBalance > 0 ? `<tr><td style="padding:4px 16px 4px 0;color:#6B6457">Project total</td><td style="padding:4px 0">${money(billing.totalCents)}</td></tr>
           <tr><td style="padding:4px 16px 4px 0;color:#6B6457">${futureLabel}</td><td style="padding:4px 0;font-weight:600">${money(futureBalance)}</td></tr>` : ""}
         </table>
-        ${invoice.type === "deposit"
+        ${invoice.type === "deposit" && quarters
+          ? `<p>Your price is locked in.${hasTotal && futureBalance > 0 ? ` Your remaining <strong>${money(futureBalance)}</strong> is split into three payments: 25% ${dueLong ? `by ${dueLong}` : "by the agreed date"} (we'll send that invoice now), 25% once your materials arrive and we schedule your install, and the last 25% when the installation is complete.` : ""}</p>`
+          : invoice.type === "deposit"
           ? `<p>Your order is now moving forward — we'll be in touch to schedule your installation.${hasTotal && futureBalance > 0 ? ` Your remaining <strong>${money(futureBalance)}</strong> is split into two payments: half once your materials arrive and we schedule your install, and half on installation day.` : ""}</p>`
           : invoice.type === "scheduling"
           ? `<p>You're on the schedule — we'll see you on install day.${hasTotal && futureBalance > 0 ? ` Your final payment of <strong>${money(futureBalance)}</strong> will be invoiced the day of installation.` : ""}</p>`
@@ -705,5 +723,56 @@ export async function markInvoicePaid(env, invoice, { method = "card", paymentIn
 
   // Notify the office on every cleared payment, regardless of method.
   await notifyStaffPayment(env, { invoice, project, kind: "paid", method, amountCents: invoice.amount_cents }).catch(() => {});
+
+  // Quarters: the paid deposit raises the dated second 25% (after the receipt,
+  // so the customer reads the receipt first).
+  if (invoice.type === "deposit") {
+    await ensureSecondPayment(env, invoice.project_id, { send: sendReceipt })
+      .catch((e) => console.error("[invoice/second-payment]", String(e)));
+  }
   return { ok: true };
+}
+
+/* The quarters plan's second payment: 25% of the deal, due by the contract's
+   second_payment_due, raised once (a custom invoice on the contract carrying
+   that due date; one someone voided is not raised again). It is raised when
+   the deposit is paid, and before any scheduling or final invoice, so those
+   two split the half that is left. Does nothing on any other plan. */
+export async function ensureSecondPayment(env, projectId, { actor = null, send = true } = {}) {
+  const db = env.DB;
+  const billing = await getProjectBilling(db, projectId);
+  if (billing.paymentPlan !== "quarters" || !billing.contractId || !billing.secondPaymentDue) return { skipped: true };
+  const have = await db.prepare(
+    `SELECT id FROM invoices WHERE project_id=?1 AND contract_id=?2 AND type='custom' AND substr(due_date,1,10)=?3 LIMIT 1`
+  ).bind(projectId, billing.contractId, billing.secondPaymentDue).first().catch(() => null);
+  if (have) return { skipped: true, existing: have.id };
+  const deposit = await db.prepare(
+    `SELECT id FROM invoices WHERE project_id=?1 AND type IN ('deposit','full') AND status != 'void' LIMIT 1`
+  ).bind(projectId).first().catch(() => null);
+  if (!deposit) return { skipped: true, reason: "no_deposit" };
+  const inv = await db.prepare(
+    `SELECT COALESCE(SUM(amount_cents),0) AS n FROM invoices WHERE project_id=?1 AND status != 'void'`
+  ).bind(projectId).first().catch(() => null);
+  const rest = Math.max(0, billing.totalCents - (inv?.n || 0));
+  const amountCents = Math.min(rest, Math.round((billing.dealTotalCents || billing.totalCents) * 0.25));
+  if (amountCents <= 0) return { skipped: true, reason: "zero_amount" };
+  const due = longDate(billing.secondPaymentDue);
+  const pct = billing.totalCents > 0 ? Math.round((amountCents / (billing.dealTotalCents || billing.totalCents)) * 100) : 25;
+  // Raised unsent, given its due date, then emailed, so the email shows the date.
+  const r = await createInvoice(env, {
+    projectId, type: "custom", amountCents, contractId: billing.contractId, actor, send: false,
+    description: `Second payment (${pct}%) — due by ${due}`,
+  });
+  if (r?.invoice?.id) {
+    await db.prepare(`UPDATE invoices SET due_date=?1, updated_at=datetime('now') WHERE id=?2`)
+      .bind(billing.secondPaymentDue, r.invoice.id).run();
+    if (send) {
+      const fresh = await db.prepare(`SELECT * FROM invoices WHERE id=?1`).bind(r.invoice.id).first();
+      const project = await db.prepare(
+        `SELECT p.*, c.name AS contact_name, c.email AS contact_email FROM projects p JOIN contacts c ON c.id=p.contact_id WHERE p.id=?1`
+      ).bind(projectId).first();
+      if (project?.contact_email) await sendInvoiceEmail(env, fresh, project).catch((e) => console.error("[invoice-email]", String(e)));
+    }
+  }
+  return r;
 }

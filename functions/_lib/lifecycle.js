@@ -3,6 +3,7 @@
 import { genToken, nextSequence, formatDocNumber } from "./tokens.js";
 import { recordActivity, recomputeTierTotals } from "./db.js";
 import { depositForTotal } from "./financials.js";
+import { normalizePlan, depositForPlan, validDueDate, swapPaymentSection, quartersScheduleHtml } from "./payment-plan.js";
 
 // Appended to every contract's terms so a renter confirms they have the owner's
 // permission before we remove existing shelving/cabinets and install our systems.
@@ -89,8 +90,15 @@ export async function createContractFromProposalTier(db, proposal, actor = { kin
   // for a single payment and (below) sets the contract deposit to the full
   // total, so exactly one 100% invoice is raised and the scheduling/balance
   // milestones self-skip (nothing is left to bill).
-  const paymentPlan = proposal.payment_plan === "full" ? "full" : "installments";
-  if (paymentPlan === "full") terms = terms.replace(PAYMENT_SCHEDULE, PAY_IN_FULL);
+  // The live template words the section differently from PAYMENT_SCHEDULE, so
+  // the swap goes by the section's heading (swapPaymentSection); the exact
+  // string replace it had before matched only the code's fallback, and a
+  // template contract made pay-in-full kept the 50/25/25 wording.
+  // Quarters (25/25/25/25, 2026-12-08) swaps in its own section with the date.
+  const paymentPlan = normalizePlan(proposal.payment_plan);
+  const secondDue = paymentPlan === "quarters" ? validDueDate(proposal.second_payment_due) : null;
+  if (paymentPlan === "full") terms = swapPaymentSection(terms, PAY_IN_FULL);
+  if (paymentPlan === "quarters") terms = swapPaymentSection(terms, quartersScheduleHtml(secondDue, { rightToCancel: /Right to Cancel/.test(terms) }));
 
   const year = new Date().getUTCFullYear();
   const seq = await nextSequence(db, `contract-${year}`);
@@ -99,12 +107,12 @@ export async function createContractFromProposalTier(db, proposal, actor = { kin
   const totalCents = tier.total_cents || 0;
   // Pay-in-full → deposit is the whole total (one 100% invoice); otherwise the
   // usual 50% deposit.
-  const depositCents = paymentPlan === "full" ? totalCents : depositForTotal(totalCents);
+  const depositCents = depositForPlan(paymentPlan, totalCents, depositForTotal(totalCents));
 
   const r = await db.prepare(
     `INSERT INTO contracts (project_id, proposal_id, number, view_token, status, contract_type, total_cents, deposit_cents,
-       intro, scope_html, terms_html, estimated_install_window, author_user_id, payment_plan)
-     VALUES (?1, ?2, ?3, ?4, 'draft', ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13) RETURNING id`
+       intro, scope_html, terms_html, estimated_install_window, author_user_id, payment_plan, second_payment_due)
+     VALUES (?1, ?2, ?3, ?4, 'draft', ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14) RETURNING id`
   ).bind(
     proposal.project_id, proposal.id, number, token, contractType, totalCents, depositCents,
     intro,
@@ -113,6 +121,7 @@ export async function createContractFromProposalTier(db, proposal, actor = { kin
     installWindow,
     actor?.kind === "admin" ? actor.id : null,
     paymentPlan,
+    secondDue,
   ).first();
 
   // Copy lines from the accepted tier

@@ -4,6 +4,7 @@ import { syncLeadQuotedFromProposal } from "../../../_lib/lifecycle.js";
 import { deleteProposalDeep } from "../../../_lib/cascade.js";
 import { markupLine, quoteMarkupRate } from "../../../_lib/financials.js";
 import { endOfCentralDayUtc, parseValidUntil } from "../../../_lib/proposal-expiry.js";
+import { normalizePlan, validDueDate } from "../../../_lib/payment-plan.js";
 
 export async function onRequestGet(context) {
   const auth = await requireAuth(context); if (auth instanceof Response) return auth;
@@ -29,6 +30,14 @@ export async function onRequestPatch(context) {
   const id = parseInt(context.params.id, 10);
   const body = await context.request.json().catch(() => ({}));
 
+  // payment_plan: installments (50/25/25), full, or quarters (25/25/25/25 with
+  // the second 25% due by second_payment_due, "YYYY-MM-DD"; _lib/payment-plan.js).
+  if (body.payment_plan !== undefined) body.payment_plan = normalizePlan(body.payment_plan);
+  if (body.second_payment_due !== undefined) body.second_payment_due = validDueDate(body.second_payment_due);
+  if (body.payment_plan === "quarters" && body.second_payment_due === null) {
+    return json({ error: "Pick the date the second 25% is due." }, 400);
+  }
+
   // The expiration date, from the proposal page's Expiration card (2026-12-07).
   // body.expires_on = "YYYY-MM-DD" (Central): good through the end of that day,
   // kept by send/resend while it is ahead. null = back to the 2-day default.
@@ -38,7 +47,7 @@ export async function onRequestPatch(context) {
   }
 
   // Update proposal-level fields
-  const allowed = ["status","intro","notes_internal","valid_until","default_contract_type","job_notes","promo_note","cost_rates","payment_plan"];
+  const allowed = ["status","intro","notes_internal","valid_until","default_contract_type","job_notes","promo_note","cost_rates","payment_plan","second_payment_due"];
   const fields = []; const binds = [];
   for (const k of allowed) {
     if (body[k] !== undefined) { fields.push(`${k}=?${binds.length+1}`); binds.push(body[k]); }

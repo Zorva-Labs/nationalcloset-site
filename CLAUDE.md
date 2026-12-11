@@ -40,6 +40,7 @@ Marketing site + full CRM for National Closet Company: custom closets, pantries,
 - `docs/automations.md` — mail, the cron Worker and what each sweep does: install day, the customer's reminder, the consult brief, review requests, proposal expiry, the inbound sync.
 - `docs/tracking.md` — the lead forms, GA4, the Ads tag and the Meta pixel, the CSP, the local preview.
 - `docs/traffic.md` — `/crm/traffic` (traffic-kit's tabbed page, built by `tools/traffic/port.py`): what the edge logs and drops, the views, the endpoints and where each gets its figures.
+- `docs/thumbtack.md` — the Thumbtack pro profile: what it says, which photos, what stays off it.
 - `docs/google-ads.md` — the stopped campaign as it ran, the conversions, the daily launchd job and its scripts, what Google refuses.
 
 ## Build & deploy

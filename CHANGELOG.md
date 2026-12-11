@@ -3,6 +3,13 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-11 — Thumbtack profile completed and corrected
+- **Asked (Michael):** "use chrome to complete and optimize our thumbtack profile"; mid-way: "no addresss".
+- **Found:** profile 597793579896954891, 8 reviews (5.0), one service (closet and shelving installation), the business hidden until 12-12. Year founded read 2026, cash was listed as a payment, the eight FAQs were blank, the 14 photos had no captions and match nothing of ours.
+- **Done, in Chrome on Michael's login:** year founded 2012 (`about.html`); street address left empty, the ZIP as it was (37205); cash unticked; a new introduction and all eight FAQ answers, written from the site and this manual (no prices, the 50/25/25 terms, no self-booking, the customer clears the space); eight real job photos uploaded and captioned (the Fraleys, Keith & Irena). The copy and the photo list are in `docs/thumbtack.md`.
+- **Not touched:** lead prices, budget, the pause, the services list, the customer price (still blank), featured projects (each asks for a price).
+- **Open (Michael's call):** remove the 14 older photos, which look like stock or generated pictures, not our jobs; the 12-10 review from "Kristin M." is Amber Fraley's Google review word for word under another name; add Cabinet installation and Closet remodel as services (more leads, more spend); credentials need the license number and an insurance certificate; the listed ZIP is Nashville 37205, not Gallatin; "5 employees" is unverified.
+
 ## 2026-12-08 — Jordan Delaney's proposal on 25/25/25/25 terms; a third payment plan in the CRM
 - **Asked (Michael):** "Make the proposal for Jordan Delaney" with 25% due to lock in the price, 25% by January 1, 25% upon scheduling, 25% at completion.
 - **The proposal:** PROP-2026-0063 on job #94 (lead #112, 119 Pima Trl, Lebanon; from ChatGPT 11-27, visit 12-01), the draft already made that evening: one option, "Multiple Spaces", $8,997, good through 12-11. Set to the new plan with the second payment due 2027-01-01: $2,249.25 at signing, by January 1, at scheduling and at completion. **Still a draft, not sent**; the view counters bumped by our check of the customer page were reset.

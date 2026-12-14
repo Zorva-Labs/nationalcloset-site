@@ -3,6 +3,12 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-14 — Google Ads report, 30 days to 12-13 (account 1228610019)
+- **Run:** `/ads-report nationalcloset --days 30`; report and PDF at `~/fleet/reports/ads/nationalcloset/2026-12-14.md` / `.pdf`, with the Plan appended.
+- **Numbers:** since go-live 11-30, $2,489 spend, 503 clicks, 4 Google conversions at $622 (NCC Search $1,450 and 4; NLC Cabinets $1,040 and 0). The CRM shows 3 distinct ad leads (#114, #120, #121), since one person filled the form and booked, about $830 per real lead. No closed ad jobs yet; ROAS reads 0.00x on the $1 placeholder value.
+- **Plan, owed:** test NLC's form and phone tracking end to end (both NLC conversions show zero) and decide its budget by 12-21; hold NCC's budget until cost per lead holds; fix cabinet landing pages before pausing keywords; add the 3 converting searches as phrase keywords; get the close rate and average job value from the client (`google.adsCloseRate`, `adsJobValue` are not set in `site.json`).
+- Nothing changed in the account or the site.
+
 ## 2026-12-11 — Thumbtack profile completed and corrected
 - **Asked (Michael):** "use chrome to complete and optimize our thumbtack profile"; mid-way: "no addresss".
 - **Found:** profile 597793579896954891, 8 reviews (5.0), one service (closet and shelving installation), the business hidden until 12-12. Year founded read 2026, cash was listed as a payment, the eight FAQs were blank, the 14 photos had no captions and match nothing of ours.

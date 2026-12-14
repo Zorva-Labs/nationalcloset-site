@@ -13,7 +13,7 @@
   - Calls from ads are counted by Google's own call action (`conversionActions/179`, the goal PHONE_CALL_LEAD / CALL_FROM_ADS). Google refuses to create an `AD_CALL` action over the API, and the UI wizard has no such option on this account.
 - **The site:** `js/main.js` configures both tags (`GADS`), and each conversion fires to every account that has a label for it. The privacy page names both.
 - **Campaign 24585713194 "NCC Search Campaign"** (ENABLED since 2026-11-30): $100/day since 2026-12-04 ($130 before), Maximize Clicks with a $14 CPC ceiling, Search only, the five counties by presence, 06:00–24:00, auto-apply off. Built by `scripts/ads-rebuild-1228610019.mjs campaign --apply` from `scripts/ads-snapshot-2026-11-30.json`, then reworked for affordable and luxury by `scripts/ads-affordable-luxury-2026-11-30.mjs`.
-- **Six broad-match ad groups (72 keywords), one RSA each:**
+- **Six broad-match ad groups (72 keywords), one RSA each.** On 2026-12-14 the three searches that had converted were added beside the broad keywords (`scripts/ads-promote-2026-12-14.mjs`): "ceiling storage rack" (phrase, Garage), "best pantry storage" (phrase, Pantries) and "design a space" (exact, Affordable Closets), 75 keywords in all. The Garage ad's "Garage Storage Installation" headline became "Ceiling Storage Racks", and NLC got "storage rack" (phrase) and "design a space" (exact) as negatives so the split holds.
 
 | Ad group | Landing page |
 |---|---|

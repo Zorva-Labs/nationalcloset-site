@@ -3,6 +3,11 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-16 — ChatGPT business profile: the domain claim record
+- **Asked (Michael):** a phone photo of ChatGPT's "Verify that you control nationalclosetco.com" step, for the business profile.
+- Added TXT `openai-business-claim.nationalclosetco.com` on the zone through the Cloudflare API, TTL 60. The photo leaves `0` (zero) and `O` unsure in `-0Urq…`, so both spellings went in as two records (the check takes the one that matches; the other is harmless). Both answer on 1.1.1.1 and 8.8.8.8. ChatGPT says the token expires 2026-12-17 10:30.
+- **Still to do (Michael):** click "Verify domain" in ChatGPT. The records stay on the zone afterwards, as on our other claims (`~/fleet/docs/reference/chatgpt-business.md`).
+
 ## 2026-12-14 — Google Ads: the report's Plan carried out
 - **Asked (Michael):** "fix all", on the 2026-12-14 report's recommendations.
 - **NLC tracking (Plan item 1): it works, so NLC's zero is real.** The two NLC conversion actions (7929915505 form, 7929915508 phone) are enabled and primary, and their labels match the site's `main.js`. Auto-tagging is on. In the browser pane, a tap on the phone number of `/bathroom-vanities-nashville/` sent `en=conversion` with label `I7LFCPTQo8UdEIr5x6dF` to AW-18605014154; the form's conversion fires from `/thank-you/` the same way. The intake reached this CRM as brand NLC on 11-09, 11-17 and 11-25. NLC's own log for 12-04 to 12-13: 133 ad entries (101 phone and tablet), and no form, call or email event; NLC's `lead_drops` holds only the monitor's probes; Google shows 0 calls from 368 call-eligible impressions. About 45% of ad visits left within 10 seconds (vanities averaged 19 s, cabinetry 15 s, kitchens 89 s). No test lead was sent, since the pieces were each proven without one.

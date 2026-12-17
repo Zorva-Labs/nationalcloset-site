@@ -3,6 +3,11 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-17 — Facebook Page: Terry McCarthy invited with full control
+- **Asked (Michael):** add Terry McCarthy as an admin on the National Closet Company Facebook Page.
+- The Page belongs to the National Closet Company business portfolio (1316157209899051), so its access is managed in Meta Business Suite, not in the Page's settings. Business Suite → Settings → People → Invite people: tmccarthy33@yahoo.com, portfolio access **Basic** (Meta defaults to full portfolio control, which was turned off because only the Page was asked for), Facebook Page National Closet Company with **full access (everything)**. The Instagram account was not assigned. Meta's invitation email expires in 30 days.
+- **Still to do (Terry):** accept the email invite to the portfolio; the Page access applies once he joins.
+
 ## 2026-12-16 — ChatGPT business profile: the domain claim record
 - **Asked (Michael):** a phone photo of ChatGPT's "Verify that you control nationalclosetco.com" step, for the business profile.
 - Added TXT `openai-business-claim.nationalclosetco.com` on the zone through the Cloudflare API, TTL 60. The photo leaves `0` (zero) and `O` unsure in `-0Urq…`, so both spellings went in as two records (the check takes the one that matches; the other is harmless). Both answer on 1.1.1.1 and 8.8.8.8. ChatGPT says the token expires 2026-12-17 10:30.

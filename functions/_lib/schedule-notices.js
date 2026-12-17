@@ -107,9 +107,13 @@ async function jobCrew(db, projectId) {
 
 // The crew brief for an install day, built as a visit so it reads like every
 // other brief (template kind 'consult_brief').
-export async function sendInstallTeamBrief(env, p, actor = {}) {
+// `opts.recipients` sends it to those people only (the crew just put on the
+// job), with `opts.everyone` still named as who is going.
+export async function sendInstallTeamBrief(env, p, actor = {}, opts = {}) {
   if (!p.install_date) return { sent: 0, reason: "no_date" };
-  const { recipients, assigned } = await jobCrew(env.DB, p.id);
+  const { recipients, assigned } = opts.recipients
+    ? { recipients: opts.recipients, assigned: true }
+    : await jobCrew(env.DB, p.id);
   if (!recipients.length) return { sent: 0, reason: "no_team_members" };
   const appt = {
     id: null, type: "install",
@@ -118,7 +122,7 @@ export async function sendInstallTeamBrief(env, p, actor = {}) {
     site_address: jobAddress(p), rooms: p.name || null, notes: null, contact_id: p.contact_id,
   };
   return sendConsultBrief(env, appt, {
-    actor, recipients, assigned,
+    actor, recipients, assigned, everyone: opts.everyone,
     crmLink: `${SITE_URL}/crm/project.html?id=${p.id}#tab=schedule`,
     entityType: "project", entityId: p.id,
   });

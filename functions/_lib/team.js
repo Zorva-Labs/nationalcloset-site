@@ -65,7 +65,9 @@ export async function setAssignees(db, entityType, entityId, memberIds, actor = 
   const before = (await getAssignees(db, entityType, entityId)).map((m) => m.id);
   const added = valid.filter((id) => !before.includes(id));
   const removed = before.filter((id) => !valid.includes(id));
-  if (!added.length && !removed.length) return await getAssignees(db, entityType, entityId);
+  // The ids newly put on it ride along as `.added`, so the caller can send
+  // those people the confirmation (appointments and jobs, 2026-12-17).
+  if (!added.length && !removed.length) return Object.assign(await getAssignees(db, entityType, entityId), { added: [] });
 
   if (removed.length) {
     await db.prepare(
@@ -86,7 +88,7 @@ export async function setAssignees(db, entityType, entityId, memberIds, actor = 
     actorKind: actor.kind || "admin", actorId: actor.id || null, actorName: actor.name || null,
     details: { assignees: after.map((m) => m.name), added: added.length, removed: removed.length },
   }).catch(() => {});
-  return after;
+  return Object.assign(after, { added });
 }
 
 // "Michael and Terry" / "Michael, Terry and Anthony" — for email copy.

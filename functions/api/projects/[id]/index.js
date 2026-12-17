@@ -5,6 +5,7 @@ import { deleteProjectCascade } from "../../../_lib/cascade.js";
 import { todayCentral } from "../../../_lib/dates.js";
 import { getAssignees, getAssigneeMap, setAssignees } from "../../../_lib/team.js";
 import { wallPaintSql } from "../../../_lib/painter.js";
+import { confirmInstall } from "../../../_lib/schedule-confirm.js";
 
 export async function onRequestGet(context) {
   const auth = await requireAuth(context); if (auth instanceof Response) return auth;
@@ -133,9 +134,18 @@ export async function onRequestPatch(context) {
     assignees = await setAssignees(context.env.DB, "project", id, body.assignee_ids,
       { kind: "admin", id: auth.id, name: auth.email });
   }
+  // People just put on a job that has an install day get its crew brief now
+  // (_lib/schedule-confirm.js). Set below when the date itself changes instead.
+  let installConfirm = (assignees?.added || []).length
+    ? { customer: false, memberIds: assignees.added } : null;
+  const runInstallConfirm = async () => {
+    if (!installConfirm) return;
+    const w = confirmInstall(context.env, id, { ...installConfirm, actor: { id: auth.id, name: auth.email } });
+    if (context.waitUntil) context.waitUntil(w); else await w;
+  };
 
   if (!fields.length) {
-    if (assignees) return json({ ok: true, assignees });
+    if (assignees) { await runInstallConfirm(); return json({ ok: true, assignees }); }
     return json({ error: "Nothing to update" }, 400);
   }
 
@@ -167,6 +177,21 @@ export async function onRequestPatch(context) {
     const p = sendStageEmail(context.env, body.status, id, { id: auth.id, name: auth.email });
     if (context.waitUntil) context.waitUntil(p); else await p;
   }
+
+  // The install day is set or moved: confirm it to everyone involved
+  // (2026-12-17) — the client and the job's crew. A first date that moves the
+  // job to Scheduled or Installing already tells the client in that stage
+  // email, so theirs is not sent twice. `notify: false` when the caller sends
+  // its own (the client's Schedule tab, whose boxes choose who hears).
+  if (body.install_date && String(body.install_date) !== String(prevInstallDate || "") && body.notify !== false) {
+    const stageMail = body.status !== undefined && body.status !== prevStatus && ["scheduled_install", "installing"].includes(body.status);
+    installConfirm = prevInstallDate
+      ? { customer: true, kind: "moved" }
+      : { customer: !stageMail, kind: "confirm" };
+  } else if (body.install_date && body.notify === false) {
+    installConfirm = null;
+  }
+  await runInstallConfirm();
 
   // Milestone invoices (50% deposit at signing / 25% at scheduling / 25% on
   // install day). createInvoice dedups per type per project, so a reschedule or

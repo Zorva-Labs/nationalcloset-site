@@ -169,8 +169,10 @@ export async function briefContext(db, appt, opts = {}) {
   const tpl = await loadTemplate(db);
   const address = await resolveAddress(db, appt);
   const now = centralNow();
+  // `everyone` is the whole crew when the brief goes to only some of it (the
+  // people just added), so "Who's going" still names everybody.
   const going = assigned
-    ? nameList(recipients)
+    ? nameList(opts.everyone && opts.everyone.length ? opts.everyone : recipients)
     : `Nobody assigned yet — ${nameList(recipients)} all got this`;
 
   return {
@@ -231,9 +233,9 @@ export function renderBrief(tpl, vars, member) {
 
 // Build + send the brief for one appointment. Returns { sent, failed, to: [] }.
 // Never throws.
-export async function sendConsultBrief(env, appt, { actor = {}, recipients: given, assigned: givenAssigned, crmLink, entityType = "appointment", entityId } = {}) {
+export async function sendConsultBrief(env, appt, { actor = {}, recipients: given, assigned: givenAssigned, everyone, crmLink, entityType = "appointment", entityId } = {}) {
   const db = env.DB;
-  const { recipients, assigned, tpl, vars } = await briefContext(db, appt, { recipients: given, assigned: givenAssigned, crmLink });
+  const { recipients, assigned, tpl, vars } = await briefContext(db, appt, { recipients: given, assigned: givenAssigned, everyone, crmLink });
   if (!recipients.length) return { sent: 0, failed: 0, to: [], reason: "no_team_members" };
 
   const sender = alertSender(env);

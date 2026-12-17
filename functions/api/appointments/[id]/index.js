@@ -6,6 +6,8 @@ import { fmtPretty } from "../../../_lib/dates.js";
 import { sendConsultBrief } from "../../../_lib/consult-brief.js";
 import { getAssignees, setAssignees } from "../../../_lib/team.js";
 import { canSeeAppointment, isInstaller } from "../../../_lib/roles.js";
+import { confirmAppointment } from "../../../_lib/schedule-confirm.js";
+import { CLOSED_STATUSES } from "../../../_lib/event-notices.js";
 
 // POST /api/appointments/[id]
 //   { action: "send_confirmation" } — (re)send the client the consultation /
@@ -106,14 +108,33 @@ export async function onRequestPatch(context) {
   }
   // Who is going out. Its own table, so it is handled apart from the column
   // updates — and a save that only changes the crew is a valid save.
+  const actor = { kind: "admin", id: auth.id, name: auth.email };
+  const before = await context.env.DB.prepare(`SELECT start_at, status FROM appointments WHERE id=?1`).bind(id).first();
   let assignees;
   if (Array.isArray(body.assignee_ids)) {
-    assignees = await setAssignees(context.env.DB, "appointment", id, body.assignee_ids,
-      { kind: "admin", id: auth.id, name: auth.email });
+    assignees = await setAssignees(context.env.DB, "appointment", id, body.assignee_ids, actor);
   }
 
+  // Confirm the change to whoever it concerns (_lib/schedule-confirm.js): a new
+  // time goes to the customer and everyone on it; a save that only puts people
+  // on it goes to those people. `notify: false` when the caller sends its own
+  // (the client's Schedule tab, whose boxes choose who hears).
+  const confirm = async () => {
+    if (body.notify === false) return;
+    const row = await context.env.DB.prepare(`SELECT * FROM appointments WHERE id=?1`).bind(id).first();
+    if (!row) return;
+    const wasClosed = CLOSED_STATUSES.includes(String(before?.status || "").toLowerCase());
+    const newTime = body.start_at !== undefined && before && row.start_at !== before.start_at;
+    const reopened = wasClosed && !CLOSED_STATUSES.includes(String(row.status || "").toLowerCase());
+    const added = assignees?.added || [];
+    let work = null;
+    if (newTime || reopened) work = confirmAppointment(context.env, row, { rescheduled: newTime, actor });
+    else if (added.length) work = confirmAppointment(context.env, row, { customer: false, memberIds: added, actor });
+    if (work) { if (context.waitUntil) context.waitUntil(work); else await work; }
+  };
+
   if (!fields.length) {
-    if (assignees) return json({ ok: true, assignees });
+    if (assignees) { await confirm(); return json({ ok: true, assignees }); }
     return json({ error: "Nothing to update" }, 400);
   }
   fields.push(`updated_at = datetime('now')`);
@@ -127,6 +148,7 @@ export async function onRequestPatch(context) {
     actorKind: "admin", actorId: auth.id, actorName: auth.email,
     details: body,
   });
+  await confirm();
   return json({ ok: true, assignees });
 }
 

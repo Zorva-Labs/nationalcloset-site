@@ -3,7 +3,8 @@ import { requireAuth, json } from "../../_lib/auth.js";
 import { genToken } from "../../_lib/tokens.js";
 import { recordActivity, upsertContact } from "../../_lib/db.js";
 import { bumpLeadStatusForward } from "../../_lib/lifecycle.js";
-import { sendAppointmentConfirmation, isClientVisit } from "../../_lib/appointment-emails.js";
+import { isClientVisit } from "../../_lib/appointment-emails.js";
+import { confirmAppointment } from "../../_lib/schedule-confirm.js";
 import { getAssigneeMap, setAssignees } from "../../_lib/team.js";
 import { wallPaintSql } from "../../_lib/painter.js";
 import { isInstaller, assignedProjectIds, salesScope } from "../../_lib/roles.js";
@@ -219,17 +220,14 @@ export async function onRequestPost(context) {
     details: { lead_id: leadIdForBump, type },
   });
 
-  // Email the client their appointment details (consultation / measure visits).
-  // Best-effort — never blocks the booking response. Logged to the client's CRM
-  // timeline so the conversation is captured from the first touch.
-  if (isClientVisit(type) && body.email) {
-    const appt = {
-      id: r.id, type, start_at: body.start_at, end_at: body.end_at,
-      name: body.name, email: body.email, site_address: body.site_address, rooms: body.rooms, notes: body.notes,
-      cancel_token: cancelToken,
-    };
-    const work = sendAppointmentConfirmation(context.env, appt, { leadId: leadIdForBump, contactId })
-      .catch((e) => console.error("[appointments] confirm email failed:", e?.message || e));
+  // Confirm it to everyone involved (2026-12-17): the customer, for any event
+  // with one, and every person assigned to it, the crew brief now.
+  // Best-effort — never blocks the booking response. The customer's copy is
+  // logged to their CRM timeline (_lib/schedule-confirm.js).
+  const row = await DB.prepare(`SELECT * FROM appointments WHERE id=?1`).bind(r.id).first().catch(() => null);
+  if (row) {
+    if (!row.lead_id && leadIdForBump) row.lead_id = leadIdForBump;
+    const work = confirmAppointment(context.env, row, { actor: { kind: "admin", id: auth.id, name: auth.email } });
     if (context.waitUntil) context.waitUntil(work); else await work;
   }
 

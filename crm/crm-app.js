@@ -875,9 +875,9 @@ function applyEventTypeFields(root, prefix) {
   if (crewLbl) crewLbl.textContent = t.allDay ? "Who" : "Assigned to";
   const hint = root.querySelector(`#${prefix}crew-hint`);
   if (hint) hint.textContent = BRIEFED_TYPES.includes(t.value)
-    ? "Whoever is ticked gets the brief — client, phone, address and notes — on the morning of the visit."
+    ? "Whoever is ticked gets the brief — client, phone, address and notes — by email now, and again the day before and the morning of. The customer gets their confirmation."
     : t.allDay ? "Tick whoever is off. It shows on the calendar and the phone feed; no email goes out."
-    : "Whoever is ticked sees it on their calendar. No email goes out.";
+    : "Whoever is ticked gets an email confirmation now and sees it on their calendar. A customer with an email gets theirs too.";
 }
 
 async function quickAddAppointment(prefill = {}) {
@@ -1668,7 +1668,7 @@ async function mountSchedule(host, opts = {}) {
         let msgs = [];
         if (e.is_install) {
           if (!v("date")) { toast("Pick a date", "error"); save.disabled = false; save.textContent = "Save new time"; return; }
-          await fetchJSON(`/api/projects/${e.project_id}`, { method: "PATCH", body: JSON.stringify({ install_date: v("date") }) });
+          await fetchJSON(`/api/projects/${e.project_id}`, { method: "PATCH", body: JSON.stringify({ install_date: v("date"), notify: false }) });
           const url = `/api/projects/${e.project_id}/install`;
           if (nClient) await fetchJSON(url, { method: "POST", body: JSON.stringify({ action: "send_client", kind: "moved" }) }).then(() => msgs.push("client emailed")).catch((err) => msgs.push("client email failed: " + err.message));
           if (nTeam) await fetchJSON(url, { method: "POST", body: JSON.stringify({ action: "send_team" }) }).then(() => msgs.push("team emailed")).catch((err) => msgs.push("team email failed: " + err.message));
@@ -1680,7 +1680,7 @@ async function mountSchedule(host, opts = {}) {
             if (!v("date") || !v("time")) throw new Error("Pick a date and time");
             when = { start_at: `${v("date")}T${v("time")}:00`, end_at: eventEnd(v("date"), v("time"), dur), duration_min: dur, all_day: 0 };
           }
-          await fetchJSON(`/api/appointments/${e.id}`, { method: "PATCH", body: JSON.stringify({ ...when, ...(SCHED_CLOSED.includes(e.status) ? { status: "confirmed" } : {}) }) });
+          await fetchJSON(`/api/appointments/${e.id}`, { method: "PATCH", body: JSON.stringify({ ...when, ...(SCHED_CLOSED.includes(e.status) ? { status: "confirmed" } : {}), notify: false }) });
           const url = `/api/appointments/${e.id}`;
           if (nClient) await fetchJSON(url, { method: "POST", body: JSON.stringify({ action: "send_confirmation", rescheduled: true }) }).then(() => msgs.push("client emailed")).catch((err) => msgs.push("client email failed: " + err.message));
           if (nTeam) await fetchJSON(url, { method: "POST", body: JSON.stringify({ action: "send_team_brief" }) }).then(() => msgs.push("team emailed")).catch((err) => msgs.push("team email failed: " + err.message));

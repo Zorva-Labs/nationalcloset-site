@@ -3,6 +3,11 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-18 — Mike Cornwell: his calendar link and his upcoming schedule
+- **Asked (Michael):** send Mike Cornwell the link to subscribe to his calendar, with a list of the future installs and repairs he is scheduled on and the other installer on each.
+- **Sent** from hello@ with `tools/crm/mail.mjs new` (not tied to a job): CRM message #2859, to cornwellmike98@gmail.com. It has his own feed (team member #5's existing `calendar_token`, not rotated; the feed answered 200 and listed the same jobs), as the webcal link with the CRM's iPhone wording and the https form for Google Calendar. His schedule as the D1 has it: installs on 2026-12-28 (Steve Studzinski, job #82), 2027-01-02 (Cate Costanza, #87) and 2027-01-09 (Scott Schroeder, #77), Jeremy Hale on all three; one repair, Lesia Wood on 2026-12-30 from 10 to 12 (appointment #87, drawer fronts and hinges), with no one else assigned.
+- **Left out:** Kevin Gapst's job (#76) has Mike assigned but no install date yet (status `contracted`), so it is not on the list.
+
 ## 2026-12-18 — Steve Studzinski: install details to the crew
 - **Asked (Michael):** the same as Cate Costanza's for Steve Studzinski's December 28 install: name, email, phone and address to Mike Cornwell and Jeremy Hale, and a note to be at the warehouse to load up that morning.
 - **Sent** from hello@ with `tools/crm/mail.mjs new`, logged on job #82 (owner's suite closet, pantry and hall closet; install date 2026-12-28, Monday; Mike and Jeremy are its assigned crew): CRM message #2852. The address, 820 John Dale Dr, Mt. Juliet, TN 37122, is the job's `site_address`; the contact (#94) and lead (#95) hold it all in the street field, with no city, state or zip of their own.

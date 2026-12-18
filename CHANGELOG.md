@@ -3,6 +3,10 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-18 — Jeremy Hale: his calendar link and his upcoming schedule
+- **Asked (Michael):** the same as Mike Cornwell's for Jeremy Hale.
+- **Sent** from hello@ with `tools/crm/mail.mjs new` (not tied to a job): CRM message #2860, to spiralhcustoms@gmail.com. It has his own feed (team member #9's existing `calendar_token`, not rotated; the feed answered 200 with the same three installs), webcal and https forms. His schedule as the D1 has it: installs on 2026-12-28 (Steve Studzinski, job #82), 2027-01-02 (Cate Costanza, #87) and 2027-01-09 (Scott Schroeder, #77), Mike Cornwell on all three; no repairs or other appointments ahead, and no undated jobs assigned to him.
+
 ## 2026-12-18 — Mike Cornwell: his calendar link and his upcoming schedule
 - **Asked (Michael):** send Mike Cornwell the link to subscribe to his calendar, with a list of the future installs and repairs he is scheduled on and the other installer on each.
 - **Sent** from hello@ with `tools/crm/mail.mjs new` (not tied to a job): CRM message #2859, to cornwellmike98@gmail.com. It has his own feed (team member #5's existing `calendar_token`, not rotated; the feed answered 200 and listed the same jobs), as the webcal link with the CRM's iPhone wording and the https form for Google Calendar. His schedule as the D1 has it: installs on 2026-12-28 (Steve Studzinski, job #82), 2027-01-02 (Cate Costanza, #87) and 2027-01-09 (Scott Schroeder, #77), Jeremy Hale on all three; one repair, Lesia Wood on 2026-12-30 from 10 to 12 (appointment #87, drawer fronts and hinges), with no one else assigned.

@@ -3,6 +3,11 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-18 — Steve Studzinski: install details to the crew
+- **Asked (Michael):** the same as Cate Costanza's for Steve Studzinski's December 28 install: name, email, phone and address to Mike Cornwell and Jeremy Hale, and a note to be at the warehouse to load up that morning.
+- **Sent** from hello@ with `tools/crm/mail.mjs new`, logged on job #82 (owner's suite closet, pantry and hall closet; install date 2026-12-28, Monday; Mike and Jeremy are its assigned crew): CRM message #2852. The address, 820 John Dale Dr, Mt. Juliet, TN 37122, is the job's `site_address`; the contact (#94) and lead (#95) hold it all in the street field, with no city, state or zip of their own.
+- **Not stated:** no start time and no warehouse address (the CRM has neither). Materials are not marked received yet.
+
 ## 2026-12-18 — Cate Costanza: install details to the crew
 - **Asked (Michael):** send Mike Cornwell and Jeremy Hale the details of Cate Costanza's January 2 install: the client's name, email, phone and address, and a note to be at the warehouse to load up that morning.
 - **Sent** from hello@ with `tools/crm/mail.mjs new`, logged on job #87 (Walk-In Closet, Cate Costanza; install date 2027-01-02, Saturday; Mike and Jeremy are its assigned crew): CRM message #2849. The address, 250 Carrellton Drive, Gallatin, TN 37066, is on the contact (#100), the lead (#102) and the job.

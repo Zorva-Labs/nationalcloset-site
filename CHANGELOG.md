@@ -3,6 +3,11 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-18 — Scott Schroeder: install details to the crew, paint details to Nashville Paint Co
+- **Asked (Michael):** send Mike Cornwell and Jeremy Hale the details of Scott Schroeder's January 9 install (the client's name, email, phone and address, and a note to be at the warehouse to load up that morning), and send the same details to Johnny Bowling at Nashville Paint Co for the paint on January 8.
+- **Sent** from hello@ with `tools/crm/mail.mjs new`, logged on job #77 (Walk-In Closet, Scott Schroeder; install date 2027-01-09): CRM message #2847 to Mike Cornwell and Jeremy Hale (the job's assigned crew), which also tells them the painter comes on the 8th, and #2848 to Nashville Paint Co (nashpaintco@gmail.com), which asks Johnny to confirm the 8th. The address, 1260 Wentworth Dr, Gallatin, TN 37066, comes from lead #90 and the October consult; the contact and job rows have no address of their own.
+- **Not stated:** no start time (the CRM has no time for the install) and no warehouse address. Scott's contract (C-2026-0035) is `custom_order`, walls as-is, so the paint is not in it. The job's `painter_booked_at` is still empty.
+
 ## 2026-12-18 — Steve Nickell and Blair Custom Interiors removed
 - **Asked (Michael):** "remove Steve Nickell."
 - **Done:** team member #12 deactivated through the CRM (the Team page's Deactivate; never a hard delete). He had no assignments, no bills, no job links and no CRM sign-in, so nothing else changed. His vendor entry (#14, made earlier today) was already gone when I went to delete it.

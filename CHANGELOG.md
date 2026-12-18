@@ -3,6 +3,12 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-18 — Scott Schroeder: $558.23 off his final balance, invoice email resent
+- **Asked (Michael):** "edit Scott Shroeder's final balance and -$558.23 and update the invoices", then "and resend the invoice email."
+- **Before:** job #77, C-2026-0035 at $3,215.00 (with the 12-04 paint line); deposit INV-2026-0042 $1,539.50 paid by check; second payment INV-2026-0053 $837.75 open, emailed this morning (message #2844) saying the remaining $837.75 would be invoiced on install day (2027-01-09).
+- **Done (live CRM):** a $558.23 discount on the final payment through the CRM's own `POST /api/projects/77/discount` (`final_discount_cents` 55823, no note). It came out of the part not yet invoiced, so no open invoice changed: INV-2026-0053 stays $837.75, and the final payment, raised on install day, is $279.52 (was $837.75). Read back: job total $2,656.77, paid $1,539.50, balance $1,117.27. The contract and proposal totals stay as signed; the discount sits on the job, as every final discount does.
+- **Resent** INV-2026-0053 with the invoice's Resend (message #2862, to ksudc@bellsouth.net): it now reads "just 32% of your project total … The remaining $279.52 (final 11%) will be invoiced on install day." Same pay link.
+
 ## 2026-12-18 — Jeremy Hale: his calendar link and his upcoming schedule
 - **Asked (Michael):** the same as Mike Cornwell's for Jeremy Hale.
 - **Sent** from hello@ with `tools/crm/mail.mjs new` (not tied to a job): CRM message #2860, to spiralhcustoms@gmail.com. It has his own feed (team member #9's existing `calendar_token`, not rotated; the feed answered 200 with the same three installs), webcal and https forms. His schedule as the D1 has it: installs on 2026-12-28 (Steve Studzinski, job #82), 2027-01-02 (Cate Costanza, #87) and 2027-01-09 (Scott Schroeder, #77), Mike Cornwell on all three; no repairs or other appointments ahead, and no undated jobs assigned to him.

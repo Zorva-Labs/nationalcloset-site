@@ -21,6 +21,32 @@ export async function listTeam(db, { includeInactive = false, withPay = false } 
   return (await db.prepare(sql).all().catch(() => ({ results: [] }))).results || [];
 }
 
+// An installer on the roster is also a vendor (Michael, 2026-12-18): crew pay
+// is a bill, and bills are filed under a vendor. Any roster role with
+// "install" in it counts ("installer", "Lead Installer", "Installer & Sales
+// Rep"). Run after a team member is added or edited: if no vendor has their
+// email (or, failing that, their name), one is added with the role Installer.
+// An existing vendor is never overwritten, so edits made on /crm/vendors stay,
+// and deactivating someone leaves their vendor (and its bills) alone.
+// Returns the new vendor id, or null when nothing was added.
+export const isInstallerRole = (role) => /install/i.test(String(role || ""));
+
+export async function ensureInstallerVendor(db, memberId) {
+  try {
+    const m = await db.prepare(`SELECT id, name, email, phone, role, active FROM team_members WHERE id=?1`).bind(memberId).first();
+    if (!m || !m.active || !isInstallerRole(m.role)) return null;
+    const found = await db.prepare(
+      `SELECT id FROM vendors WHERE (?1 != '' AND LOWER(email)=?1) OR LOWER(TRIM(name))=?2 OR LOWER(TRIM(company))=?2 LIMIT 1`
+    ).bind(String(m.email || "").trim().toLowerCase(), String(m.name || "").trim().toLowerCase()).first();
+    if (found) return null;
+    const r = await db.prepare(
+      `INSERT INTO vendors (name, role, title, email, phone, notes) VALUES (?1,'Installer',?2,?3,?4,?5) RETURNING id`
+    ).bind(m.name, m.role || "Installer", m.email || null, m.phone || null,
+           `Added from the team roster (team member #${m.id}).`).first();
+    return r ? r.id : null;
+  } catch { return null; }
+}
+
 // Everyone assigned to one entity, in roster order.
 export async function getAssignees(db, entityType, entityId) {
   if (!ENTITY_TYPES.includes(entityType) || !entityId) return [];

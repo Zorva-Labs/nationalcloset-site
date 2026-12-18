@@ -307,8 +307,8 @@ function addMember() {
     onSave: async (bg) => {
       const body = readForm(bg);
       if (!body.name || !body.email) throw new Error("Name and email are both required");
-      await SSCrm.fetchJSON("/api/team", { method: "POST", body: JSON.stringify(body) });
-      SSCrm.toast(body.name + " added to the team", "success");
+      const r = await SSCrm.fetchJSON("/api/team", { method: "POST", body: JSON.stringify(body) });
+      SSCrm.toast(body.name + " added to the team" + (r && r.vendor_id ? " and to Vendors as an installer" : ""), "success");
     },
   });
 }
@@ -321,8 +321,8 @@ function editMember(id) {
     onSave: async (bg) => {
       const body = readForm(bg);
       if (!body.name || !body.email) throw new Error("Name and email are both required");
-      await SSCrm.fetchJSON("/api/team/" + id, { method: "PATCH", body: JSON.stringify(body) });
-      SSCrm.toast("Saved", "success");
+      const r = await SSCrm.fetchJSON("/api/team/" + id, { method: "PATCH", body: JSON.stringify(body) });
+      SSCrm.toast("Saved" + (r && r.vendor_id ? " and added to Vendors as an installer" : ""), "success");
     },
   });
 }

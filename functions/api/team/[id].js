@@ -4,6 +4,7 @@
 //                           of who went out on past jobs.
 import { requireAuth, json } from "../../_lib/auth.js";
 import { recordActivity } from "../../_lib/db.js";
+import { ensureInstallerVendor } from "../../_lib/team.js";
 
 export async function onRequestPatch(context) {
   const auth = await requireAuth(context); if (auth instanceof Response) return auth;
@@ -25,7 +26,9 @@ export async function onRequestPatch(context) {
     entityType: "team_member", entityId: id, action: "updated",
     actorKind: "admin", actorId: auth.id, actorName: auth.email, details: body,
   }).catch(() => {});
-  return json({ ok: true });
+  // Made an installer (or reactivated as one) → on Vendors too.
+  const vendorId = await ensureInstallerVendor(context.env.DB, id);
+  return json({ ok: true, vendor_id: vendorId });
 }
 
 export async function onRequestDelete(context) {

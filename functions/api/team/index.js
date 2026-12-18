@@ -5,7 +5,7 @@
 // added without a migration — the consult brief goes to whoever is assigned.
 import { requireAuth, json } from "../../_lib/auth.js";
 import { recordActivity } from "../../_lib/db.js";
-import { listTeam } from "../../_lib/team.js";
+import { listTeam, ensureInstallerVendor } from "../../_lib/team.js";
 
 export async function onRequestGet(context) {
   const auth = await requireAuth(context); if (auth instanceof Response) return auth;
@@ -34,5 +34,6 @@ export async function onRequestPost(context) {
     actorKind: "admin", actorId: auth.id, actorName: auth.email,
     details: { name, email },
   }).catch(() => {});
-  return json({ id: r.id }, 201);
+  const vendorId = await ensureInstallerVendor(context.env.DB, r.id);
+  return json({ id: r.id, vendor_id: vendorId }, 201);
 }

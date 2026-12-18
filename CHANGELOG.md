@@ -3,11 +3,12 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
-## 2026-12-18 — Installers on the roster added to Vendors
+## 2026-12-18 — Installers on the roster added to Vendors, automatically from now on
 - **Asked (Michael):** "There are several installers that have been added but are not in the vendors list in the crm."
 - **Found:** the team roster (`team_members`) and the Vendors address book (`vendors`) are separate tables, and nothing copies one into the other. Of the five installers on the roster, Mike Cornwell (vendor #1) and Blair Custom Interiors (vendor #11, Noah Blair) were in Vendors; Jeremy Hale, Alexander Paul Baker and Steve Nickell were not.
 - **Done:** added them to Vendors with the role Installer, their roster email and phone, and a note of their team member number and Gusto contractor type: Jeremy Hale (vendor #12), Alexander Paul Baker (vendor #13, title "Installer & Sales Rep"), Steve Nickell (vendor #14). Data only, in the live D1; no code changed, no deploy.
-- **Still owed:** nothing for this. A new installer added on `/crm/team` still has to be added on `/crm/vendors` by hand.
+- **Then automated (Michael: "Yes, automate it"):** adding someone on `/crm/team` whose role has "install" in it ("installer", "Lead Installer", "Installer & Sales Rep") adds them to Vendors too, with the role Installer, their roster role as the title, their email and phone, and the note "Added from the team roster (team member #N)". An edit that makes someone an installer, or puts an installer back on the team, does the same. `ensureInstallerVendor()` in `functions/_lib/team.js`, called from `POST /api/team` and `PATCH /api/team/[id]`, which now return `vendor_id`. The Team page's toast says so when a vendor is added. A vendor with the same email, name or company counts as already there, so nothing is duplicated and nothing on Vendors is overwritten. Deactivating someone leaves their vendor and its bills alone. Tested on SQLite (existing by email, new, repeat, sales rep, inactive). Deployed; a live save of Steve Nickell returned `vendor_id: null` and Vendors still lists five installers.
+- **Still owed:** nothing.
 
 ## 2026-12-17 — Confirmations to everyone involved the moment it is scheduled
 - **Asked (Michael):** "when scheduling a meeting, install or consult send a confirmation email to all parties involved." Then: "go ahead and send one to terry and shane for the 23rd."

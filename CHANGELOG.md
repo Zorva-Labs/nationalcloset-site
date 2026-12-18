@@ -3,11 +3,11 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
-## 2026-12-18 — Steve Nickell removed
+## 2026-12-18 — Steve Nickell and Blair Custom Interiors removed
 - **Asked (Michael):** "remove Steve Nickell."
 - **Done:** team member #12 deactivated through the CRM (the Team page's Deactivate; never a hard delete). He had no assignments, no bills, no job links and no CRM sign-in, so nothing else changed. His vendor entry (#14, made earlier today) was already gone when I went to delete it.
 - **Not touched:** his contractor record in Gusto (`2e3b439e-…`). He stays there until someone dismisses him in Gusto.
-- **Found:** between 15:11 and 15:19 UTC, while I was working, someone signed in to the CRM as hello@ deleted three vendors: #8 Shawn Furlong (Closet Parts, Sales Rep), #11 Noah Blair (Blair Custom Interiors, Installer) and #14 Steve Nickell. Vendor deletes are not in the activity log. Bill #7 ("Blair Custom Interiors", paid) has no vendor link now, which is what deleting its vendor does. Michael: "Leave them deleted." They stay deleted. Blair Custom Interiors is still an active installer on the team (#8), so the roster sync adds it back to Vendors the next time its Team entry is saved.
+- **Found:** between 15:11 and 15:19 UTC, while I was working, someone signed in to the CRM as hello@ deleted three vendors: #8 Shawn Furlong (Closet Parts, Sales Rep), #11 Noah Blair (Blair Custom Interiors, Installer) and #14 Steve Nickell. Vendor deletes are not in the activity log. Bill #7 ("Blair Custom Interiors", paid) has no vendor link now, which is what deleting its vendor does. Michael: "Leave them deleted", then "remove them as well": they stay deleted, and Blair Custom Interiors (team member #8, Installer) was deactivated on the team too, so the roster sync will not add it back. It had no assignments and no CRM sign-in. Shawn Furlong was never on the team. Blair Custom Interiors stays a business contractor in Gusto (`a3f0b778-…`), not touched.
 
 ## 2026-12-18 — Installers on the roster added to Vendors, automatically from now on
 - **Asked (Michael):** "There are several installers that have been added but are not in the vendors list in the crm."

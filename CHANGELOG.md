@@ -3,6 +3,12 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-18 — Steve Nickell removed
+- **Asked (Michael):** "remove Steve Nickell."
+- **Done:** team member #12 deactivated through the CRM (the Team page's Deactivate; never a hard delete). He had no assignments, no bills, no job links and no CRM sign-in, so nothing else changed. His vendor entry (#14, made earlier today) was already gone when I went to delete it.
+- **Not touched:** his contractor record in Gusto (`2e3b439e-…`). He stays there until someone dismisses him in Gusto.
+- **Found:** between 15:11 and 15:19 UTC, while I was working, someone signed in to the CRM as hello@ deleted three vendors: #8 Shawn Furlong (Closet Parts, Sales Rep), #11 Noah Blair (Blair Custom Interiors, Installer) and #14 Steve Nickell. Vendor deletes are not in the activity log. Bill #7 ("Blair Custom Interiors", paid) has no vendor link now, which is what deleting its vendor does. They are not restored. Michael was asked whether the first two were meant to go. If they come back, Blair Custom Interiors is re-added by the roster sync on its next Team save; Shawn Furlong is not on the roster.
+
 ## 2026-12-18 — Installers on the roster added to Vendors, automatically from now on
 - **Asked (Michael):** "There are several installers that have been added but are not in the vendors list in the crm."
 - **Found:** the team roster (`team_members`) and the Vendors address book (`vendors`) are separate tables, and nothing copies one into the other. Of the five installers on the roster, Mike Cornwell (vendor #1) and Blair Custom Interiors (vendor #11, Noah Blair) were in Vendors; Jeremy Hale, Alexander Paul Baker and Steve Nickell were not.

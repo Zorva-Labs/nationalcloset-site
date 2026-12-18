@@ -3,6 +3,11 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-18 — Cate Costanza: install details to the crew
+- **Asked (Michael):** send Mike Cornwell and Jeremy Hale the details of Cate Costanza's January 2 install: the client's name, email, phone and address, and a note to be at the warehouse to load up that morning.
+- **Sent** from hello@ with `tools/crm/mail.mjs new`, logged on job #87 (Walk-In Closet, Cate Costanza; install date 2027-01-02, Saturday; Mike and Jeremy are its assigned crew): CRM message #2849. The address, 250 Carrellton Drive, Gallatin, TN 37066, is on the contact (#100), the lead (#102) and the job.
+- **Not stated:** no start time (the CRM has no time for the install) and no warehouse address. Materials were ordered 2026-11-30 (PO-00087) and are not marked received yet.
+
 ## 2026-12-18 — Scott Schroeder: install details to the crew, paint details to Nashville Paint Co
 - **Asked (Michael):** send Mike Cornwell and Jeremy Hale the details of Scott Schroeder's January 9 install (the client's name, email, phone and address, and a note to be at the warehouse to load up that morning), and send the same details to Johnny Bowling at Nashville Paint Co for the paint on January 8.
 - **Sent** from hello@ with `tools/crm/mail.mjs new`, logged on job #77 (Walk-In Closet, Scott Schroeder; install date 2027-01-09): CRM message #2847 to Mike Cornwell and Jeremy Hale (the job's assigned crew), which also tells them the painter comes on the 8th, and #2848 to Nashville Paint Co (nashpaintco@gmail.com), which asks Johnny to confirm the 8th. The address, 1260 Wentworth Dr, Gallatin, TN 37066, comes from lead #90 and the October consult; the contact and job rows have no address of their own.

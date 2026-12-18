@@ -3,6 +3,12 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-18 — Installers on the roster added to Vendors
+- **Asked (Michael):** "There are several installers that have been added but are not in the vendors list in the crm."
+- **Found:** the team roster (`team_members`) and the Vendors address book (`vendors`) are separate tables, and nothing copies one into the other. Of the five installers on the roster, Mike Cornwell (vendor #1) and Blair Custom Interiors (vendor #11, Noah Blair) were in Vendors; Jeremy Hale, Alexander Paul Baker and Steve Nickell were not.
+- **Done:** added them to Vendors with the role Installer, their roster email and phone, and a note of their team member number and Gusto contractor type: Jeremy Hale (vendor #12), Alexander Paul Baker (vendor #13, title "Installer & Sales Rep"), Steve Nickell (vendor #14). Data only, in the live D1; no code changed, no deploy.
+- **Still owed:** nothing for this. A new installer added on `/crm/team` still has to be added on `/crm/vendors` by hand.
+
 ## 2026-12-17 — Confirmations to everyone involved the moment it is scheduled
 - **Asked (Michael):** "when scheduling a meeting, install or consult send a confirmation email to all parties involved." Then: "go ahead and send one to terry and shane for the 23rd."
 - **Sent now:** the crew brief for Bijan Jabbari's in-home consultation, Wednesday 2026-12-23 at 10:00 am (appointment 85, 519 Rochester Close, Franklin), to Terry McCarthy (tmccarthy33@yahoo.com) and Shane Gillespie (shane@candmcabinets.com), through the CRM's "Send crew brief" action. Bijan had his confirmation when it was booked. The other visit that morning (Jonathan Mathews, Greenbrier, Riley's) was not touched.

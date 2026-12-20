@@ -3,6 +3,12 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-20 — Voice Assist says a real person answers weekdays 8–5
+
+- **Michael asked:** "Make a Callrail explain that a human answers Monday through Friday 8 to 5. They are leaving a message for us to call them back. People are getting frustrated with the ai and need to be reassured humans normally answer. Do this for all Callrail numbers."
+- **Done over CallRail v3** on (615) 488-3575 and (615) 857-5668: both Voice Assist steps of the flow now say "Thanks for calling National Closet Company. A real person on our team answers the phone Monday through Friday, from 8 in the morning to 5 in the afternoon. You've reached our message line, so I'll take a few details and a team member will call you back. This call is recorded so we get them right. What can we help you with?" (it said "Our team can't get to the phone right now…"). The flow is otherwise unchanged: weekdays 8–5 ring Michael for 20 s, then Voice Assist. Read back.
+- **Still owed:** `callrail/voice-assist.json` and the Voice Assist settings page keep the old greeting (the flow step is what plays); the call-behavior rule for frustrated callers needs the web app.
+
 ## 2026-12-18 — Scott Schroeder: $558.23 off his final balance, invoice email resent
 - **Asked (Michael):** "edit Scott Shroeder's final balance and -$558.23 and update the invoices", then "and resend the invoice email."
 - **Before:** job #77, C-2026-0035 at $3,215.00 (with the 12-04 paint line); deposit INV-2026-0042 $1,539.50 paid by check; second payment INV-2026-0053 $837.75 open, emailed this morning (message #2844) saying the remaining $837.75 would be invoiced on install day (2027-01-09).

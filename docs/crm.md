@@ -159,6 +159,8 @@ A Property record card on leads and jobs (county parcel data through `/api/prope
 
 ## Social & Google — Metricool (2026-11-20)
 
+**Stopped 2026-12-21:** Michael cancelled the Metricool plan (ends 2027-01-08) and the daily sync job is retired. The page stays, with no new figures. Below is how it worked.
+
 Michael: "include … metricool". `/crm/social` (admin only; `/api/social` isn't in `_lib/roles.js`; menu: Insights → Social & Google) shows the Business Profile (calls, website clicks, directions, seen in Search and Maps, messages), Facebook (followers, page views, impressions, posts, interactions) and Instagram (net followers, gained, call taps, posts, interactions), the last 28 days against the 28 before, and every post through Metricool in the last 60 days and ahead.
 
 - **The sync:** `node tools/crm/metricool.mjs sync` reads Metricool's HTTP API (`METRICOOL_TOKEN`, `METRICOOL_USER_ID` in `~/.env`; `/admin/simpleProfiles`, `/v2/analytics/timelines`, `/v2/scheduler/posts`) for the brand in `site.json → social.metricool.blogId` and writes `metricool_brand`, `metricool_daily` (one value per day per `<network>.<metric>`), `metricool_posts` and `metricool_sync` (migration 0091). launchd `com.zorvalabs.ncc-metricool-sync`, daily 7:25 CT (`~/bin/ncc-metricool-sync.sh`, kept in `~/fleet/cron`). `status` prints what is there. Read only: nothing is posted or changed in Metricool.

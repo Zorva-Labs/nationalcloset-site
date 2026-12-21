@@ -3,6 +3,11 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-21 — Metricool stopped
+- **Asked (Michael):** "stop all metricool posts and cancel subscription to metricool."
+- **Done:** the plan is cancelled (ends 2027-01-08) and the daily sync into `/crm/social` is retired. The brand never had an account connected or a post scheduled, so no figures are lost. No site or CRM code changed.
+- **Open:** `/crm/social` is still in the CRM menu, with nothing new to show.
+
 ## 2026-12-21 — An × on each team member and vendor, to remove them
 - **Asked (Michael):** "I can't easily remove them", about the team members and vendors on a lead or job.
 - **Why:** removing meant opening Edit and unticking. Someone on a visit only couldn't be removed there at all, and someone also on a visit came back as a "visit" chip.

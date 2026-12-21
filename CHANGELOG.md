@@ -9,6 +9,16 @@ Newest first. One entry per session that changed this repo: what changed, why, w
 - **Sent to Riley the same day:** Alison Kellam (lost), Kelly Jordan, Jacob Craft and Alisha Olige (no proposal on file), Kyle and Scott Stevens (proposal open until Dec 22), Carrie Gray and Austin Hudson (proposals expired Dec 17). Left out as booked: Cate Costanza, Jordan Delaney, Helena Kirkendall.
 - **Owed:** Riley's answers, which come to hello@; the leads get updated from them. Kelly Jordan's address needs confirming: a delivery failure came back right after the "Designs" email of Nov 17 to usmail0329@, and the Nov 23 follow-up went to usmale0329@.
 
+## 2026-12-21 — Google Ads refocused on closets, high-end closets, pantries, garages and media walls
+- **Asked (Michael):** "remove the bathroom vanity and kitchen cabinets, lets focus on closets and high end closets. The cabinets leads we are looking for are for pantries, closets, media wall and garage. Make all recommended changes."
+- **Account (`scripts/ads-refocus-2026-12-21.mjs`, 362 operations, validated, applied, re-run finds nothing to do):**
+  - NLC: Bathroom Vanities and Kitchen Cabinets paused as asked; Home Office and Laundry & Mudroom paused too, because they are not on his list. Built-Ins & Media Walls is what runs.
+  - 65 broad keywords paused, 102 phrase keywords added (NCC 85, NLC 17), ten of them for high-end closets. 183 negatives added (NCC 119, NLC 64).
+  - The paused lines' sitelinks and snippet are off NLC; NCC lost its leftover kitchen and vanity snippet.
+- **Signed contracts now go back to Google with their value** (`scripts/ads-signed-contracts.mjs`, migration 0102 applied, a line in `~/bin/ncc-ads-conversions.sh`). The Ads action "close_convert_lead" is on, as secondary. Nothing was signed in the last 70 hours, so the first real send is still to be seen.
+- **Not switched:** Maximize Conversions, until about 15–30 conversions a month.
+- **Owed:** the 2027-01-04 media wall check (scheduled task `ncc-media-wall-ads-deadline`); a call to the two ad leads still at "contacted" (#121, #125), which is the sales team's; a look at the spend in a few days, since phrase match may not use the full budget, NLC's above all.
+
 ## 2026-12-21 — Google Ads: no CPC ceiling, $130/day closets, $70/day cabinets
 - **Asked (Michael):** "check google ads and set them to auto for cost per click instead of the $14 limit. Give recommendations for more quality leads. Shift the budget to $130 a day for closets and $70 a day for cabinets."
 - **Done (`scripts/ads-bids-budgets-2026-12-21.mjs`, validated, applied, read back):** both campaigns stay on Maximize Clicks and lose the $14 CPC ceiling; NCC Search Campaign $100 → $130/day, NLC Cabinets Search $100 → $70/day (the total stays $200). `ads-guard.mjs` now holds "no ceiling" on the two live campaigns, or it would have put the $14 back at the next 07:15 run; run once, nothing restored. The old, paused account keeps its $14.

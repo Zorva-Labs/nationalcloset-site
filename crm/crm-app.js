@@ -530,11 +530,11 @@ function toast(msg, kind = "info") {
   setTimeout(() => { t.classList.add("toast--out"); setTimeout(() => t.remove(), 320); }, 2800);
 }
 
-function confirmDialog(msg) {
+function confirmDialog(msg, yes = "Confirm") {
   return new Promise((resolve) => {
     const bg = document.createElement("div");
     bg.className = "modal-bg";
-    bg.innerHTML = `<div class="modal"><div class="modal-body"><p style="margin:0">${esc(msg)}</p></div><div class="modal-foot"><button class="btn ghost" data-no>Cancel</button><button class="btn danger" data-yes>Confirm</button></div></div>`;
+    bg.innerHTML = `<div class="modal"><div class="modal-body"><p style="margin:0">${esc(msg)}</p></div><div class="modal-foot"><button class="btn ghost" data-no>Cancel</button><button class="btn danger" data-yes>${esc(yes)}</button></div></div>`;
     document.body.appendChild(bg);
     bg.querySelector("[data-no]").onclick = () => { bg.remove(); resolve(false); };
     bg.querySelector("[data-yes]").onclick = () => { bg.remove(); resolve(true); };
@@ -1532,33 +1532,66 @@ function wireAssigneePicker(root) {
 function peopleChips(rec, { empty = "No one yet" } = {}) {
   const team = rec.assignees || [], vendors = rec.vendors || [], visits = rec.visit_crew || [];
   if (!team.length && !vendors.length && !visits.length) return `<span class="crew-chip crew-chip--none">${esc(empty)}</span>`;
-  return assigneeChips(team, { empty: "" })
-    + visits.map((m) => `<span class="crew-chip crew-chip--visit" title="${esc(m.name)} · on a visit only"><i>${esc(initialsOf(m.name))}</i>${esc(shortName(m.name))} · visit</span>`).join("")
-    + vendors.map((v) => `<span class="crew-chip crew-chip--vendor" title="Vendor · ${esc([v.name, v.company, v.role].filter(Boolean).join(" · "))}">${esc(v.company || v.name)}</span>`).join("");
+  const x = (kind, p) => `<button type="button" class="crew-chip__x" data-off="${kind}" data-id="${p.id}" title="Remove ${esc(p.name)}" aria-label="Remove ${esc(p.name)} from ${esc(rec.name || "this record")}">&times;</button>`;
+  return team.map((m) => `<span class="crew-chip" title="${esc(m.name)} · ${esc(m.email || "")}"><i>${esc(initialsOf(m.name))}</i>${esc(shortName(m.name))}${x("m", m)}</span>`).join("")
+    + visits.map((m) => `<span class="crew-chip crew-chip--visit" title="${esc(m.name)} · on a visit only"><i>${esc(initialsOf(m.name))}</i>${esc(shortName(m.name))} · visit${x("m", m)}</span>`).join("")
+    + vendors.map((v) => `<span class="crew-chip crew-chip--vendor" title="Vendor · ${esc([v.name, v.company, v.role].filter(Boolean).join(" · "))}">${esc(v.company || v.name)}${x("v", v)}</span>`).join("");
+}
+
+const peopleUrl = (rec) => `/api/${rec.type === "lead" ? "leads" : "projects"}/${rec.id}/people`;
+const peopleOf = (r) => ({ assignees: r.assignees, vendors: r.vendors, visit_crew: r.visit_crew });
+const visitNames = (visits) => visits.map((v) => `${eventTypeLabel(v.type)}, ${fmtDay(v.start_at)}`).join("; ");
+
+// The × on a chip: names what it takes the person off, then does it. Someone
+// on the lead or job's visits comes off those too, or the chip would come back.
+// Resolves with the saved people, or null.
+async function removePerson(rec, kind, id) {
+  const list = kind === "v" ? rec.vendors : [...(rec.assignees || []), ...(rec.visit_crew || [])];
+  const who = (list || []).find((p) => p.id === id);
+  if (!who) return null;
+  const name = kind === "v" ? (who.company || who.name) : who.name;
+  const from = rec.name || (rec.type === "lead" ? "this lead" : "this job");
+  try {
+    let msg = `Remove ${name} from ${from}?`, body = { remove_vendors: [id] };
+    if (kind === "m") {
+      const visits = ((await fetchJSON(peopleUrl(rec))).visits || []).filter((v) => v.member_id === id);
+      if (visits.length) msg += ` This also takes them off: ${visitNames(visits)}.`;
+      body = { remove_members: [id], remove_visit_members: [id] };
+    }
+    if (!(await confirmDialog(msg, "Remove"))) return null;
+    const r = await fetchJSON(peopleUrl(rec), { method: "POST", body: JSON.stringify(body) });
+    toast(`${name} removed`, "success");
+    return peopleOf(r);
+  } catch (e) { toast(e.message || "Could not remove them", "error"); return null; }
 }
 
 function peopleBlock(rec, opts) {
-  const any = (rec.assignees || []).length || (rec.vendors || []).length;
-  return `<div class="people">${peopleChips(rec, opts)}<button type="button" class="people__edit" data-people aria-label="Team and vendors for ${esc(rec.name || "this record")}">${any ? "Edit" : "+ Add"}</button></div>`;
+  const any = (rec.assignees || []).length || (rec.vendors || []).length || (rec.visit_crew || []).length;
+  return `<div class="people">${peopleChips(rec, opts)}<button type="button" class="people__edit" data-people aria-label="Team and vendors for ${esc(rec.name || "this record")}">${any ? "+ Add / edit" : "+ Add"}</button></div>`;
 }
 
 // Draws the block into `host` and keeps it current after each save.
 function mountPeople(host, rec, { onChange, ...opts } = {}) {
   if (!host) return;
   host.innerHTML = peopleBlock(rec, opts);
-  host.querySelector("[data-people]").onclick = async (ev) => {
+  const act = (fn) => async (ev) => {
     ev.stopPropagation();
-    const r = await editPeople(rec);
+    const btn = ev.currentTarget;
+    btn.disabled = true;
+    const r = await fn();
+    btn.disabled = false;
     if (!r) return;
     Object.assign(rec, r);
     mountPeople(host, rec, { onChange, ...opts });
     if (typeof onChange === "function") onChange(r);
   };
+  host.querySelector("[data-people]").onclick = act(() => editPeople(rec));
+  host.querySelectorAll("[data-off]").forEach((b) => { b.onclick = act(() => removePerson(rec, b.dataset.off, Number(b.dataset.id))); });
 }
 
 // The dialog. Resolves with the saved { assignees, vendors, visit_crew }, or null.
 async function editPeople(rec) {
-  const url = `/api/${rec.type === "lead" ? "leads" : "projects"}/${rec.id}/people`;
+  const url = peopleUrl(rec);
   let now, roster, book;
   try {
     [now, roster, book] = await Promise.all([
@@ -1581,11 +1614,13 @@ async function editPeople(rec) {
     const bg = schedModal(`
       <div class="modal-head">Team &amp; vendors${rec.name ? ` · ${esc(rec.name)}` : ""}</div>
       <div class="modal-body">
-        <p class="people__hint">Tick to add, untick to remove.</p>
+        <p class="people__hint">Tick to add, untick to remove. Unticking a team member also takes them off this ${rec.type === "lead" ? "lead" : "job"}'s visits.</p>
         <div class="crew-picker"><span>Team members</span><div class="crew-picker__opts">
           ${members.map((m) => opt("m", m, onM.has(m.id), m.role)).join("") || `<p class="people__hint">Nobody on the team yet. Add people on the Team page.</p>`}
         </div></div>
-        ${now.visit_crew.length ? `<p class="people__hint" style="margin-top:8px">On a visit only: ${esc(now.visit_crew.map((m) => m.name).join(", "))}. Change that on the visit.</p>` : ""}
+        ${now.visit_crew.length ? `<div class="crew-picker" style="margin-top:18px"><span>On a visit only</span><div class="crew-picker__opts">
+          ${now.visit_crew.map((m) => opt("visit", m, true, visitNames((now.visits || []).filter((v) => v.member_id === m.id)))).join("")}
+        </div></div>` : ""}
         <div class="crew-picker" style="margin-top:18px"><span>Vendors</span><div class="crew-picker__opts">
           ${vendors.map((v) => opt("v", v, onV.has(v.id), [v.company, v.role].filter(Boolean).join(" · "))).join("") || `<p class="people__hint">No vendors yet. Add them on the Vendors page.</p>`}
         </div></div>
@@ -1605,12 +1640,14 @@ async function editPeople(rec) {
         return [boxes.filter(([id, c]) => c && !on.has(id)).map(([id]) => id), boxes.filter(([id, c]) => !c && on.has(id)).map(([id]) => id)];
       };
       const [add_members, remove_members] = diff("m", onM), [add_vendors, remove_vendors] = diff("v", onV);
-      if (!add_members.length && !remove_members.length && !add_vendors.length && !remove_vendors.length) return done(null);
+      const [, offVisit] = diff("visit", new Set(now.visit_crew.map((m) => m.id)));
+      const remove_visit_members = [...remove_members, ...offVisit];
+      if (!add_members.length && !remove_visit_members.length && !add_vendors.length && !remove_vendors.length) return done(null);
       btn.disabled = true; btn.textContent = "Saving…";
       try {
-        const r = await fetchJSON(url, { method: "POST", body: JSON.stringify({ add_members, remove_members, add_vendors, remove_vendors }) });
+        const r = await fetchJSON(url, { method: "POST", body: JSON.stringify({ add_members, remove_members, remove_visit_members, add_vendors, remove_vendors }) });
         toast("Team and vendors saved", "success");
-        done({ assignees: r.assignees, vendors: r.vendors, visit_crew: r.visit_crew });
+        done(peopleOf(r));
       } catch (err) { toast(err.message || "Could not save", "error"); btn.disabled = false; btn.textContent = "Save"; }
     };
   });

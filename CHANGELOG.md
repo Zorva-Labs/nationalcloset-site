@@ -3,6 +3,12 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-21 — An × on each team member and vendor, to remove them
+- **Asked (Michael):** "I can't easily remove them", about the team members and vendors on a lead or job.
+- **Why:** removing meant opening Edit and unticking. Someone on a visit only couldn't be removed there at all, and someone also on a visit came back as a "visit" chip.
+- **Done:** an × on every name, on the leads list, the jobs list and each lead's and job's page, with one confirmation. Removing a team member also takes them off that lead's or job's visits, past ones too, and the confirmation names each visit. The dialog lists visit-only people with a tick as well (`remove_visit_members`, `docs/crm.md` → Team & vendors). Nobody is emailed about a removal.
+- **Checked** on the local D1: both lists and both pages, the dialog, the rows left in the database, 1280px and 375px.
+
 ## 2026-12-21 — Every lead form requires first and last name, phone and email
 - **Asked (Michael):** "make sure all lead forms require first and last name, phone and email." This replaces the two-field form of 2026-11-11.
 - **Done:** all 45 public forms (home, the landing pages, `/free-design`, the partner form on `/work-with-us`) have First name, Last name, Phone and Email, all required; "What space?" stays optional. `/api/contact` and `/api/lead` refuse a lead without all four, and the form now shows which field to fix instead of the general "couldn't send" message. Cloe collects the same four before a call-back. The home page and the Gallatin FAQ no longer say "just your name and number".

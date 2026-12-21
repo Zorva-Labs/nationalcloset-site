@@ -1,7 +1,7 @@
-// GET  /api/projects/:id/people — the team members and vendors on it (_lib/people.js)
-// POST { add_members, remove_members, add_vendors, remove_vendors } — id lists
+// GET  /api/projects/:id/people — the team members and vendors on it, and who is on which visit (_lib/people.js)
+// POST { add_members, remove_members, remove_visit_members, add_vendors, remove_vendors } — id lists
 import { requireAuth, json } from "../../../_lib/auth.js";
-import { getPeople, changePeople } from "../../../_lib/people.js";
+import { getPeople, getVisits, changePeople } from "../../../_lib/people.js";
 
 async function find(context) {
   const id = parseInt(context.params.id, 10);
@@ -12,7 +12,8 @@ export async function onRequestGet(context) {
   const auth = await requireAuth(context); if (auth instanceof Response) return auth;
   const row = await find(context);
   if (!row) return json({ error: "Not found" }, 404);
-  return json(await getPeople(context.env.DB, "project", row.id));
+  const [people, visits] = await Promise.all([getPeople(context.env.DB, "project", row.id), getVisits(context.env.DB, "project", row.id)]);
+  return json({ ...people, visits });
 }
 
 export async function onRequestPost(context) {

@@ -3,7 +3,8 @@
 // the lead and job pages, and /api/{leads,projects}/:id/people.
 //
 // `visit_crew` is separate: people who are on one of its visits but not on the
-// lead or job itself. They are changed on the visit, never from here.
+// lead or job itself. They are added on the visit; `remove_visit_members` takes
+// someone off every visit of the lead or job.
 import { getAssignees, getAssigneeMap, setAssignees } from "./team.js";
 import { recordActivity } from "./db.js";
 import { sqlIn } from "./roles.js";
@@ -31,17 +32,41 @@ async function vendorMap(db, type, ids) {
       WHERE rv.entity_type = ?1 AND rv.entity_id IN ${sqlIn(ids)} ORDER BY v.name`, type));
 }
 
+// Where a lead's or a job's visits come from: a job's are its own and its lead's.
+const visitSource = (type) => type === "lead"
+  ? { from: "appointments a", key: "a.lead_id" }
+  : { from: "projects p JOIN appointments a ON a.project_id = p.id OR (p.lead_id IS NOT NULL AND a.lead_id = p.lead_id)", key: "p.id" };
+const NOT_CANCELLED = `COALESCE(a.status,'') NOT IN ('cancelled','canceled')`;
+
 async function visitCrewMap(db, type, ids) {
-  const from = type === "lead"
-    ? `appointments a` : `projects p JOIN appointments a ON a.project_id = p.id OR (p.lead_id IS NOT NULL AND a.lead_id = p.lead_id)`;
-  const key = type === "lead" ? "a.lead_id" : "p.id";
+  const { from, key } = visitSource(type);
   return group(await all(db,
     `SELECT DISTINCT ${key} AS entity_id, t.id, t.name, t.email, t.role
        FROM ${from}
        JOIN assignments s ON s.entity_type = 'appointment' AND s.entity_id = a.id
        JOIN team_members t ON t.id = s.team_member_id AND t.active = 1
-      WHERE ${key} IN ${sqlIn(ids)} AND COALESCE(a.status,'') NOT IN ('cancelled','canceled')
+      WHERE ${key} IN ${sqlIn(ids)} AND ${NOT_CANCELLED}
       ORDER BY t.name`));
+}
+
+// Every visit of one lead or job with someone on it, one row per person:
+// [{ member_id, id, type, start_at }]. The page names them before a removal.
+export async function getVisits(db, type, id) {
+  const { from, key } = visitSource(type);
+  return all(db,
+    `SELECT DISTINCT s.team_member_id AS member_id, a.id, a.type, a.start_at
+       FROM ${from}
+       JOIN assignments s ON s.entity_type = 'appointment' AND s.entity_id = a.id
+      WHERE ${key} = ?1 AND ${NOT_CANCELLED} ORDER BY a.start_at`, id);
+}
+
+async function removeFromVisits(db, type, id, memberIds, actor) {
+  const rows = await getVisits(db, type, id);
+  const hit = new Set(rows.filter((r) => memberIds.includes(r.member_id)).map((r) => r.id));
+  for (const apptId of hit) {
+    const keep = (await getAssignees(db, "appointment", apptId)).map((m) => m.id).filter((m) => !memberIds.includes(m));
+    await setAssignees(db, "appointment", apptId, keep, actor);
+  }
 }
 
 // Puts assignees, vendors and visit_crew on each row of a list (rows have `id`).
@@ -101,7 +126,7 @@ async function applyChange(db, type, id, ch, actor) {
   return added;
 }
 
-// body: { add_members, remove_members, add_vendors, remove_vendors } (id lists)
+// body: { add_members, remove_members, remove_visit_members, add_vendors, remove_vendors } (id lists)
 export async function changePeople(context, type, id, body, auth) {
   const db = context.env.DB;
   const actor = { kind: "admin", id: auth.id, name: auth.email };
@@ -110,6 +135,8 @@ export async function changePeople(context, type, id, body, auth) {
     addVendors: intList(body.add_vendors), removeVendors: intList(body.remove_vendors),
   };
   const added = await applyChange(db, type, id, ch, actor);
+  const offVisits = intList(body.remove_visit_members);
+  if (offVisits.length) await removeFromVisits(db, type, id, offVisits, actor);
   if (type === "lead") {
     for (const p of await all(db, `SELECT id FROM projects WHERE lead_id=?1 AND status NOT IN ${BOOKED}`, id)) {
       await applyChange(db, "project", p.id, ch, actor);

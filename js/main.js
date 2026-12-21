@@ -168,11 +168,10 @@
   });
 
   /* ---------- Step 2: optional details ----------
-     The forms ask for a name and a phone number, with the space optional
-     (Michael, 2026-11-11: "shorten the form to generate more leads"; all four
-     fields were required from 2026-10-05). The lead is saved and the conversion
+     The forms require first and last name, phone and email, with the space
+     optional (Michael, 2026-12-21; name and phone only from 2026-11-11). The lead is saved and the conversion
      has fired by the time this renders, so everything here is a bonus: the
-     email, the space when it wasn't given, the address and a note. A designer texts to set the visit (there is no self-booking,
+     space when it wasn't given, the address and a note. A designer texts to set the visit (there is no self-booking,
      since 2026-09-29). */
   function mountDetailsStep(success, token, lead) {
     if (success.querySelector(".addr-step")) return;
@@ -418,7 +417,7 @@
       }
       // Only reached if the lead truly fails to save — surface it so the
       // customer is never told "received" when the request was actually lost.
-      function fail() {
+      function fail(msg) {
         if (btn) { btn.disabled = false; btn.innerHTML = original; }
         var err = card.querySelector(".form-error");
         if (!err) {
@@ -428,13 +427,14 @@
           err.style.cssText = "margin-top:14px;padding:12px 16px;border-radius:8px;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;font-size:14px;line-height:1.5;text-align:left";
           form.appendChild(err);
         }
-        err.textContent = "Sorry — we couldn't send your request just now. Please call or text us at 615-488-3575 and we'll take care of you right away.";
+        err.textContent = msg || "Sorry — we couldn't send your request just now. Please call or text us at 615-488-3575 and we'll take care of you right away.";
         err.style.display = "";
       }
 
       var fd = new FormData(form);
       var payload = {
-        name: (fd.get("name") || "").toString(),
+        first_name: (fd.get("first_name") || "").toString().trim(),
+        last_name: (fd.get("last_name") || "").toString().trim(),
         phone: (fd.get("phone") || "").toString(),
         email: (fd.get("email") || "").toString(),
         interest: (fd.get("project") || "").toString(),
@@ -449,6 +449,7 @@
         ga_client_id: gaCookie(/(?:^|; )_ga=GA1\.\d\.([\d.]+)/),
         ga_session_id: gaCookie(/(?:^|; )_ga_EJEDXZZWJN=GS\d\.\d\.s?(\d+)/)
       };
+      payload.name = (payload.first_name + " " + payload.last_name).trim();
       // Carry the ad click through with the lead. The server can't read any of
       // this itself — it only ever sees a POST to /api/contact.
       var attr = getAttribution();
@@ -461,6 +462,8 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         }).then(function (r) {
+          // A 400 names the field to fix; show that, and don't retry it.
+          if (r.status === 400) return r.json().catch(function () { return {}; }).then(function (b) { return { invalid: b.error || "" }; });
           if (!r.ok) throw new Error("http_" + r.status);
           return r.json().catch(function () { return {}; });
         });
@@ -476,7 +479,7 @@
           // Only a real save returns success:true (functions/api/contact.js), so that is
           // the discriminator: without it, no conversion is reported and the visitor is
           // shown the failure message rather than a false "You're all set!".
-          if (!res || res.success !== true) { fail(); return; }
+          if (!res || res.success !== true) { fail(res && res.invalid); return; }
 
           // Enhanced Conversions (setUserData, above).
           setUserData(payload);
@@ -703,9 +706,9 @@
 (function () {
 
   // The hero card is a plain lead form since 2026-11-11 (Michael: "shorten the
-  // form to generate more leads"): a name, a phone number and the space as an
-  // optional pick, like every other form; the email and address are asked on the
-  // step after the save. Its space taps, size step and email field are gone, and
+  // form to generate more leads"): first and last name, phone and email (required
+  // since 2026-12-21) and the space as an optional pick, like every other form;
+  // the address is asked on the step after the save. Its space taps and size step are gone, and
   // the shared data-lead handler above sends it. No price is shown anywhere on
   // the site since 2026-11-08 (Michael: "remove pricing").
 

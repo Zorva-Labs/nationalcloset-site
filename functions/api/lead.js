@@ -57,14 +57,15 @@ export async function onRequestPost({ request, env }) {
   const spam = spamReason(data);
   if (spam) { console.warn("[lead.js] dropped spam submission:", spam); return json({ ok: true }); }
 
-  const name = (data.name || "").toString().trim();
+  const name = (data.name || [data.first_name, data.last_name].filter(Boolean).join(" ")).toString().trim();
   const phone = (data.phone || "").toString().trim();
   const email = (data.email || "").toString().trim();
   const project = (data.project || "").toString().trim();
   const zip = (data.zip || "").toString().trim();
   const msg = (data.msg || "").toString().trim();
 
-  if (!name || (!phone && !email)) {
+  // First and last name, phone and email, as on /api/contact (Michael, 2026-12-21).
+  if (name.split(/\s+/).length < 2 || !phone || !/^\S+@\S+\.\S+$/.test(email)) {
     return json({ ok: false, error: "missing_fields" }, 400);
   }
 

@@ -1,7 +1,7 @@
 // The staff alert for a website lead, sent as crm@ to hello@ (sendStaffAlert).
 //
-// The form asks for a name and a phone number only; email, the space, the
-// address and a note arrive later, if at all, on the optional details step
+// The form requires first and last name, phone and email (2026-12-21); the space,
+// the address and a note are optional or arrive later on the details step
 // (/api/contact-address). So the alert lists only the fields the customer
 // actually gave: an alert that printed every field ("Email: (not given)",
 // "Address: ,", "Considering: (not specified)", "(no message)") read like a

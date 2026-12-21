@@ -273,8 +273,9 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 800; line-height: 1.0
   .hero__proof { padding-top: 0.35rem; }
   .hero__form .form-card { padding: 1.35rem; }
 }
-/* the hero card's name and phone share a row at every width: two short fields, one glance */
+/* the hero card: first and last name share a row at every width; phone and email each take a full line, so an address is readable as it's typed */
 .hero__form .field--row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.hero__form .field--reach { grid-template-columns: 1fr; }
 .hero__form .field--row input { padding-left: 0.7rem; padding-right: 0.7rem; }
 
 .hero__proof b { font-family: var(--display); }
@@ -439,6 +440,8 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 800; line-height: 1.0
 .field textarea { min-height: 110px; resize: vertical; }
 .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--clay); box-shadow: 0 0 0 3px var(--clay-wash); background: #fff; }
 .field--row { display: grid; gap: 1rem; }
+.field--names { grid-template-columns: 1fr 1fr; }
+.field--row > .field { min-width: 0; }
 .field--csz { display: grid; gap: 1rem; grid-template-columns: 1.6fr 0.7fr 1fr; }
 .form-note { font-size: 0.82rem; color: var(--muted); display: flex; align-items: center; gap: 0.5rem; }
 .form-success { display: none; text-align: center; padding: 1rem; }

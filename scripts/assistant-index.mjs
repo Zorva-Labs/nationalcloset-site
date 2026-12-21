@@ -178,6 +178,7 @@ const lead = {
   transport,
   endpoint: A.lead?.endpoint || (transport === 'api' ? '/api/lead' : transport === 'formsubmit' ? `https://formsubmit.co/ajax/${formsubmitTo}` : null),
   emailRequired: A.lead?.emailRequired ?? transport === 'api',
+  lastNameRequired: A.lead?.lastNameRequired ?? false,
 };
 const phone = A.handoff?.phone || biz?.telephone || '';
 const cfg = {

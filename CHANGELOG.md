@@ -3,6 +3,13 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-21 — Every lead form requires first and last name, phone and email
+- **Asked (Michael):** "make sure all lead forms require first and last name, phone and email." This replaces the two-field form of 2026-11-11.
+- **Done:** all 45 public forms (home, the landing pages, `/free-design`, the partner form on `/work-with-us`) have First name, Last name, Phone and Email, all required; "What space?" stays optional. `/api/contact` and `/api/lead` refuse a lead without all four, and the form now shows which field to fix instead of the general "couldn't send" message. Cloe collects the same four before a call-back. The home page and the Gallatin FAQ no longer say "just your name and number".
+- **Not changed:** the CRM's own Add lead (name and phone, for callers), `/api/inbound/lead` (GoHighLevel) and `/api/intake/lead` (Nashville Luxury Closets), which are programs, not forms.
+- **Checked** on the local D1: each field missing, a bad email, a good save, Cloe's call-back, and the layout at 375px and 1280px.
+- **Watch:** more required fields usually means fewer leads. Compare form leads against the weeks before 12-21.
+
 ## 2026-12-21 — Google Ads: $170/day closets, $30/day media walls
 - **Asked (Michael):** "Move it now", to moving part of the media wall campaign's $70 to closets instead of waiting for Jan 4. He named no amount; $40 was moved, so media walls keep running at $30.
 - **Done (`scripts/ads-bids-budgets-2026-12-21.mjs`, read back):** NCC Search Campaign $130 → $170/day, NLC Cabinets Search $70 → $30/day; the total stays $200. The Jan 4 scheduled check knows the new figures.

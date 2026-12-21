@@ -23,7 +23,7 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/montserrat-latin.woff2" />
 <link rel="icon" type="image/png" href="/img/favicon-ncc.png" />
 <link rel="apple-touch-icon" href="/img/favicon-ncc.png" />
-<link rel="stylesheet" href="/css/styles.css?v=ncc136" />
+<link rel="stylesheet" href="/css/styles.css?v=ncc137" />
 <script type="application/ld+json">
 { "@context":"https://schema.org","@type":"Service","serviceType":"Custom Pantry Design & Installation",
   "provider":{"@type":"Organization","name":"National Closet Company","url":"https://nationalclosetco.com/"},
@@ -133,14 +133,24 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
       <form data-lead aria-labelledby="consult-title">
             <p class="h3 form-card__title" id="consult-title" style="margin:.3rem 0 1.1rem">Book your free in-home design</p>
             <div class="form-grid">
-              <div class="field--row">
+              <div class="field--row field--names">
                 <div class="field">
-                  <label for="lf1-name">Name</label>
-                  <input id="lf1-name" name="name" type="text" autocomplete="name" placeholder="Jane Doe" required />
+                  <label for="lf1-first">First name</label>
+                  <input id="lf1-first" name="first_name" type="text" autocomplete="given-name" placeholder="Jane" required />
                 </div>
+                <div class="field">
+                  <label for="lf1-last">Last name</label>
+                  <input id="lf1-last" name="last_name" type="text" autocomplete="family-name" placeholder="Doe" required />
+                </div>
+              </div>
+              <div class="field--row field--reach">
                 <div class="field">
                   <label for="lf1-phone">Phone / text</label>
                   <input id="lf1-phone" name="phone" type="tel" autocomplete="tel" placeholder="(615) 488-3575" required />
+                </div>
+                <div class="field">
+                  <label for="lf1-email">Email</label>
+                  <input id="lf1-email" name="email" type="email" autocomplete="email" placeholder="you@email.com" required />
                 </div>
               </div>
               <div class="field">
@@ -342,6 +352,6 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
   <a class="call" href="tel:+16154883575">📞 Call</a>
   <a class="quote" href="/#consult">✨ Free design</a>
 </div>
-<script src="/js/main.js?v=ncc136" defer></script>
+<script src="/js/main.js?v=ncc137" defer></script>
 </body>
 </html>

@@ -37,15 +37,23 @@ export async function onRequestPost({ request, env }) {
   // Cloe, the site assistant (functions/api/ask.js, assets/js/assistant.js — the
   // kit's widget), posts a call-back with its own field names: "First Name",
   // "Last Name", Phone, Email, City, Message, Source. Read them as the form's.
-  if (!data.name && (data["First Name"] || data["Last Name"])) {
-    data.name = [data["First Name"], data["Last Name"]].filter(Boolean).join(" ");
+  if (!data.name && !data.first_name && (data["First Name"] || data["Last Name"])) {
+    data.first_name = data["First Name"];
+    data.last_name = data["Last Name"];
     data.phone = data.phone || data.Phone;
     data.email = data.email || data.Email;
     data.message = data.message || [data.Message, data.City ? `Area: ${data.City}` : ""].filter(Boolean).join(" — ");
     data.source = data.source || "chat: Cloe";
   }
 
-  const name = (data.name || "").toString().trim();
+  // The forms send first_name and last_name. A page loaded before 2026-12-21, or an
+  // outside caller, sends one `name`: its first word is the first name.
+  const oneName = (data.name || "").toString().trim().split(/\s+/).filter(Boolean);
+  const split = data.first_name != null || data.last_name != null;
+  const firstName = (split ? data.first_name || "" : oneName[0] || "").toString().trim();
+  const lastName = (split ? data.last_name || "" : oneName.slice(1).join(" ")).toString().trim();
+  const name = [firstName, lastName].filter(Boolean).join(" ");
+  data.name = name; // what the spam checks read
   const phone = (data.phone || "").toString().trim();
   const email = (data.email || "").toString().trim();
   const addressStreet = (data.address_street || "").toString().trim();
@@ -106,18 +114,17 @@ Message: ${message || "(none)"}
     return json({ ok: true });
   }
 
-  // Two fields make a lead: a name and a phone number (Michael, 2026-11-11:
-  // "shorten the form to generate more leads"; 2026-10-05 to 11-11 it was four —
-  // name, phone, email and the space). The space is optional on the forms, and
-  // the email and address are asked on the step after the save
-  // (/api/contact-address).
-  if (!name || !phone) {
-    return json({ error: "Your name and phone number are required." }, 400);
+  // Four fields make a lead: first name, last name, phone and email (Michael,
+  // 2026-12-21; 2026-11-11 to then only a name and a phone). The space is optional,
+  // and the address is asked on the step after the save (/api/contact-address).
+  const missing = [!firstName && "first name", !lastName && "last name", !phone && "phone number", !email && "email"].filter(Boolean);
+  if (missing.length) {
+    return json({ error: `Your first name, last name, phone number and email are all required. Missing: ${missing.join(", ")}.` }, 400);
   }
   if (phone.replace(/\D/g, "").length < 7) {
     return json({ error: "That phone number looks incomplete." }, 400);
   }
-  if (email && !/^\S+@\S+\.\S+$/.test(email)) {
+  if (!/^\S+@\S+\.\S+$/.test(email)) {
     return json({ error: "That email address looks invalid." }, 400);
   }
 
@@ -226,9 +233,7 @@ Message: ${message || "(none)"}
     address_street: addressStreet, address_city: addressCity, address_state: addressState, address_zip: addressZip,
   });
 
-  // 2b) Welcome email, when we have an address to send it to (the two-field
-  // form makes email optional; /api/contact-address sends this instead if the
-  // email arrives on the confirmation step). Logged to the lead's timeline.
+  // 2b) Welcome email, to the address every form now requires. Logged to the lead's timeline.
   if (dbOk && email) {
     await sendLeadAck(env, { name, email, interest, leadId, contactId }).catch((e) => console.error("[contact.js] lead acknowledgment failed:", e?.message || e));
   }

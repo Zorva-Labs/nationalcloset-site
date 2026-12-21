@@ -310,8 +310,9 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 800; line-height: 1.0
   .hero__proof { padding-top: 0.35rem; }
   .hero__form .form-card { padding: 1.35rem; }
 }
-/* the hero card's name and phone share a row at every width: two short fields, one glance */
+/* the hero card: first and last name share a row at every width; phone and email each take a full line, so an address is readable as it's typed */
 .hero__form .field--row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.hero__form .field--reach { grid-template-columns: 1fr; }
 .hero__form .field--row input { padding-left: 0.7rem; padding-right: 0.7rem; }
 
 .hero__proof b { font-family: var(--display); }
@@ -476,6 +477,8 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 800; line-height: 1.0
 .field textarea { min-height: 110px; resize: vertical; }
 .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--clay); box-shadow: 0 0 0 3px var(--clay-wash); background: #fff; }
 .field--row { display: grid; gap: 1rem; }
+.field--names { grid-template-columns: 1fr 1fr; }
+.field--row > .field { min-width: 0; }
 .field--csz { display: grid; gap: 1rem; grid-template-columns: 1.6fr 0.7fr 1fr; }
 .form-note { font-size: 0.82rem; color: var(--muted); display: flex; align-items: center; gap: 0.5rem; }
 .form-success { display: none; text-align: center; padding: 1rem; }
@@ -1055,11 +1058,27 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
         <div class="form-card bp" id="ballpark">
           <form data-lead data-ballpark>
             <h2 class="h3">Start your free closet design</h2>
-            <p class="bp__sub">Just your name and number. A designer texts you within one business day to set up a free visit in your home.</p>
+            <p class="bp__sub">Tell us how to reach you. A designer texts you within one business day to set up a free visit in your home.</p>
             <div class="form-grid">
-              <div class="field--row">
-                <div class="field"><label for="bp-name">Name</label><input id="bp-name" name="name" type="text" autocomplete="name" placeholder="Jane Doe" required /></div>
-                <div class="field"><label for="bp-phone">Phone / text</label><input id="bp-phone" name="phone" type="tel" autocomplete="tel" placeholder="(615) 488-3575" required /></div>
+              <div class="field--row field--names">
+                <div class="field">
+                  <label for="bp-first">First name</label>
+                  <input id="bp-first" name="first_name" type="text" autocomplete="given-name" placeholder="Jane" required />
+                </div>
+                <div class="field">
+                  <label for="bp-last">Last name</label>
+                  <input id="bp-last" name="last_name" type="text" autocomplete="family-name" placeholder="Doe" required />
+                </div>
+              </div>
+              <div class="field--row field--reach">
+                <div class="field">
+                  <label for="bp-phone">Phone / text</label>
+                  <input id="bp-phone" name="phone" type="tel" autocomplete="tel" placeholder="(615) 488-3575" required />
+                </div>
+                <div class="field">
+                  <label for="bp-email">Email</label>
+                  <input id="bp-email" name="email" type="email" autocomplete="email" placeholder="you@email.com" required />
+                </div>
               </div>
               <div class="field">
                 <label for="bp-project">What space? <span class="field__opt">(optional)</span></label>
@@ -1550,7 +1569,7 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
       <div class="cta-band__inner" style="text-align:left;place-items:start" data-reveal>
         <span class="eyebrow">Free design consultation</span>
         <h2 class="h2" style="color:#fff">Let's design your<br>dream space — free.</h2>
-        <p class="lead">Send your name and number and a designer texts you within one business day to set up the visit. No pressure, no obligation, just a 3D plan and one honest price for the closet, pantry or cabinets you've been picturing, with a lifetime warranty behind the system.</p>
+        <p class="lead">Send your name, phone and email and a designer texts you within one business day to set up the visit. No pressure, no obligation, just a 3D plan and one honest price for the closet, pantry or cabinets you've been picturing, with a lifetime warranty behind the system.</p>
         <div style="display:flex;flex-direction:column;gap:.6rem;margin-top:.4rem">
           <a href="tel:+16154883575" style="font-family:var(--display);font-weight:800;font-size:1.6rem;color:#fff">📞 615-488-3575</a>
           <a href="mailto:hello@nationalclosetco.com" style="font-weight:700;color:var(--sand)">✉️ hello@nationalclosetco.com</a>
@@ -1562,14 +1581,24 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
         <form data-lead>
             <h3 class="h3" style="margin-bottom:1.2rem">Claim your free design</h3>
             <div class="form-grid">
-              <div class="field--row">
+              <div class="field--row field--names">
                 <div class="field">
-                  <label for="lf2-name">Name</label>
-                  <input id="lf2-name" name="name" type="text" autocomplete="name" placeholder="Jane Doe" required />
+                  <label for="lf2-first">First name</label>
+                  <input id="lf2-first" name="first_name" type="text" autocomplete="given-name" placeholder="Jane" required />
                 </div>
+                <div class="field">
+                  <label for="lf2-last">Last name</label>
+                  <input id="lf2-last" name="last_name" type="text" autocomplete="family-name" placeholder="Doe" required />
+                </div>
+              </div>
+              <div class="field--row field--reach">
                 <div class="field">
                   <label for="lf2-phone">Phone / text</label>
                   <input id="lf2-phone" name="phone" type="tel" autocomplete="tel" placeholder="(615) 488-3575" required />
+                </div>
+                <div class="field">
+                  <label for="lf2-email">Email</label>
+                  <input id="lf2-email" name="email" type="email" autocomplete="email" placeholder="you@email.com" required />
                 </div>
               </div>
               <div class="field">
@@ -1681,6 +1710,6 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
   <a class="quote" href="/#consult">✨ Free design</a>
 </div>
 
-<script src="/js/main.js?v=ncc136" defer></script>
+<script src="/js/main.js?v=ncc137" defer></script>
 </body>
 </html>

@@ -54,7 +54,7 @@ else:  # since stage7 the pantry page's form sits in its hero; put it back in th
     FORM = ('<section class="section section--fog" id="consult">\n  <div class="wrap">\n'
             '    <div class="form-card" style="max-width:700px;margin:0 auto">\n' + _card + '\n    </div>\n  </div>\n</section>')
 FORM = FORM.replace('<option selected>Pantry</option>', '<option>Pantry</option>')
-assert '<option selected>' not in FORM and 'data-lead' in FORM and 'type="email"' not in FORM
+assert '<option selected>' not in FORM and 'data-lead' in FORM and 'name="email"' in FORM
 
 def consult(space):
     f = FORM.replace(f'<option>{space}</option>', f'<option selected>{space}</option>', 1)

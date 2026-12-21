@@ -22,7 +22,7 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/montserrat-latin.woff2" />
 <link rel="icon" type="image/png" href="/img/favicon-ncc.png" />
 <link rel="apple-touch-icon" href="/img/favicon-ncc.png" />
-<link rel="stylesheet" href="/css/styles.css?v=ncc136" />
+<link rel="stylesheet" href="/css/styles.css?v=ncc137" />
 <style>
 .partner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:1.6rem}
 .partner-card{background:var(--bg,#fff);border:1px solid var(--line,#e7e1d6);border-radius:var(--radius,16px);padding:1.4rem 1.3rem}
@@ -204,9 +204,15 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
                 <label for="p-firm">Company / firm</label>
                 <input id="p-firm" name="firm" type="text" autocomplete="organization" placeholder="ABC Builders" required />
               </div>
-              <div class="field">
-                <label for="p-name">Contact name</label>
-                <input id="p-name" name="name" type="text" autocomplete="name" placeholder="Jane Doe" required />
+              <div class="field--row field--names">
+                <div class="field">
+                  <label for="p-first">First name</label>
+                  <input id="p-first" name="first_name" type="text" autocomplete="given-name" placeholder="Jane" required />
+                </div>
+                <div class="field">
+                  <label for="p-last">Last name</label>
+                  <input id="p-last" name="last_name" type="text" autocomplete="family-name" placeholder="Doe" required />
+                </div>
               </div>
               <div class="field--row2">
                 <div class="field">
@@ -402,6 +408,6 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
   f.addEventListener("submit", compose, true); // capture: runs before the shared submit handler
 })();
 </script>
-<script src="/js/main.js?v=ncc136" defer></script>
+<script src="/js/main.js?v=ncc137" defer></script>
 </body>
 </html>

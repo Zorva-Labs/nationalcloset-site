@@ -8,6 +8,8 @@
 //   POST /api/internal/weekly-report?preview=1[&week=YYYY-MM-DD]   the HTML, sends nothing
 //   POST /api/internal/weekly-report?to=a@x.com[&week=…]           a test copy to that
 //        address only; not recorded, so the Monday send still goes
+//   POST /api/internal/weekly-report?now=1[&week=…]                the real send, to the
+//        usual recipients, outside the Monday window; still once per week
 //
 // Auth: Bearer CRON_SECRET, or an admin session.
 import { requireAuth, json } from "../../_lib/auth.js";
@@ -35,7 +37,7 @@ export async function onRequestPost(context) {
   const preview = url.searchParams.get("preview");
   const testTo = url.searchParams.get("to");
 
-  if (!preview && !testTo) {
+  if (!preview && !testTo && !url.searchParams.get("now")) {
     // The scheduled send: Monday morning, Central, once a week.
     const now = centralAt(Date.now()).iso;
     const [y, m, d] = now.slice(0, 10).split("-").map(Number);

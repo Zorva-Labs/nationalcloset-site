@@ -144,7 +144,24 @@ export async function buildWeeklyReport(q, { weekStart, now = Date.now() } = {})
     `SELECT p.id, p.name job, p.brand, p.po_number, p.materials_ordered_at, ct.name who,
             COALESCE(f.materials_cents, 0) + COALESCE(f.accessories_cents, 0) + COALESCE(f.shipping_cents, 0) + COALESCE(f.tax_cents, 0) cost
        FROM projects p LEFT JOIN job_financials f ON f.project_id = p.id LEFT JOIN contacts ct ON ct.id = p.contact_id
-      WHERE p.materials_ordered_at >= ? AND p.materials_ordered_at < ?`, [U1, U2]);
+      WHERE p.materials_ordered_at >= ? AND p.materials_ordered_at < ?
+        AND NOT EXISTS (SELECT 1 FROM expenses e2 WHERE e2.project_id = p.id AND e2.status != 'void' AND e2.category = 'Materials')`, [U1, U2]);
+  // A job whose Closet Parts bill is entered (Materials, linked to the job) counts once, as that bill.
+
+  // ── Closet Parts orders ──────────────────────────────────────────────────
+  // Michael, 2026-12-21: "show each order for what has come in and paid". Every
+  // Closet Parts order of the last 60 days, and any older one still owed or not
+  // in yet: what it cost, paid or owed, shipped (from the Closet Parts account,
+  // expenses.shipped_on) and arrived (the job's materials_received_at).
+  const cpOrders = await q(
+    `SELECT e.description, e.amount_cents, e.amount_paid_cents, e.bill_date, e.due_date, e.shipped_on,
+            e.project_id, p.materials_received_at, p.install_date
+       FROM expenses e LEFT JOIN projects p ON p.id = e.project_id
+      WHERE e.status != 'void' AND e.category = 'Materials'
+        AND (e.vendor = 'Closet Parts' OR e.vendor_id IN (SELECT id FROM vendors WHERE company = 'Closet Parts'))
+        AND e.bill_date < ?
+        AND (e.bill_date >= ? OR e.amount_paid_cents < e.amount_cents OR (e.project_id IS NOT NULL AND p.materials_received_at IS NULL))
+      ORDER BY e.bill_date DESC, e.id DESC`, [weekEnd, addDays(weekEnd, -60)]);
 
   // ── Follow-up audit ──────────────────────────────────────────────────────
   // Past visits nobody marked: still pending/confirmed after their day.
@@ -308,6 +325,36 @@ export async function buildWeeklyReport(q, { weekStart, now = Date.now() } = {})
   ])), [4])}
   ${Object.keys(byCat).length ? para(`By category: ${Object.entries(byCat).map(([k, c]) => `${esc(k)} ${money(c)}`).join(" · ")}${t.materials ? ` · Materials ${money(t.materials)}` : ""}`) : ""}
   ${para(`<strong>Money out this week</strong> (ads + expenses + materials): ${money(totalOut)} against ${money(t.cash)} collected.`)}
+
+  ${h2("Closet Parts orders", "Every order from the last 60 days, and any older one still owed or not in yet. Amounts are what Closet Parts billed. Shipped is from the Closet Parts account; arrived is the day the job's materials were marked received in the CRM.")}
+  ${(() => {
+    const today = nowCentral.slice(0, 10);
+    const md = (ymd) => `${MONTHS[+ymd.slice(5, 7) - 1]} ${+ymd.slice(8, 10)}`;
+    const cents2 = (c) => money2(Number(c || 0) / 100);
+    const owedOf = (o) => Number(o.amount_cents || 0) - Number(o.amount_paid_cents || 0);
+    const rows = cpOrders.map((o) => {
+      const owed = owedOf(o);
+      const late = owed > 0 && o.due_date && o.due_date < today;
+      const paid = owed <= 0 ? `<span style="color:${C.good}">Paid</span>`
+        : `<span style="color:${C.warn};font-weight:700">Owes ${cents2(owed)}${late ? ", past due" : ""}</span>`;
+      const arrived = !o.project_id ? "—"
+        // a received date from before this order belongs to the job's first order (an add-on)
+        : o.materials_received_at && centralOfUtc(o.materials_received_at).slice(0, 10) >= o.bill_date
+          ? md(centralOfUtc(o.materials_received_at).slice(0, 10))
+        : `<span style="color:${C.warn}">not marked</span>`;
+      // two columns so it reads on a phone: the order and its dates | the amount and paid
+      const num = (String(o.description || "").match(/^Order (\d+)/) || [])[1];
+      const what = String(o.description || "").replace(/^Order \d+ · /, "").replace(/^CP\s*-?\s*\d+\s*-\s*/, "");
+      return [
+        `<strong style="color:${C.ink}">${esc(what)}</strong>${num ? ` <span style="color:${C.muted}">#${num}</span>` : ""}`
+          + `<div style="font-size:12px;color:${C.muted};margin-top:2px">Ordered ${md(o.bill_date)} · shipped ${o.shipped_on ? md(o.shipped_on) : "not yet"} · arrived ${arrived}</div>`,
+        `<strong style="color:${C.ink}">${cents2(o.amount_cents)}</strong><div style="font-size:12px;margin-top:2px">${paid}</div>`,
+      ];
+    });
+    const billed = sum(cpOrders, "amount_cents"), owedAll = cpOrders.reduce((s, o) => s + Math.max(0, owedOf(o)), 0);
+    return table(["Order", "Amount"], rows, [1])
+      + (cpOrders.length ? para(`${cpOrders.length} order${cpOrders.length === 1 ? "" : "s"}, ${cents2(billed)} billed: ${cents2(billed - owedAll)} paid, <strong>${cents2(owedAll)} owed</strong>.`) : "");
+  })()}
 
   ${h2("Follow-up audit", `Open leads with no contact in ${STALE_DAYS}+ days, and past visits nobody marked as run. "Close" means mark it lost so it leaves the pipeline; "Follow up" means one more call or text.`)}
   ${table(["Lead", "Stage", "Last contact", "Where it stands", "Call"], stale.map((l) => [

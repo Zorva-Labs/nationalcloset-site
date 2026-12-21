@@ -6,6 +6,14 @@
 
 **2026-12-21, bids and budgets (Michael: "set them to auto for cost per click instead of the $14 limit … Shift the budget to $130 a day for closets and $70 a day for cabinets"):** both live campaigns stay on Maximize Clicks with **no CPC ceiling**, NCC at **$130/day** and NLC at **$70/day** (`scripts/ads-bids-budgets-2026-12-21.mjs`). This replaces the $14 and $100 figures above and in the scripts that built the campaigns.
 
+**2026-12-21, the refocus (Michael: "remove the bathroom vanity and kitchen cabinets, lets focus on closets and high end closets. The cabinets leads we are looking for are for pantries, closets, media wall and garage. Make all recommended changes"; `scripts/ads-refocus-2026-12-21.mjs`):**
+- **NLC** runs only its Built-Ins & Media Walls ad group (17 phrase keywords). Kitchen Cabinets, Bathroom Vanities, Home Office and Laundry & Mudroom are paused, with the bar and coffee bar keywords; their sitelinks and the old snippet are off.
+- **Every live keyword is phrase or exact match**: NCC has 88. The broad ones are paused, not deleted. Broad match on Maximize Clicks bought "rooms to go" on "luxury closets" and "gas fireplace logs" on "fireplace built ins". This replaces the broad-match lines below; the campaigns stay consolidated, never one per city. Go back to broad only together with Maximize Conversions.
+- **Luxury Closets** gained ten high-end keywords. **Negatives:** NCC 481, NLC 398. The split still holds both ways, checked by the script.
+- **Signed contracts go to Google with their value** (`scripts/ads-signed-contracts.mjs`, daily after the booked visits; ledger D1 `ads_contract_uploads`, migration 0102): GA4 `close_convert_lead`, imported as conversion action 7924324222, secondary, so it is reported and never bid on. Only NCC leads that carry a GA4 client id can be sent.
+- **Maximize Conversions waits** for about 15–30 conversions a month.
+- **The media wall deadline:** scheduled task `ncc-media-wall-ads-deadline`, once, 2027-01-04 9:30 CT: no NLC lead since Dec 22 → it pauses NLC and puts NCC at $200/day; otherwise it only reports.
+
 ## The new account (122-861-0019)
 - **API:** customer `1228610019`, login-customer-id `1611228190`, the NWD set (`~/.ads-nwd-creds.json`, `NWD_GOOGLE_ADS_*`), API v26. Named "National Closet Company". The tag is `AW-18605014154`.
 - **Conversions, all primary:**

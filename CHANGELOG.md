@@ -3,6 +3,12 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-21 — Riley is asked how each consult went, two days after it
+- **Asked (Michael):** an automated follow-up to Riley two days after a consult, asking how it went and the status; and now, an email listing each consult Riley has been on and its status, except the ones that booked.
+- **Done:** `functions/_lib/consult-followup.js`, run by the cron through `advance-jobs`; `/api/internal/consult-followup` for the list by hand; `CONSULT_FOLLOWUP_TO` in `wrangler.toml` (`docs/automations.md` → The rep's consult follow-up). Checked against a copy of the live data: each visit asked about once, nothing outside 9am–8pm. Deployed. The first automatic one is due Thursday 2026-12-24, for the Dec 22 consult.
+- **Sent to Riley the same day:** Alison Kellam (lost), Kelly Jordan, Jacob Craft and Alisha Olige (no proposal on file), Kyle and Scott Stevens (proposal open until Dec 22), Carrie Gray and Austin Hudson (proposals expired Dec 17). Left out as booked: Cate Costanza, Jordan Delaney, Helena Kirkendall.
+- **Owed:** Riley's answers, which come to hello@; the leads get updated from them. Kelly Jordan's address needs confirming: a delivery failure came back right after the "Designs" email of Nov 17 to usmail0329@, and the Nov 23 follow-up went to usmale0329@.
+
 ## 2026-12-21 — Google Ads: no CPC ceiling, $130/day closets, $70/day cabinets
 - **Asked (Michael):** "check google ads and set them to auto for cost per click instead of the $14 limit. Give recommendations for more quality leads. Shift the budget to $130 a day for closets and $70 a day for cabinets."
 - **Done (`scripts/ads-bids-budgets-2026-12-21.mjs`, validated, applied, read back):** both campaigns stay on Maximize Clicks and lose the $14 CPC ceiling; NCC Search Campaign $100 → $130/day, NLC Cabinets Search $100 → $70/day (the total stays $200). `ads-guard.mjs` now holds "no ceiling" on the two live campaigns, or it would have put the $14 back at the next 07:15 run; run once, nothing restored. The old, paused account keeps its $14.

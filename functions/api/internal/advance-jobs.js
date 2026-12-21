@@ -13,6 +13,7 @@ import { recordActivity } from "../../_lib/db.js";
 import { sendStageEmail } from "../../_lib/stage-emails.js";
 import { sweepConsultationReminders, sendInstallEveReminders } from "../../_lib/appointment-reminders.js";
 import { sweepConsultBriefs } from "../../_lib/consult-brief.js";
+import { sweepConsultFollowups } from "../../_lib/consult-followup.js";
 import { sweepReviewRequests } from "../../_lib/review-requests.js";
 import { createInvoice } from "../../_lib/invoices.js";
 import { centralNow, addDays } from "../../_lib/dates.js";
@@ -109,7 +110,13 @@ async function advance(context) {
     return { installs: 0, visits: 0 };
   });
 
-  return json({ ok: true, advanced: due.length, ids: due.map((p) => p.id), balancesBilled, reminded: reminders.reminded, installEveReminded: installEve.reminded, briefed: briefs.briefed, reviews });
+  // Two days after a consult, the rep who was on it is asked how it went.
+  const followups = await sweepConsultFollowups(context.env).catch((e) => {
+    console.error("[advance-jobs] consult-followup sweep failed:", e?.message || e);
+    return { asked: 0 };
+  });
+
+  return json({ ok: true, advanced: due.length, ids: due.map((p) => p.id), balancesBilled, reminded: reminders.reminded, installEveReminded: installEve.reminded, briefed: briefs.briefed, reviews, followups });
 }
 
 export const onRequestPost = advance;

@@ -26,6 +26,9 @@ STAFF_EMAIL = "hello@nationalclosetco.com"
 # (Michael, 2026-12-21: "Terry, copy me"). Comma-separated; the copy is also the Reply-To.
 WEEKLY_REPORT_TO = "tmccarthy33@yahoo.com"
 WEEKLY_REPORT_CC = "michael@nashvilleswebdesign.com"
+# Two days after a consult, these reps are asked how it went (functions/_lib/consult-followup.js;
+# Michael, 2026-12-21: Riley). Comma-separated, each an address on the CRM's team roster.
+CONSULT_FOLLOWUP_TO = "riley@nationalclosetco.com"
 ALERT_FROM_USER = "crm@nationalclosetco.com"
 # The voicemail and missed-call mail from /api/callrail goes to STAFF_EMAIL with this copy (Michael, 2026-11-04).
 CALL_ALERT_CC = "tmccarthy33@yahoo.com"

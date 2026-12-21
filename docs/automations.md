@@ -40,6 +40,13 @@ Every visit on the CRM calendar with a customer is announced twice, to the custo
 - Wording is the `consult_brief` row in `email_templates` with a byte-identical `FALLBACK` in the module (keep the two in step; migrations 0070 + 0071 are the source). Never write "Today" into it — the manual send can go out days early; use `{{day_word}}` / `{{day_relative}}` / `{{greeting}}`. A token the sender doesn't supply is blanked, never mailed as a literal.
 - Guarded by its `event_notices` rows (`crew_eve`, `crew_morning`), claimed before sending (`centralNow()` uses the IANA zone, not a flat -5). Manual early send: `POST /api/appointments/[id] {action:"send_team_brief"}` ("Send crew brief" on the appointment), which claims no row, so the scheduled briefs still go.
 
+## The rep's consult follow-up (2026-12-21)
+- **Michael: "setup an automated follow up with Riley to go out 2 days after a consult asking about how it went and the status."** `_lib/consult-followup.js`, swept by `/advance-jobs` on every tick, 9am–8pm Central: two days after a consultation, the rep assigned to it is emailed the customer, the visit's day, what the CRM knows (the latest proposal: sent, opened, expired; the last note) and asked how it went, where it stands and the next step. One email per rep, however many consults that day had. From crm@, replies to hello@; never to the client, never in `email_messages`.
+- **Who:** `CONSULT_FOLLOWUP_TO` in `wrangler.toml` (Riley only for now), comma-separated addresses that must be on the active roster. Add one and deploy.
+- **Left out:** a cancelled or no-show visit, a customer who signed on or after the visit or whose lead is booked, a lead already marked lost.
+- **Once each:** `event_notices` row `rep_followup:<team member id>`, keyed on the start time; the `activity_log` has `consult-followup-sent`. A tick missed by an outage is caught up for two more days. A failed send is recorded `failed` and not retried.
+- **By hand:** `POST /api/internal/consult-followup?backlog=1&rep=<email>` (Bearer `CRON_SECRET` or an admin session) emails that rep every past consult that never booked, lost ones included, with its status; `&preview=1` returns the HTML, `&to=` sends a test copy.
+
 ## Review requests
 - `_lib/review-requests.js`: completed projects 12 h+, design visits 2+ days (within 30, and not for a lead marked lost or a client with a signed job), 9am–8pm CT, once per contact per 90 days, ten per tick, email only — **no SMS, owner declined Twilio**. The wording is the `review_request` and `review_request_visit` rows in `email_templates`; the link in them is `/review` (`docs/content.md`).
 

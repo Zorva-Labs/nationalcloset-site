@@ -3,6 +3,12 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-21 — The Monday status report, to Terry with Michael copied
+- **Asked (Terry, email "Status Report"):** a recap every Monday morning of the week before: appointments scheduled and run, sales, installs, revenue collected, ad spend per campaign, expenses (equipment, Closet Parts materials), and an audit of leads and appointments to follow up or close out; a monthly P&L later. **Michael:** "show me what one would look like first", then "Terry, copy me".
+- **Done:** `functions/_lib/weekly-report.js` builds it from the live D1 (leads, calls, appointments, contracts, proposals, installs, `invoice_payments`, open invoices, `ads_campaigns`, expenses, materials ordered from `job_financials`); `functions/api/internal/weekly-report.js` sends it Mondays 7–10 am Central, once a week (`weekly_reports`, migration 0100, applied); the cron Worker has a Monday trigger (`~/nationalcloset-cron`). Recipients are `WEEKLY_REPORT_TO` (Terry, tmccarthy33@yahoo.com) and `WEEKLY_REPORT_CC` (michael@nashvilleswebdesign.com, also the Reply-To) in `wrangler.toml`. `tools/crm/weekly-report.mjs` renders any week on this Mac. Checked at 375 and 1280 px. Deployed; a "[Test]" copy for Dec 14–20 went to michael@ only and arrived in the inbox. The first real one goes Monday 2026-12-28 at 7 am, covering Dec 21–27.
+- **Found while building it:** consultations are almost never marked completed or no-show (67 of 68 still "confirmed"), so "run" counts what was held on the calendar and the audit lists 16 past visits to mark; Closet Parts bills and other purchases are not entered as expenses, so only crew pay from Gusto and costed materials show; no calls reached either NCC number Dec 14–20 (CallRail agrees).
+- **Still owed:** the monthly P&L; Terry's extra ad spend and expense figures (he offered); a reply to Terry's email.
+
 ## 2026-12-20 — Voice Assist says a real person answers weekdays 8–5
 
 - **Michael asked:** "Make a Callrail explain that a human answers Monday through Friday 8 to 5. They are leaving a message for us to call them back. People are getting frustrated with the ai and need to be reassured humans normally answer. Do this for all Callrail numbers."

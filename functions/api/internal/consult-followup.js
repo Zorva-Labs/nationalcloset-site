@@ -2,9 +2,10 @@
 // scheduled one runs on the cron through advance-jobs.
 //
 //   POST /api/internal/consult-followup                      the sweep, as the cron runs it
-//   POST /api/internal/consult-followup?backlog=1&rep=a@x.com[&preview=1 | &to=b@y.com]
+//   POST /api/internal/consult-followup?backlog=1&rep=a@x.com[&preview=1 | &to=b@y.com][&note=…]
 //        every consult that rep has been on that has not booked, with its status:
-//        emailed to the rep, or the HTML only (preview), or a test copy to `to`
+//        emailed to the rep, or the HTML only (preview), or a test copy to `to`;
+//        note is a sentence put before the opening line
 //
 // Auth: Bearer CRON_SECRET, or an admin session.
 import { requireAuth, json } from "../../_lib/auth.js";
@@ -30,10 +31,11 @@ export async function onRequestPost(context) {
   const member = await findRep(q, String(p.get("rep") || "").trim().toLowerCase());
   if (!member) return json({ error: "rep must be the email of someone active on the roster" }, 400);
   const items = await repConsults(q, member.id, { before: centralNow().iso, backlog: true });
+  const note = (p.get("note") || "").trim();
   if (p.get("preview")) {
-    return new Response(renderFollowup(member, items, { backlog: true }).html, { headers: { "content-type": "text/html; charset=utf-8" } });
+    return new Response(renderFollowup(member, items, { backlog: true, note }).html, { headers: { "content-type": "text/html; charset=utf-8" } });
   }
   if (!items.length) return json({ ok: true, skipped: "nothing open" });
-  const r = await sendFollowup(env, member, items, { backlog: true, to: p.get("to") || undefined });
+  const r = await sendFollowup(env, member, items, { backlog: true, note, to: p.get("to") || undefined });
   return json({ ok: r.sent, to: p.get("to") || member.email, subject: r.subject, customers: items.map((i) => i.name), result: r.result }, r.sent ? 200 : 502);
 }

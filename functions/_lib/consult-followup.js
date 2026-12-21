@@ -50,6 +50,8 @@ export function statusLine({ lead, proposal }, nowMs = Date.now()) {
 //   the sweep   a contract signed on or after the visit, or the visit's own lead booked
 //               (a past customer's visit for a new space is still asked about)
 //   the backlog anyone who has ever signed
+// A visit during the rep's own time off is left out too: they were assigned but
+// someone else went (Kelly Jordan, 2026-11-17; Michael, 2026-12-21).
 // The sweep also leaves out a lead already marked lost: that is the answer.
 export async function repConsults(q, memberId, { from = "0000", before, backlog = false }) {
   const rows = await q(
@@ -60,6 +62,12 @@ export async function repConsults(q, memberId, { from = "0000", before, backlog 
         AND LOWER(COALESCE(a.status,'')) NOT IN ('canceled','cancelled','no_show','no-show')
         AND a.start_at >= ?2 AND a.start_at < ?3
         AND LOWER(a.name) NOT LIKE '%time off%'
+        AND NOT EXISTS (
+          SELECT 1 FROM appointments o
+            JOIN assignments os ON os.entity_type = 'appointment' AND os.entity_id = o.id AND os.team_member_id = ?1
+           WHERE (LOWER(o.type) IN ('unavailable','vacation') OR LOWER(o.name) LIKE '%time off%')
+             AND LOWER(COALESCE(o.status,'')) NOT IN ('canceled','cancelled')
+             AND o.start_at < COALESCE(a.end_at, a.start_at) AND o.end_at > a.start_at)
       ORDER BY a.start_at DESC`, [memberId, from, before]);
 
   const out = [], seen = new Set();
@@ -99,16 +107,16 @@ export async function repConsults(q, memberId, { from = "0000", before, backlog 
   return out.reverse();
 }
 
-export function renderFollowup(member, items, { backlog = false, nowMs = Date.now() } = {}) {
+export function renderFollowup(member, items, { backlog = false, note = "", nowMs = Date.now() } = {}) {
   const first = String(member.name || "").trim().split(/\s+/)[0] || "there";
   const one = items.length === 1;
   const names = items.map((i) => i.name);
   const subject = backlog ? `Your consults: where does each one stand? (${items.length})`
     : one ? `How did the consult with ${names[0]} go?` : `How did your ${items.length} consults go?`;
-  const intro = backlog
+  const intro = (note ? `${note} ` : "") + (backlog
     ? "Here is every consult you have been on that has not booked, with the status the CRM shows today."
     : one ? `You met with ${names[0]} on ${fmtDay(items[0].start_at)}. How did it go, and where does it stand?`
-      : `You had ${items.length} consults on ${[...new Set(items.map((i) => fmtDay(i.start_at)))].join(" and ")}. How did they go, and where does each one stand?`;
+      : `You had ${items.length} consults on ${[...new Set(items.map((i) => fmtDay(i.start_at)))].join(" and ")}. How did they go, and where does each one stand?`);
   const ask = `Please reply with, for ${one ? "this one" : "each one"}: how it went, where it stands now, and the next step with a date. If ${one ? "it is" : "one is"} dead, say so and why, and we will close it out.`;
   const link = (i) => i.lead ? `${CRM}/lead.html?id=${i.lead.id}` : `${CRM}/calendar.html?appt=${i.id}`;
   const lines = items.map((i) => ({
@@ -137,8 +145,8 @@ ${lines.map((l) => `<tr><td style="${cell}"><a href="${l.link}" style="color:#A8
   return { subject, html, text };
 }
 
-export async function sendFollowup(env, member, items, { backlog = false, to } = {}) {
-  const { subject, html, text } = renderFollowup(member, items, { backlog });
+export async function sendFollowup(env, member, items, { backlog = false, note, to } = {}) {
+  const { subject, html, text } = renderFollowup(member, items, { backlog, note });
   const sender = alertSender(env);
   const res = await sendEmail(env, {
     from: `National Closet Co. CRM <${sender}>`, sendAs: sender,

@@ -1,4 +1,5 @@
 import { requireAuth, json } from "../../_lib/auth.js";
+import { attachPeople } from "../../_lib/people.js";
 import { contractTotalSql, finalDiscountSql } from "../../_lib/job-total.js";
 import { wallPaintSql } from "../../_lib/painter.js";
 import { salesScope, sqlIn } from "../../_lib/roles.js";
@@ -52,6 +53,8 @@ export async function onRequestGet(context) {
   for (const r of rows) {
     if (r.job_total_cents != null) r.job_total_cents = Math.max(0, r.job_total_cents - (r.final_discount || 0));
   }
+
+  await attachPeople(context.env.DB, "project", rows);
 
   // Always include the counts map so the list page can show filter badges.
   const allCountsRows = (await context.env.DB.prepare(

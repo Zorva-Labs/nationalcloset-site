@@ -3,7 +3,8 @@ import { sendStageEmail, STAGE_EMAIL_KIND } from "../../../_lib/stage-emails.js"
 import { createInvoice, billOnCompletion, getProjectBilling } from "../../../_lib/invoices.js";
 import { deleteProjectCascade } from "../../../_lib/cascade.js";
 import { todayCentral } from "../../../_lib/dates.js";
-import { getAssignees, getAssigneeMap, setAssignees } from "../../../_lib/team.js";
+import { getAssigneeMap, setAssignees } from "../../../_lib/team.js";
+import { getPeople } from "../../../_lib/people.js";
 import { wallPaintSql } from "../../../_lib/painter.js";
 import { confirmInstall } from "../../../_lib/schedule-confirm.js";
 
@@ -101,11 +102,11 @@ export async function onRequestGet(context) {
 
   // Who is on this job — and who is on each of its consults, so the Visits
   // list can say who went out without a request per row.
-  const assignees = await getAssignees(context.env.DB, "project", id);
+  const people = await getPeople(context.env.DB, "project", id);
   const apptCrew = await getAssigneeMap(context.env.DB, "appointment", appointments.map((a) => a.id));
   for (const a of appointments) a.assignees = apptCrew[a.id] || [];
 
-  return json({ project, windows, estimates, proposals, contracts, appointments, lead, lead_notes: leadNotes, email_count: emailCount, drawings, job_notes: jobNotes, notes: projectNotes, billing, assignees });
+  return json({ project, windows, estimates, proposals, contracts, appointments, lead, lead_notes: leadNotes, email_count: emailCount, drawings, job_notes: jobNotes, notes: projectNotes, billing, ...people });
 }
 
 export async function onRequestPatch(context) {

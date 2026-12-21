@@ -52,6 +52,7 @@ export async function onRequestDelete(context) {
   const exists = await DB.prepare(`SELECT id FROM vendors WHERE id=?1`).bind(id).first();
   if (!exists) return json({ error: "Not found" }, 404);
   await DB.prepare(`UPDATE expenses SET vendor_id=NULL WHERE vendor_id=?1`).bind(id).run();
+  await DB.prepare(`DELETE FROM record_vendors WHERE vendor_id=?1`).bind(id).run();
   await DB.prepare(`DELETE FROM vendors WHERE id=?1`).bind(id).run();
   return json({ ok: true });
 }

@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="/crm/crm-app.css?v=ncc131" />
+  <link rel="stylesheet" href="/crm/crm-app.css?v=ncc132" />
   <link rel="icon" href="/img/favicon-nc.png" />
 </head>
 <body>
-<script src="/crm/crm-app.js?v=ncc128"></script>
+<script src="/crm/crm-app.js?v=ncc129"></script>
 <script>
 const id = parseInt(new URLSearchParams(location.search).get("id"), 10);
 if (!id) location.href = "/crm/projects.html";
@@ -117,7 +117,7 @@ async function render() {
             ${project.contact_phone ? ` · ${SSCrm.esc(project.contact_phone)}` : ""}
             ${project.site_address ? ` · ${SSCrm.esc(project.site_address)}` : ""}
           </div>
-          <div style="margin-top:8px">${SSCrm.assigneeChips(state.assignees, { empty: "No crew assigned" })}</div>
+          <div style="margin-top:8px" id="people-host"></div>
         </div>
         <div class="job__status-actions">
           ${SSCrm.pill(project.status)}
@@ -142,6 +142,12 @@ async function render() {
       <div class="job__body" id="tab-body"></div>
     </div>
   `;
+
+  SSCrm.mountPeople(document.getElementById("people-host"),
+    { type: "project", id, name: project.contact_name || project.name, status: project.status, install_date: project.install_date,
+      assignees: state.assignees, vendors: state.vendors, visit_crew: state.visit_crew },
+    // The edit form's own picker and Crew pay read state.assignees, so both follow.
+    { empty: "No team or vendors yet", onChange: (r) => { Object.assign(state, r); loadJobCrew(); loadCrewPay(); } });
 
   switchTab(initialTab);
   document.querySelectorAll(".job__tab").forEach((t) => {

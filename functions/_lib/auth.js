@@ -124,7 +124,7 @@ export async function requireAuth(context) {
   }
   // A sales login reaches only its own leads and jobs (_lib/roles.js → salesCanReach).
   if (user.role === "sales" && !(await salesCanReach(context.env.DB, user, context.request))) {
-    return new Response(JSON.stringify({ error: "This isn't assigned to you. Ask an admin to assign you to the visit or the job.", scope: true }), {
+    return new Response(JSON.stringify({ error: "This isn't assigned to you. Ask an admin to assign you to the lead, the visit or the job.", scope: true }), {
       status: 404,
       headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
     });

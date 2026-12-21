@@ -2,14 +2,14 @@
 //
 // Assignment is a join table (`assignments`), not a column, because both owners
 // go out on the same visit often enough that one-assignee-per-row would be
-// wrong. entity_type is 'appointment' (a consult / measure / service visit) or
-// 'project' (a job).
+// wrong. entity_type is 'appointment' (a consult / measure / service visit),
+// 'project' (a job) or 'lead' (since 2026-12-21; _lib/people.js).
 //
 // Nothing here throws: a CRM screen that can't read the roster should still
 // render the appointment.
 import { recordActivity } from "./db.js";
 
-export const ENTITY_TYPES = ["appointment", "project"];
+export const ENTITY_TYPES = ["appointment", "project", "lead"];
 
 // The whole roster. `includeInactive` is for the Team screen; everything else
 // wants only people who can actually be assigned work today.
@@ -63,12 +63,14 @@ export async function getAssignees(db, entityType, entityId) {
 export async function getAssigneeMap(db, entityType, ids) {
   const list = [...new Set((ids || []).map((n) => parseInt(n, 10)).filter(Number.isFinite))];
   if (!ENTITY_TYPES.includes(entityType) || !list.length) return {};
+  // The ids are integers and go in the text: D1 takes 100 bound values at most,
+  // and a longer list came back as nobody assigned.
   const rows = (await db.prepare(
     `SELECT a.entity_id, t.id, t.name, t.email, t.role
        FROM assignments a JOIN team_members t ON t.id = a.team_member_id
-      WHERE a.entity_type = ?1 AND a.entity_id IN (${list.map(() => "?").join(",")})
+      WHERE a.entity_type = ?1 AND a.entity_id IN (${list.join(",")})
       ORDER BY t.name`
-  ).bind(entityType, ...list).all().catch(() => ({ results: [] }))).results || [];
+  ).bind(entityType).all().catch(() => ({ results: [] }))).results || [];
   const out = {};
   for (const r of rows) (out[r.entity_id] ||= []).push({ id: r.id, name: r.name, email: r.email, role: r.role });
   return out;

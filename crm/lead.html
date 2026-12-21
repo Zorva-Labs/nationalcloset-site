@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="/crm/crm-app.css?v=ncc131" />
+  <link rel="stylesheet" href="/crm/crm-app.css?v=ncc132" />
   <link rel="icon" href="/img/favicon-nc.png" />
 </head>
 <body>
-<script src="/crm/crm-app.js?v=ncc128"></script>
+<script src="/crm/crm-app.js?v=ncc129"></script>
 <script>
 // Lead pipeline ends at "Proposal" or "Lost". Once the contract is signed
 // the lead is auto-bumped to "booked" by the contract-sign handler — at
@@ -107,6 +107,7 @@ function render() {
       <div class="lead-header__id">
         ${SSCrm.pill(l.status)}
         <span class="muted" style="font-size:13px">Lead #${l.id} · ${SSCrm.fmtDate(l.created_at)}</span>
+        <div id="people-host"></div>
       </div>
       <div class="lead-header__actions">
         <button class="btn primary" onclick="sendProposal()">+ Send proposal</button>
@@ -127,6 +128,10 @@ function render() {
       ${tab("notes", "Notes", notes.length)}
     </nav>
     <div class="job__body" id="tab-body"></div>`;
+
+  SSCrm.mountPeople(document.getElementById("people-host"),
+    { type: "lead", id, name: l.name, assignees: state.assignees, vendors: state.vendors, visit_crew: state.visit_crew },
+    { empty: "No team or vendors yet", onChange: (r) => Object.assign(state, r) });
 
   const initialTab = new URLSearchParams(location.hash.slice(1)).get("tab") || "overview";
   switchTab(initialTab);

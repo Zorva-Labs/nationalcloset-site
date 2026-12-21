@@ -1525,6 +1525,96 @@ function wireAssigneePicker(root) {
   });
 }
 
+// ───────── Team & vendors on a lead or a job ─────────
+// The leads and jobs lists, the lead page and the job page all show the same
+// block and open the same dialog (/api/leads|projects/:id/people). `rec` is
+// { type: "lead"|"project", id, name, assignees, vendors, visit_crew, install_date }.
+function peopleChips(rec, { empty = "No one yet" } = {}) {
+  const team = rec.assignees || [], vendors = rec.vendors || [], visits = rec.visit_crew || [];
+  if (!team.length && !vendors.length && !visits.length) return `<span class="crew-chip crew-chip--none">${esc(empty)}</span>`;
+  return assigneeChips(team, { empty: "" })
+    + visits.map((m) => `<span class="crew-chip crew-chip--visit" title="${esc(m.name)} · on a visit only"><i>${esc(initialsOf(m.name))}</i>${esc(shortName(m.name))} · visit</span>`).join("")
+    + vendors.map((v) => `<span class="crew-chip crew-chip--vendor" title="Vendor · ${esc([v.name, v.company, v.role].filter(Boolean).join(" · "))}">${esc(v.company || v.name)}</span>`).join("");
+}
+
+function peopleBlock(rec, opts) {
+  const any = (rec.assignees || []).length || (rec.vendors || []).length;
+  return `<div class="people">${peopleChips(rec, opts)}<button type="button" class="people__edit" data-people aria-label="Team and vendors for ${esc(rec.name || "this record")}">${any ? "Edit" : "+ Add"}</button></div>`;
+}
+
+// Draws the block into `host` and keeps it current after each save.
+function mountPeople(host, rec, { onChange, ...opts } = {}) {
+  if (!host) return;
+  host.innerHTML = peopleBlock(rec, opts);
+  host.querySelector("[data-people]").onclick = async (ev) => {
+    ev.stopPropagation();
+    const r = await editPeople(rec);
+    if (!r) return;
+    Object.assign(rec, r);
+    mountPeople(host, rec, { onChange, ...opts });
+    if (typeof onChange === "function") onChange(r);
+  };
+}
+
+// The dialog. Resolves with the saved { assignees, vendors, visit_crew }, or null.
+async function editPeople(rec) {
+  const url = `/api/${rec.type === "lead" ? "leads" : "projects"}/${rec.id}/people`;
+  let now, roster, book;
+  try {
+    [now, roster, book] = await Promise.all([
+      fetchJSON(url), fetchJSON("/api/team").then((r) => r.team || []), fetchJSON("/api/vendors").then((r) => r.vendors || []),
+    ]);
+  } catch (e) { toast(e.message || "Could not load the team and vendors", "error"); return null; }
+
+  // Anyone already on it stays listed even if no longer on the active roster.
+  const byName = (a, b) => String(a.name).localeCompare(String(b.name));
+  const merge = (list, on) => [...list, ...on.filter((o) => !list.some((x) => x.id === o.id))].sort(byName);
+  const members = merge(roster, now.assignees), vendors = merge(book, now.vendors);
+  const onM = new Set(now.assignees.map((m) => m.id)), onV = new Set(now.vendors.map((v) => v.id));
+  const opt = (kind, x, on, sub) => `<label class="crew-opt${on ? " is-on" : ""}">
+      <input type="checkbox" data-kind="${kind}" value="${x.id}" ${on ? "checked" : ""}/>
+      <i>${esc(initialsOf(x.name))}</i><span>${esc(x.name)}${sub ? `<small>${esc(sub)}</small>` : ""}</span></label>`;
+  const d = new Date(), today = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const emails = rec.type === "project" && rec.install_date && String(rec.install_date).slice(0, 10) >= today && rec.status !== "completed";
+
+  return new Promise((resolve) => {
+    const bg = schedModal(`
+      <div class="modal-head">Team &amp; vendors${rec.name ? ` · ${esc(rec.name)}` : ""}</div>
+      <div class="modal-body">
+        <p class="people__hint">Tick to add, untick to remove.</p>
+        <div class="crew-picker"><span>Team members</span><div class="crew-picker__opts">
+          ${members.map((m) => opt("m", m, onM.has(m.id), m.role)).join("") || `<p class="people__hint">Nobody on the team yet. Add people on the Team page.</p>`}
+        </div></div>
+        ${now.visit_crew.length ? `<p class="people__hint" style="margin-top:8px">On a visit only: ${esc(now.visit_crew.map((m) => m.name).join(", "))}. Change that on the visit.</p>` : ""}
+        <div class="crew-picker" style="margin-top:18px"><span>Vendors</span><div class="crew-picker__opts">
+          ${vendors.map((v) => opt("v", v, onV.has(v.id), [v.company, v.role].filter(Boolean).join(" · "))).join("") || `<p class="people__hint">No vendors yet. Add them on the Vendors page.</p>`}
+        </div></div>
+        ${emails ? `<p class="people__hint" style="margin-top:16px">This job has an install day, so each team member you add is emailed the install details when you save. Vendors are not emailed.</p>` : ""}
+      </div>
+      <div class="modal-foot"><button class="btn ghost" data-x>Cancel</button><button class="btn primary" data-save>Save</button></div>`);
+    const done = (v) => { document.removeEventListener("keydown", onKey); bg.remove(); resolve(v); };
+    const onKey = (e) => { if (e.key === "Escape") done(null); };
+    document.addEventListener("keydown", onKey);
+    bg.addEventListener("click", (e) => { if (e.target === bg) done(null); });
+    bg.querySelector("[data-x]").onclick = () => done(null);
+    bg.querySelectorAll(".crew-opt input").forEach((i) => { i.onchange = () => i.closest(".crew-opt").classList.toggle("is-on", i.checked); });
+    bg.querySelector("[data-save]").onclick = async (e) => {
+      const btn = e.currentTarget;
+      const diff = (kind, on) => {
+        const boxes = [...bg.querySelectorAll(`input[data-kind="${kind}"]`)].map((i) => [Number(i.value), i.checked]);
+        return [boxes.filter(([id, c]) => c && !on.has(id)).map(([id]) => id), boxes.filter(([id, c]) => !c && on.has(id)).map(([id]) => id)];
+      };
+      const [add_members, remove_members] = diff("m", onM), [add_vendors, remove_vendors] = diff("v", onV);
+      if (!add_members.length && !remove_members.length && !add_vendors.length && !remove_vendors.length) return done(null);
+      btn.disabled = true; btn.textContent = "Saving…";
+      try {
+        const r = await fetchJSON(url, { method: "POST", body: JSON.stringify({ add_members, remove_members, add_vendors, remove_vendors }) });
+        toast("Team and vendors saved", "success");
+        done({ assignees: r.assignees, vendors: r.vendors, visit_crew: r.visit_crew });
+      } catch (err) { toast(err.message || "Could not save", "error"); btn.disabled = false; btn.textContent = "Save"; }
+    };
+  });
+}
 
 // ───────── A client's Schedule tab (lead page and job page) ─────────
 // Every consult, call, meeting, repair and install day for one client, from
@@ -1754,6 +1844,7 @@ window.SSCrm = {
   EVENT_TYPES, BRIEFED_TYPES, eventType, eventTypeLabel, eventTypeOptions, eventEnd, allDaySpan, applyEventTypeFields,
   composeEmail, renderEmailTimeline,
   mountSchedule, fetchSchedule, schedUpcoming,
+  mountPeople, editPeople,
   team, assigneePicker, readAssigneePicker, wireAssigneePicker, assigneeChips, initialsOf, shortName,
   PROJECT_STATUSES, SERVICES, serviceDatalist, brandTag, fmtPhone, callChoice, callResult, callIntake,
   me: () => ME, role: () => (ME && ME.role) || null,

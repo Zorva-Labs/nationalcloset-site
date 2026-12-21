@@ -1,4 +1,5 @@
 import { requireAuth, json } from "../../../_lib/auth.js";
+import { getPeople } from "../../../_lib/people.js";
 import { deleteLeadCascade } from "../../../_lib/cascade.js";
 import { upsertContact } from "../../../_lib/db.js";
 
@@ -36,7 +37,7 @@ export async function onRequestGet(context) {
     .bind(id)
     .all();
 
-  return json({ lead, notes });
+  return json({ lead, notes, ...(await getPeople(context.env.DB, "lead", id)) });
 }
 
 export async function onRequestPatch(context) {

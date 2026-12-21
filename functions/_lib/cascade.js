@@ -104,6 +104,7 @@ export async function deleteProjectCascade(DB, projectId, opts = {}) {
   // Who was assigned to this job. The schema says ON DELETE CASCADE, which D1
   // never fires (see the note at the top), so it is deleted by hand.
   await run(DB, `DELETE FROM assignments WHERE entity_type='project' AND entity_id=?1`, projectId);
+  await run(DB, `DELETE FROM record_vendors WHERE entity_type='project' AND entity_id=?1`, projectId);
 
   // Appointments + emails: keep the records but unlink, unless purging.
   if (purge) {
@@ -130,6 +131,8 @@ export async function deleteLeadCascade(DB, leadId, opts = {}) {
     await deleteProjectCascade(DB, pid, { purge });
   }
   await run(DB, `DELETE FROM lead_notes WHERE lead_id=?1`, leadId);
+  await run(DB, `DELETE FROM assignments WHERE entity_type='lead' AND entity_id=?1`, leadId);
+  await run(DB, `DELETE FROM record_vendors WHERE entity_type='lead' AND entity_id=?1`, leadId);
   if (purge) {
     await run(DB,
       `DELETE FROM assignments WHERE entity_type='appointment'

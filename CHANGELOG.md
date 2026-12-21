@@ -7,6 +7,13 @@ Newest first. One entry per session that changed this repo: what changed, why, w
 - **Asked (Michael):** "Move it now", to moving part of the media wall campaign's $70 to closets instead of waiting for Jan 4. He named no amount; $40 was moved, so media walls keep running at $30.
 - **Done (`scripts/ads-bids-budgets-2026-12-21.mjs`, read back):** NCC Search Campaign $130 → $170/day, NLC Cabinets Search $70 → $30/day; the total stays $200. The Jan 4 scheduled check knows the new figures.
 
+## 2026-12-21 — Add and remove team members and vendors from the leads and jobs pages
+- **Asked (Michael):** a way to add and remove team members and vendors on the leads and jobs main pages, not just in scheduling.
+- **Done:** a Team & vendors column with an add/edit button on both lists, and the same on each lead's and each job's page (`docs/crm.md` → Team & vendors). `_lib/people.js`, `/api/{leads,projects}/:id/people`, migration 0103 (`record_vendors`; the 5 rows of `project_vendors` copied, the old table left). A lead's people carry onto its job. On the jobs list, email and phone now share one Contact column to make room.
+- **Removed:** `/api/projects/:id/vendors`, which no page called.
+- **Fixed on the way:** `getAssigneeMap` bound one value per record and D1 takes 100, so a list of more than 99 showed nobody assigned.
+- **Checked** on the local D1 at 1280px and 375px: add, remove, the sales scope, the carry to a job, the clean-up on delete. The install-details email on adding someone was not sent for real.
+
 ## 2026-12-21 — Riley is asked how each consult went, two days after it
 - **Asked (Michael):** an automated follow-up to Riley two days after a consult, asking how it went and the status; and now, an email listing each consult Riley has been on and its status, except the ones that booked.
 - **Done:** `functions/_lib/consult-followup.js`, run by the cron through `advance-jobs`; `/api/internal/consult-followup` for the list by hand; `CONSULT_FOLLOWUP_TO` in `wrangler.toml` (`docs/automations.md` → The rep's consult follow-up). Checked against a copy of the live data: each visit asked about once, nothing outside 9am–8pm. Deployed. The first automatic one is due Thursday 2026-12-24, for the Dec 22 consult.

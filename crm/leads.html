@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="/crm/crm-app.css?v=ncc131" />
+  <link rel="stylesheet" href="/crm/crm-app.css?v=ncc132" />
   <link rel="icon" href="/img/favicon-nc.png" />
 </head>
 <body>
-<script src="/crm/crm-app.js?v=ncc128"></script>
+<script src="/crm/crm-app.js?v=ncc129"></script>
 <script>
 // booked + installed are Job statuses, not Lead statuses — see crm-app.js
 // JOB_STATUSES_NAV for the parallel set under Jobs.
@@ -86,7 +86,7 @@ function srcLabel(l) {
     page.innerHTML = `
       <div class="tbl"><table>
         <thead><tr>
-          <th>Name</th><th>Contact</th><th>Considering</th><th>Location</th><th>Source</th><th>Status</th><th style="width:60px"></th>
+          <th>Name</th><th>Team &amp; vendors</th><th>Contact</th><th>Considering</th><th>Location</th><th>Source</th><th>Status</th><th style="width:60px"></th>
         </tr></thead>
         <tbody>${leads.map((l) => `
           <tr data-id="${l.id}" data-name="${SSCrm.esc(l.name)}">
@@ -94,6 +94,7 @@ function srcLabel(l) {
               <div style="font-weight:600">${SSCrm.esc(l.name)}${SSCrm.brandTag(l.brand)}</div>
               <div style="font-size:12px;color:var(--ink-soft);margin-top:2px">${SSCrm.fmtDate(l.created_at)}</div>
             </td>
+            <td data-people-for="${l.id}"></td>
             <td class="clickable" onclick="location.href='/crm/lead.html?id=${l.id}'">
               <div>${l.email ? `<a href="mailto:${SSCrm.esc(l.email)}" onclick="event.stopPropagation()">${SSCrm.esc(l.email)}</a>` : ""}</div>
               <div style="font-size:12px;color:var(--ink-soft)">${l.phone ? `<a href="tel:${SSCrm.esc(l.phone)}" onclick="event.stopPropagation()">${SSCrm.esc(l.phone)}</a>` : ""}</div>
@@ -111,6 +112,10 @@ function srcLabel(l) {
         </tbody>
       </table></div>
     `;
+    page.querySelectorAll("[data-people-for]").forEach((td) => {
+      const l = leads.find((x) => String(x.id) === td.dataset.peopleFor);
+      SSCrm.mountPeople(td, { type: "lead", id: l.id, name: l.name, assignees: l.assignees, vendors: l.vendors, visit_crew: l.visit_crew });
+    });
     page.querySelectorAll("[data-del]").forEach((btn) => {
       btn.addEventListener("click", async (e) => {
         e.stopPropagation();

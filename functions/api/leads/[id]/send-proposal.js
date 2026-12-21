@@ -1,6 +1,7 @@
 // POST /api/leads/[id]/send-proposal
 // One-call flow from a lead -> upsert contact -> create project -> create proposal.
 // Body: { project_name?, template_id? }
+import { copyLeadPeople } from "../../../_lib/people.js";
 import { requireAuth, json } from "../../../_lib/auth.js";
 import { upsertContact, recordActivity } from "../../../_lib/db.js";
 import { genToken, nextSequence, formatDocNumber } from "../../../_lib/tokens.js";
@@ -58,6 +59,7 @@ export async function onRequestPost(context) {
        VALUES (?1, ?2, ?3, ?4, 'quoted', ?5, ?6) RETURNING id`
     ).bind(contactId, leadId, projectName, lead.message || null, siteAddress, lead.brand || "NCC").first();
     project = { id: projectRow.id };
+    await copyLeadPeople(DB, leadId, project.id);
   }
   const projectId = project.id;
 

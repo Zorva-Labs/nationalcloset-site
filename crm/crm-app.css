@@ -1029,6 +1029,25 @@ hr.sep { border: 0; border-top: 1px solid var(--line-soft); margin: 18px 0; }
   padding: 3px 10px; font-weight: 500;
 }
 
+.crew-chip--vendor { background: var(--bg-soft); color: var(--ink); padding: 3px 10px; border: 1px solid var(--line-strong); }
+.crew-chip--visit { background: transparent; color: var(--ink-soft); border: 1px dashed var(--line-strong); }
+.crew-chip--visit > i { background: var(--ink-soft); }
+
+/* Team & vendors on a lead or a job (SSCrm.mountPeople): chips and the button
+   that opens the dialog. */
+.people { display: flex; flex-wrap: wrap; align-items: center; row-gap: 2px; }
+.people .crew-chip { margin-bottom: 2px; }
+.people__edit {
+  border: 0; background: none; cursor: pointer; font: inherit;
+  font-size: 12px; font-weight: 600; color: var(--accent-text);
+  padding: 4px 8px; min-height: 32px; border-radius: var(--r-sm);
+}
+.people__edit:hover { background: var(--bg-hover); text-decoration: underline; }
+td .people { min-width: 190px; }
+.people__hint { font-size: 12.5px; color: var(--ink-soft); margin: 0 0 12px; line-height: 1.5; }
+.crew-opt small { display: block; font-size: 11px; font-weight: 400; color: var(--ink-soft); line-height: 1.3; }
+@media (max-width: 768px) { .people__edit { min-height: 44px; min-width: 44px; } }
+
 .crew-picker { display: block; }
 .crew-picker > span {
   display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.08em;

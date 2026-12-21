@@ -117,8 +117,8 @@ export async function canSeeAppointment(db, user, appt) {
 // A sales login's book, through its team member (the roster row with its email):
 //   - visits: every appointment they are assigned to;
 //   - leads:  the leads of those visits, the leads of their jobs, and any lead
-//             with `leads.assigned_to` = their team member id (set when they add
-//             a lead themselves);
+//             they are on (`assignments`, 'lead': the Team & vendors dialog, or
+//             a lead they added);
 //   - jobs:   every project they are assigned to, the projects of their visits,
 //             and every project that came from one of their leads;
 //   - clients (contacts): the contacts of those leads, jobs and visits.
@@ -149,11 +149,11 @@ export async function salesScope(db, user) {
     `SELECT entity_id AS id FROM assignments WHERE entity_type='project' AND team_member_id=?1`, t);
   const v = sqlIn(myVisits), j = sqlIn(myJobs);
   const leads = new Set(await ids(db,
-    `SELECT id FROM leads WHERE assigned_to = ?1
+    `SELECT entity_id AS id FROM assignments WHERE entity_type='lead' AND team_member_id = ?1
      UNION SELECT lead_id AS id FROM appointments WHERE id IN ${v} AND lead_id IS NOT NULL
      UNION SELECT lead_id AS id FROM projects WHERE id IN ${j} AND lead_id IS NOT NULL
      UNION SELECT p.lead_id AS id FROM projects p JOIN appointments a ON a.project_id = p.id
-            WHERE a.id IN ${v} AND p.lead_id IS NOT NULL`, String(t)));
+            WHERE a.id IN ${v} AND p.lead_id IS NOT NULL`, t));
   const l = sqlIn([...leads]);
   const projects = new Set(await ids(db,
     `SELECT id FROM projects WHERE id IN ${j} OR lead_id IN ${l}

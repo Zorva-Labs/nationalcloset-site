@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Jobs · National Closet Company CRM</title><meta name="robots" content="noindex, nofollow"/>
-<link rel="stylesheet" href="/crm/crm-app.css?v=ncc131"/></head>
+<link rel="stylesheet" href="/crm/crm-app.css?v=ncc132"/></head>
 <body>
-<script src="/crm/crm-app.js?v=ncc128"></script>
+<script src="/crm/crm-app.js?v=ncc129"></script>
 <script>
 // A project only counts as a "Job" once the contract is signed AND the deposit
 // is paid (status 'contracted'). Until then the deal stays a LEAD in the
@@ -59,8 +59,10 @@ function rowHtml(p) {
   const needsPainter = paint && !p.painter_booked_at;
   return `<tr class="clickable${needsPainter ? " needs-painter" : ""}" onclick="location.href='/crm/project.html?id=${p.id}'">
     <td><strong>${SSCrm.esc(p.contact_name || "—")}</strong>${SSCrm.brandTag(p.brand)}${paint ? `<div style="margin-top:4px">${paint}</div>` : ""}</td>
-    <td>${p.contact_email ? `<a href="mailto:${SSCrm.esc(p.contact_email)}" onclick="event.stopPropagation()">${SSCrm.esc(p.contact_email)}</a>` : `<span class="muted">—</span>`}</td>
-    <td>${p.contact_phone ? `<a href="tel:${SSCrm.esc(p.contact_phone)}" onclick="event.stopPropagation()">${SSCrm.esc(p.contact_phone)}</a>` : `<span class="muted">—</span>`}</td>
+    <td data-people-for="${p.id}" onclick="event.stopPropagation()" style="cursor:default"></td>
+    <td>${p.contact_email ? `<div><a href="mailto:${SSCrm.esc(p.contact_email)}" onclick="event.stopPropagation()">${SSCrm.esc(p.contact_email)}</a></div>` : ""}
+      ${p.contact_phone ? `<div style="font-size:12px;white-space:nowrap"><a href="tel:${SSCrm.esc(p.contact_phone)}" onclick="event.stopPropagation()">${SSCrm.esc(p.contact_phone)}</a></div>` : ""}
+      ${!p.contact_email && !p.contact_phone ? `<span class="muted">—</span>` : ""}</td>
     <td>${p.contact_city ? SSCrm.esc(p.contact_city) : `<span class="muted">—</span>`}</td>
     <td>${p.po_number ? SSCrm.esc(p.po_number) : `<span class="muted">—</span>`}</td>
     <td class="money">${total != null ? SSCrm.fmtMoney(total) : `<span class="muted">—</span>`}</td>
@@ -71,8 +73,16 @@ function rowHtml(p) {
     <td class="muted">${SSCrm.fmtDate(p.updated_at)}</td>
   </tr>`;
 }
-const THEAD = `<thead><tr><th>Client</th><th>Email</th><th>Phone</th><th>City</th><th>PO #</th><th class="money">Total</th><th class="money">Balance</th><th>Materials</th><th>Status</th><th>Install date</th><th>Updated</th></tr></thead>`;
+const THEAD = `<thead><tr><th>Client</th><th>Team &amp; vendors</th><th>Contact</th><th>City</th><th>PO #</th><th class="money">Total</th><th class="money">Balance</th><th>Materials</th><th>Status</th><th>Install date</th><th>Updated</th></tr></thead>`;
 const tableHtml = (list) => `<div class="tbl"><table>${THEAD}<tbody>${list.map(rowHtml).join("")}</tbody></table></div>`;
+// Fills the Team & vendors cells once the tables are on the page.
+function mountRowPeople(all) {
+  document.querySelectorAll("[data-people-for]").forEach((td) => {
+    const p = all.find((x) => String(x.id) === td.dataset.peopleFor);
+    if (p) SSCrm.mountPeople(td, { type: "project", id: p.id, name: p.contact_name || p.name, status: p.status, install_date: p.install_date,
+      assignees: p.assignees, vendors: p.vendors, visit_crew: p.visit_crew });
+  });
+}
 const sectionTitle = (t, n) => `<h3 style="margin:22px 0 10px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft)">${t} <span class="muted" style="font-weight:400;text-transform:none;letter-spacing:0">${n}</span></h3>`;
 
 function totalsBar(open, completed) {
@@ -109,6 +119,7 @@ function totalsBar(open, completed) {
     const list = all.filter((p) => p.status === filterStatus);
     page.innerHTML = list.length ? tableHtml(list)
       : `<div class="tbl"><div class="empty">No ${JOB_STATUS_LABELS[filterStatus] || filterStatus} jobs.</div></div>`;
+    mountRowPeople(all);
     return;
   }
 
@@ -118,6 +129,7 @@ function totalsBar(open, completed) {
     document.getElementById("page-title").textContent = "Book the painter";
     page.innerHTML = `<p class="muted" style="font-size:13px;margin:0 0 12px">Jobs booked on Option 2 (wall repair and paint). Tick <strong>Painter booked</strong> on the job once the painter is scheduled.</p>`
       + (list.length ? tableHtml(list) : `<div class="tbl"><div class="empty">Every Option 2 job has its painter booked.</div></div>`);
+    mountRowPeople(all);
     return;
   }
 
@@ -142,5 +154,6 @@ function totalsBar(open, completed) {
     + sectionTitle("Open jobs", `${openJobs.length}`)
     + (openJobs.length ? tableHtml(openJobs) : `<div class="tbl"><div class="empty">No open jobs.</div></div>`)
     + (completedJobs.length ? sectionTitle("Completed", `${completedJobs.length}`) + tableHtml(completedJobs) : "");
+  mountRowPeople(all);
 })();
 </script></body></html>

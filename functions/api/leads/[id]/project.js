@@ -3,6 +3,7 @@
 // workspace BEFORE a contract is signed. The project exists in the DB but is
 // hidden from the Jobs view until status = 'contracted'.
 import { requireAuth, json } from "../../../_lib/auth.js";
+import { copyLeadPeople } from "../../../_lib/people.js";
 import { upsertContact, recordActivity } from "../../../_lib/db.js";
 
 export async function onRequestGet(context) {
@@ -38,6 +39,7 @@ export async function onRequestGet(context) {
        VALUES (?1, ?2, ?3, ?4, 'new', ?5, ?6) RETURNING id`
     ).bind(contactId, leadId, projectName, lead.message || null, siteAddress, lead.brand || "NCC").first();
     await DB.prepare(`UPDATE leads SET contact_id=?1 WHERE id=?2 AND contact_id IS NULL`).bind(contactId, leadId).run();
+    await copyLeadPeople(DB, leadId, r.id);
     project = await DB.prepare(`SELECT * FROM projects WHERE id=?1`).bind(r.id).first();
     await recordActivity(DB, {
       entityType: "project", entityId: project.id, action: "draft-from-lead",

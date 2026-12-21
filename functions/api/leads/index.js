@@ -1,4 +1,5 @@
 import { requireAuth, json } from "../../_lib/auth.js";
+import { attachPeople } from "../../_lib/people.js";
 import { upsertContact, recordActivity } from "../../_lib/db.js";
 import { BRANDS } from "../../_lib/brands.js";
 import { salesScope, sqlIn } from "../../_lib/roles.js";
@@ -67,6 +68,8 @@ export async function onRequestGet(context) {
   const stmt = binds.length ? context.env.DB.prepare(sql).bind(...binds) : context.env.DB.prepare(sql);
   const { results } = await stmt.all();
 
+  await attachPeople(context.env.DB, "lead", results);
+
   // Quick counts by status for the sidebar
   const counts = await context.env.DB.prepare(
     `SELECT status, COUNT(*) AS n FROM leads ${sc ? `WHERE id IN ${sqlIn(sc.leads)}` : ""} GROUP BY status`
@@ -112,10 +115,12 @@ export async function onRequestPost(context) {
   ).bind(name, phone, email || "", location, interest, message, status, contactId,
          addressStreet, addressCity, addressState, addressZip).first();
 
-  // A lead a sales rep adds is theirs (leads.assigned_to = their team member id),
+  // A lead a sales rep adds is theirs (`assignments`),
   // so it stays in their book (_lib/roles.js → salesScope).
   if (guard.role === "sales" && guard.teamMemberId) {
-    await DB.prepare(`UPDATE leads SET assigned_to=?1 WHERE id=?2`).bind(String(guard.teamMemberId), r.id).run().catch(() => {});
+    await DB.prepare(
+      `INSERT OR IGNORE INTO assignments (entity_type, entity_id, team_member_id, assigned_by) VALUES ('lead', ?1, ?2, ?3)`
+    ).bind(r.id, guard.teamMemberId, guard.email).run().catch(() => {});
   }
 
   await recordActivity(DB, {

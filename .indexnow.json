@@ -2,13 +2,13 @@
   "host": "nationalclosetco.com",
   "endpoint": "https://www.bing.com/indexnow",
   "version": 2,
-  "submitted": "2026-12-21T22:48:01.508Z",
+  "submitted": "2026-12-22T18:37:58.120Z",
   "google": {
     "property": "sc-domain:nationalclosetco.com",
     "sitemaps": [
       "https://nationalclosetco.com/sitemap.xml"
     ],
-    "submitted": "2026-12-21T22:48:02.210Z"
+    "submitted": "2026-12-22T18:37:59.100Z"
   },
   "bing": {
     "site": "https://nationalclosetco.com/",
@@ -27,16 +27,16 @@
       "changed": "2026-12-21"
     },
     "https://nationalclosetco.com/custom-pantry-nashville": {
-      "hash": "65309a67e676e299",
-      "changed": "2026-12-21"
+      "hash": "4d4cab966d7af656",
+      "changed": "2026-12-22"
     },
     "https://nationalclosetco.com/closetmaid-alternative": {
       "hash": "cbe971c2677ef6f8",
       "changed": "2026-12-21"
     },
     "https://nationalclosetco.com/custom-closet-cost-nashville": {
-      "hash": "3c1b6a050a80c22b",
-      "changed": "2026-12-21"
+      "hash": "f0c3c05b67334dee",
+      "changed": "2026-12-22"
     },
     "https://nationalclosetco.com/california-closets-alternative": {
       "hash": "e2486fb23beb77eb",
@@ -299,8 +299,8 @@
       "changed": "2026-11-30"
     },
     "https://nationalclosetco.com/custom-garage-storage-nashville": {
-      "hash": "9b7b690fa7d3f873",
-      "changed": "2026-12-21"
+      "hash": "fb63bdd15e06ad6a",
+      "changed": "2026-12-22"
     },
     "https://nationalclosetco.com/luxury-closets-nashville": {
       "hash": "da2e8af4abf63d34",

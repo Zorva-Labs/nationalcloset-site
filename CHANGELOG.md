@@ -3,6 +3,14 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-22 — Paid search negative-keyword audit
+- **Asked (Michael):** check all negative keywords after the approved lead-generation improvements.
+- **Audit:** all 481 active NCC and 398 NLC campaign negatives; no shared/account-level/ad-group negatives. Scanned enabled positive keywords and disclosed converting search terms Sept 23–Dec 21; no literal collisions. Broader legitimate custom installation queries were blocked by feature exclusions.
+- **NCC changes (validated, applied, read back):** converted 26 broad/phrase negatives to exact: workbench, tool storage, tool bench, pull out, roll out, basket, dividers, spice rack, pot and pan, pots and pans, hanging, shoe storage, shoe rack, rod, rods, door, doors, cabinet installation, cabinet shelves, handles, hardware, hinges, hinge, organization, organize, organizing. Added exact cabinet hardware to keep generic retail searches blocked. NCC 481 → 482 negatives; $170/day Maximize Conversions unchanged.
+- **NLC changes (same account):** 10 broad/phrase negatives converted to exact: door, doors, handles, hardware, hinge, hinges, mantel, floating shelf, floating shelves, wall shelves. Added exact cabinet hardware. NLC 398 → 399; $30/day Maximize Clicks pilot unchanged. All other negatives preserved, including cross-campaign service splits and kitchen/bathroom, DIY, retail and competitor exclusions.
+- **Checked:** representative pantry pull-out storage, garage workbench, custom closet shoe storage, media-wall mantel and built-in doors queries pass the negative-match check; IKEA, DIY, kitchen/bathroom and generic feature-only queries remain blocked. No lead form, website, budget or strategy change; no deployment needed. Jan 4 check includes these changes.
+
+
 ## 2026-12-22 — Paid landing pages and saved-lead bidding
 - **Asked (Michael):** "make all recommended changes" following a Google Ads lead-generation audit.
 - **Ads (read back via API):** NCC 24585713194 is $170/day, Maximize Conversions without target CPA, custom goal 6460695480 only action 7924311963; NLC 24596025074 remains $30/day Maximize Clicks with no ceiling, custom goal 6460698516 only action 7929915505. Standard biddable goals disabled; phone clicks and booked consultation secondary. Four "custom cabinets"/"custom cabinetry" campaign-negative phrase entries narrowed to exact; all other negatives and yesterday’s refocus intact. The Jan 4 check remains. The daily guard now respects NCC’s strategy, keeping its other checks and NLC/old account unchanged.

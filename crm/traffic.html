@@ -1968,11 +1968,23 @@ function renderAds() {
   let h = `<div class="kpis">${[
     kpi({ label: 'Spent', value: fmt.money(T.cost), d: delta(T.cost, was('cost'), { vs, good: 'none' }), series: cost, sub: `on ${fmt.plural(T.clicks, 'click')}` }),
     kpi({ label: 'Clicks', value: fmt.int(T.clicks), d: delta(T.clicks, was('clicks'), { vs }), series: clicks, sub: `${fmt.money(cpc)} a click · ${fmt.pct(ratio(T.clicks, T.impressions))} of views` }),
-    kpi({ label: 'Leads', value: leadWord, d: delta(T.conversions, was('conversions'), { vs }), series: conv.some(Boolean) ? conv : null, sub: `Google’s count · <b>${fmt.int(siteLeads)}</b> on the site from ad visitors` }),
-    kpi({ label: 'Cost per lead', value: cpl == null ? '—' : fmt.money(cpl), d: full && cpl != null && pCpl != null ? delta(cpl, pCpl, { vs, good: 'down' }) : '', sub: cpl == null ? 'no lead yet in this window' : 'spent ÷ Google’s leads' }),
+    kpi({ label: 'Google conversions', value: leadWord, d: delta(T.conversions, was('conversions'), { vs }), series: conv.some(Boolean) ? conv : null, sub: `Google’s count · <b>${fmt.int(siteLeads)}</b> on the site from ad visitors` }),
+    kpi({ label: 'Cost per conversion', value: cpl == null ? '—' : fmt.money(cpl), d: full && cpl != null && pCpl != null ? delta(cpl, pCpl, { vs, good: 'down' }) : '', sub: cpl == null ? 'no lead yet in this window' : 'spent ÷ Google’s conversions' }),
     kpi({ label: 'Impression share', value: share == null ? '—' : fmt.pct(share), sub: share == null ? 'not reported for these campaigns' : `lost ${fmt.pct(lostB || 0)} to budget, ${fmt.pct(lostR || 0)} to rank` }),
   ].join('')}</div>`;
   heroArt('art-ads', cost);
+  const funnel = A.crmFunnel;
+  h += `<div class="grid"><article class="card span-12"><div class="card__head"><div><h3>CRM outcomes from paid search</h3><p class="card__help">Ad-attributed CRM inquiries received during the selected date range, with their current outcomes. One lead record counts once per stage, even if the visit is rescheduled. Booked consults are currently confirmed or completed, not cancelled or no-show. Completed consultations or signed contracts are evidence of progress, not a formal qualification score.</p></div></div>${funnel ? table(funnel.rows,[
+    {h:'Brand',f:r=>esc(r.brand)},
+    {h:'Inquiry records',n:1,f:r=>fmt.int(r.inquiries)},
+    {h:'Booked consults',n:1,f:r=>fmt.int(r.booked_consultations)},
+    {h:'Completed consults',n:1,f:r=>fmt.int(r.completed_consultations)},
+    {h:'Progressed leads',n:1,f:r=>fmt.int(r.progressed_leads)},
+    {h:'Leads with signed contracts',n:1,f:r=>fmt.int(r.signed_leads)},
+    {h:'Signed contracts',n:1,f:r=>fmt.int(r.signed_contracts)},
+    {h:'Signed contract value',n:1,f:r=>fmt.money(r.signed_value_cents/100)}
+  ],{cap:10}) : empty('CRM outcomes unavailable. Refresh to try again.')}<p class="note" style="margin-top:12px">Signed value is not payment received. Outcomes can mature after the inquiry window. CRM includes all recorded lead locations regardless of the traffic geography toggle. Phone taps are not inquiries, and Google counts conversions separately. First-party attribution cannot identify every ad-origin contact; manual/unattributed calls are not counted here.</p></article></div>`;
+
 
   const wasted = g.wasted || [];
   const wastedCost = sum(wasted, 'cost');

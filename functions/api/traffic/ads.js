@@ -33,6 +33,7 @@
 /* Central time from the IANA zone (_lib/dates.js), never a flat offset; the
    lead rows in the kit's `events` shape come from _lib/traffic-leads.js. */
 import { centralOffset, leadEvent } from "../../_lib/traffic-leads.js";
+import { adsFunnel } from "../../_lib/ads-funnel.js";
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -111,7 +112,8 @@ export async function onRequestGet({ request, data }) {
     calls: false,
   };
 
-  if (!meta.customer_id) return json({ ok: true, days, ads: null, edge });
+  const crmFunnel = await adsFunnel(db,start,end).catch(() => null);
+  if (!meta.customer_id) return json({ ok: true, days, ads: null, edge, crmFunnel });
 
   /* ------------------------------------------------- Google ------------------------------------------------- */
   const W = 'day >= ?1 AND day <= ?2';
@@ -152,6 +154,7 @@ export async function onRequestGet({ request, data }) {
   return json({
     ok: true,
     days,
+    crmFunnel,
     ads: {
       customerId: meta.customer_id,
       name: meta.name || null,

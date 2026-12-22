@@ -6,9 +6,9 @@
  * under Maximize Clicks with the cap. This script re-asserts the settings the
  * owner approved and reports anything that drifted, in each account:
  *
- *   - bidding: TARGET_SPEND (Maximize Clicks). The two live campaigns carry no
- *     CPC ceiling since 2026-12-21 (Michael: "set them to auto for cost per
- *     click instead of the $14 limit"); the old account keeps its $14.00
+ *   - bidding: NCC new campaign MAXIMIZE_CONVERSIONS with no target CPA since
+ *     2026-12-22 (Michael approved the saved-lead optimization test); NLC
+ *     TARGET_SPEND without a CPC ceiling; the old account keeps its $14.00
  *   - the MAXIMIZE_CONVERSIONS_OPT_IN auto-apply subscription stays PAUSED
  *   - the campaign stays on Search only (no partners, no Display)
  *   - (old account) the original "Ad group 1" (205288786704) stays PAUSED
@@ -24,7 +24,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 const env = process.env;
-const CAP_MICROS = { new: null, nlc: null, old: '14000000' }; // null = no ceiling, Google sets every bid
+const CAP_MICROS = { nlc: null, old: '14000000' }; // null = no ceiling, Google sets every bid
 const stamp = () => new Date().toISOString().slice(0, 16).replace('T', ' ');
 const token = async (id, secret, refresh) => (await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', body: new URLSearchParams({ client_id: id, client_secret: secret, refresh_token: refresh, grant_type: 'refresh_token' }) })).json()).access_token;
 
@@ -57,14 +57,24 @@ async function guard(a) {
   }
   const res = `customers/${a.customer}/campaigns/${a.campaign}`;
   // 1) bidding strategy + cap, networks
-  const c = (await gaql(`SELECT campaign.bidding_strategy_type, campaign.target_spend.cpc_bid_ceiling_micros, campaign.network_settings.target_search_network, campaign.network_settings.target_content_network, campaign.status FROM campaign WHERE campaign.id = ${a.campaign}`))[0].campaign;
+  const c = (await gaql(`SELECT campaign.bidding_strategy_type, campaign.target_spend.cpc_bid_ceiling_micros, campaign.maximize_conversions.target_cpa_micros, campaign.network_settings.target_search_network, campaign.network_settings.target_content_network, campaign.status FROM campaign WHERE campaign.id = ${a.campaign}`))[0].campaign;
   log(`campaign ${a.campaign} is ${c.status}`);
-  const cap = CAP_MICROS[a.label];
-  if (c.biddingStrategyType === 'TARGET_SPEND' && (c.targetSpend?.cpcBidCeilingMicros || null) === cap) log(`bidding ok (Maximize Clicks, ${cap ? `$${cap / 1e6} cap` : 'no cap'})`);
-  else {
-    log(`bidding DRIFTED to ${c.biddingStrategyType} cap=${c.targetSpend?.cpcBidCeilingMicros || 'none'} — restoring`);
-    await post('/campaigns:mutate', { operations: [{ update: { resourceName: res, targetSpend: cap ? { cpcBidCeilingMicros: cap } : {} }, updateMask: 'target_spend.cpc_bid_ceiling_micros' }] });
-    fixed++;
+  if (a.label === 'new') {
+    const target = c.maximizeConversions?.targetCpaMicros || null;
+    if (c.biddingStrategyType === 'MAXIMIZE_CONVERSIONS' && !target) log('bidding ok (Maximize Conversions, no target CPA)');
+    else {
+      log(`bidding DRIFTED to ${c.biddingStrategyType} target CPA=${target || 'none'} — restoring approved Maximize Conversions test`);
+      await post('/campaigns:mutate', { operations: [{ update: { resourceName: res, maximizeConversions: {} }, updateMask: 'maximize_conversions.target_cpa_micros' }] });
+      fixed++;
+    }
+  } else {
+    const cap = CAP_MICROS[a.label];
+    if (c.biddingStrategyType === 'TARGET_SPEND' && (c.targetSpend?.cpcBidCeilingMicros || null) === cap) log(`bidding ok (Maximize Clicks, ${cap ? `$${cap / 1e6} cap` : 'no cap'})`);
+    else {
+      log(`bidding DRIFTED to ${c.biddingStrategyType} cap=${c.targetSpend?.cpcBidCeilingMicros || 'none'} — restoring`);
+      await post('/campaigns:mutate', { operations: [{ update: { resourceName: res, targetSpend: cap ? { cpcBidCeilingMicros: cap } : {} }, updateMask: 'target_spend.cpc_bid_ceiling_micros' }] });
+      fixed++;
+    }
   }
   if (c.networkSettings?.targetSearchNetwork || c.networkSettings?.targetContentNetwork) {
     log(`network DRIFTED (partners=${c.networkSettings.targetSearchNetwork} display=${c.networkSettings.targetContentNetwork}) — restoring Search only`);

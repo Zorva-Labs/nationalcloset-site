@@ -47,11 +47,13 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
 <style>
 #consult{scroll-margin-top:calc(var(--nav-h) + 1rem)}.lp-trust .stars{color:var(--clay);letter-spacing:2px}
 .lp-hero{padding:calc(var(--nav-h) + 1.5rem) 0 2.25rem;background:linear-gradient(180deg,#fbf9f6 0%,#fff 100%)}
-.lp-hero__grid{display:grid;gap:1.4rem}
+.lp-hero__grid{display:grid;gap:1.4rem;grid-template-areas:"head" "form" "proof"}
+.lp-hero__head{grid-area:head}.lp-hero__proof{grid-area:proof}.lp-hero__grid #consult{grid-area:form;min-width:0}.lp-hero__head .btn{margin-top:1rem}
 .lp-hero__photo{margin:0;order:-1}
 .lp-hero__photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:16px}
 .lp-hero h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;margin:.6rem 0 .8rem}
 .lp-hero .lead{font-size:1.1rem}
+@media(max-width:599px){.lp-hero .form-card{padding:1.35rem}.lp-hero .field--row{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.lp-hero .field--row input{width:100%;min-width:0;padding-inline:.6rem}.lp-hero .form-grid{gap:.75rem}}
 .lp-checks{list-style:none;padding:0;margin:1rem 0 0;display:grid;gap:.5rem;font-weight:600}
 .lp-checks li::before{content:"✓";color:var(--clay);font-weight:800;margin-right:.5rem}
 .lp-trust{display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:center;margin-top:1rem;font-size:.92rem;color:var(--muted)}
@@ -66,7 +68,7 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
 .lp-price div{background:#fff;border:1px solid #ebe6df;border-radius:14px;padding:1.1rem 1.2rem;display:grid;grid-template-columns:1fr auto;align-items:baseline;align-content:start;column-gap:1rem;row-gap:.2rem}
 .lp-price b{font-size:1.35rem;color:var(--clay-deep);white-space:nowrap}
 .lp-reviews{display:grid;gap:1rem;margin-top:1.4rem}
-@media(min-width:900px){.lp-hero{padding:calc(var(--nav-h) + 2.5rem) 0 3rem}.lp-hero__grid{grid-template-columns:1.1fr .9fr;gap:2.5rem;align-items:start}.lp-hero__photo{order:0;margin-top:1.2rem}.lp-cards,.lp-price{grid-template-columns:repeat(3,1fr)}.lp-gal{grid-template-columns:repeat(4,1fr)}.lp-reviews{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:900px){.lp-hero{padding:calc(var(--nav-h) + 2.5rem) 0 3rem}.lp-hero__grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"head form" "proof form";gap:1.4rem 2.5rem;align-items:start}.lp-hero__photo{order:0;margin-top:1.2rem}.lp-cards,.lp-price{grid-template-columns:repeat(3,1fr)}.lp-gal{grid-template-columns:repeat(4,1fr)}.lp-reviews{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body id="top">
@@ -125,18 +127,11 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
 <section class="lp-hero" id="hero">
   <div class="wrap">
     <div class="lp-hero__grid">
-      <div>
+      <div class="lp-hero__head">
         <span class="eyebrow">Free in-home design · Nashville &amp; Middle Tennessee</span>
         <h1>Custom Closets, Designed Free in Your Nashville Home</h1>
-        <p class="lead">A homeowner brought us national-brand quotes for a large walk-in, and we built it for well under them. No fake 40%-off games — one honest price, upfront. Family-owned and locally operated, serving Davidson, Williamson, Rutherford, Sumner and Wilson counties.</p>
-        <figure class="lp-hero__photo"><img src="/img/hero-closet-800.webp" srcset="/img/hero-closet-480.webp 480w, /img/hero-closet-800.webp 800w, /img/hero-closet.webp 1024w" sizes="(min-width: 900px) 42vw, 100vw" alt="Master walk-in closet in warm white painted shaker cabinetry with white oak shelves, brass pulls, double-hang rods and a bench" width="1280" height="960" fetchpriority="high" /></figure>
-        <ul class="lp-checks">
-          <li>Free in-home 3D design — see your exact closet before you spend a dollar</li>
-          <li>14″ deep shelves standard (the big brands install 12″)</li>
-          <li>One exact, all-in price at the visit, before you commit to anything</li>
-          <li>Three simple payments — 50% at signing, 25% at scheduling, 25% on install day</li>
-        </ul>
-        <p class="lp-trust"><a href="https://www.google.com/maps/place/?q=place_id:ChIJhxwNszEGaqwRqWPjnfc_iUE" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="stars">★★★★★</span> <b>5.0 on Google</b></a> <span>·</span> <span><b>Family-owned</b> since 2012</span> <span>·</span> <span>Not a franchise</span></p>
+        <p class="lead">A designer comes to your home, measures your space, shows your new closet in 3D and gives you an exact quote. No obligation. Serving Nashville and Middle Tennessee.</p>
+        <a class="btn btn--primary" href="#consult">Request my free design visit <span class="arr">→</span></a>
       </div>
       <div id="consult"><div class="form-card">
   <form data-lead>
@@ -187,9 +182,19 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
   <div class="form-success" role="status" aria-live="polite">
             <div class="check">✓</div>
             <h3 class="h3">You're all set!</h3>
-            <p class="muted" style="margin-top:.5rem">Thanks. Your request reached us.</p>
+            <p class="muted" style="margin-top:.5rem">Your request is received. A designer will call or text within one business day to arrange your visit.</p>
           </div>
 </div></div>
+      <div class="lp-hero__proof">
+        <figure class="lp-hero__photo"><img src="/img/blog-fraley-closet-800.webp" srcset="/img/blog-fraley-closet-480.webp 480w, /img/blog-fraley-closet-800.webp 800w, /img/blog-fraley-closet.webp 1800w" sizes="(min-width: 900px) 42vw, 100vw" alt="Before and after a custom walk-in closet with double hanging, drawers and shoe storage" width="1800" height="1591" loading="lazy" decoding="async" /><figcaption>Real before &amp; after: the Fraleys’ walk-in closet.</figcaption></figure>
+        <ul class="lp-checks">
+          <li>Free in-home 3D design — see your exact closet before you spend a dollar</li>
+          <li>14″ deep shelves standard (the big brands install 12″)</li>
+          <li>One exact, all-in price at the visit, before you commit to anything</li>
+          <li>Three simple payments — 50% at signing, 25% at scheduling, 25% on install day</li>
+        </ul>
+        <p class="lp-trust"><a href="https://www.google.com/maps/place/?q=place_id:ChIJhxwNszEGaqwRqWPjnfc_iUE" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="stars">★★★★★</span> <b>5.0 on Google</b></a> <span>·</span> <span><b>Family-owned</b> since 2012</span> <span>·</span> <span>Not a franchise</span></p>
+      </div>
     </div>
   </div>
 </section>
@@ -199,7 +204,7 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
     <span class="eyebrow">Why homeowners choose us</span>
     <h2 class="h2">Same custom quality. An honest price.</h2>
     <div class="lp-cards">
-      <div class="lp-card"><h3>One honest price</h3><p>The national brands mark closets up so they can "discount" them 40%. We never did. Our everyday price is the real one, and the number your designer quotes is the number you pay.</p></div>
+      <div class="lp-card"><h3>One honest price</h3><p>Your designer measures the room and explains the materials, storage and accessories that set your quote before you make a decision.</p></div>
       <div class="lp-card"><h3>Free in-home 3D design</h3><p>A designer measures your space, walks finishes and accessories with you, and shows your exact closet in a photorealistic 3D design with one all-inclusive price. No charge, no obligation.</p></div>
       <div class="lp-card"><h3>Built deeper, built to last</h3><p>14″ deep shelves standard where the big names install 12″, furniture-grade materials, and installation by our own team, not a subcontractor. Most closets are installed in a single day.</p></div>
     </div>

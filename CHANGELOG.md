@@ -3,6 +3,13 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-22 — Paid landing pages and saved-lead bidding
+- **Asked (Michael):** "make all recommended changes" following a Google Ads lead-generation audit.
+- **Ads (read back via API):** NCC 24585713194 is $170/day, Maximize Conversions without target CPA, custom goal 6460695480 only action 7924311963; NLC 24596025074 remains $30/day Maximize Clicks with no ceiling, custom goal 6460698516 only action 7929915505. Standard biddable goals disabled; phone clicks and booked consultation secondary. Four "custom cabinets"/"custom cabinetry" campaign-negative phrase entries narrowed to exact; all other negatives and yesterday’s refocus intact. The Jan 4 check remains. The daily guard now respects NCC’s strategy, keeping its other checks and NLC/old account unchanged.
+- **Pages:** /custom-pantry-nashville, /free-design, /custom-closet-cost-nashville and /custom-garage-storage-nashville organize the paid landing hero around the consultation CTA, show the short four-required-field form early on phones (with explicit saved-request confirmation), and provide genuine Fraleys before/after photos for pantry and closet; the garage visual is labeled inspiration. Form API, routing, fields, CRM and the established saved-lead conversion remain unchanged.
+- **Checked:** Nov 22–Dec 21 CRM aggregate: five NCC ad-attributed records (none marked spam), nine other/unknown; one NLC other/unknown, no ad-attributed record. Local 375px/1280px tests: above-fold consultation links, zero horizontal overflow, first name/last name/phone/email required, mock unsaved response did not convert, saved response did and showed confirmation. No live test lead sent. The generic site-kit launch check reports existing custom-CRM integration warnings/errors (the repo uses its custom build gate and does not have a site-kit check command); no form routing or infrastructure was changed.
+- **Owed:** recheck actual qualified inquiries, appointments and costs against the post-change period rather than counting phone taps or treating the five Google events as unique customers.
+
 ## 2026-12-21 — Metricool stopped
 - **Asked (Michael):** "stop all metricool posts and cancel subscription to metricool."
 - **Done:** the plan is cancelled (ends 2027-01-08) and the daily sync into `/crm/social` is retired. The brand never had an account connected or a post scheduled, so no figures are lost. No site or CRM code changed.

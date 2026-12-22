@@ -14,9 +14,11 @@
 - **Maximize Conversions waits** for about 15–30 conversions a month.
 - **The media wall deadline:** scheduled task `ncc-media-wall-ads-deadline`, once, 2027-01-04 9:30 CT: no NLC lead since Dec 22 → it pauses NLC and puts NCC at $200/day; otherwise it only reports.
 
+**2026-12-22, saved-lead optimization and landing pages (Michael: "make all recommended changes"):** the Google Ads API readback confirmed NCC Search Campaign 24585713194 on Maximize Conversions with no target CPA, still $170/day; NLC 24596025074 remains Maximize Clicks, no ceiling, at $30/day for its media-wall pilot (January 4 check unchanged). Campaign-specific custom goals: NCC 6460695480 includes saved form action 7924311963 only; NLC 6460698516 includes saved form action 7929915505 only; standard biddable goals disabled and both website phone taps plus booked consultation are secondary, observation only. This avoids treating a tap as a completed call or counting a form and later booking as two bidding events. Four campaign-level phrase negatives for "custom cabinets"/"custom cabinetry" narrowed to exact to permit a legitimately qualified multi-word search; all others retained. Existing ad group and phrase/exact targeting unchanged; guard restores NCC's approved bidding only if drifted, and still preserves NLC's no-cap Maximize Clicks, old account $14 cap, Search-only, paused auto-apply and no campaign reactivation.
+
 ## The new account (122-861-0019)
 - **API:** customer `1228610019`, login-customer-id `1611228190`, the NWD set (`~/.ads-nwd-creds.json`, `NWD_GOOGLE_ADS_*`), API v26. Named "National Closet Company". The tag is `AW-18605014154`.
-- **Conversions, all primary:**
+- **Conversion actions (before the 2026-12-22 campaign-specific goal change above):**
   - "Submit lead form" (7924311963, label `5eEKCJvPzcIdEIr5x6dF`).
   - "Phone call lead (website click-to-call)" (7924311966, `J-GmCJ7PzcIdEIr5x6dF`).
   - "National Closet Co (web) booked_consultation" (7924324231), imported from GA4 in the UI. GA4 property 539664920 is linked to the account (`googleAdsLinks/16450160214`), so the daily job's Measurement Protocol `booked_consultation` reaches this account too.
@@ -55,7 +57,7 @@
   - The optional "who pays for your client's ads" question is unanswered; the funded-by line follows the billing profile.
 - **Enhanced conversions (2026-11-30, Michael: "Yes, accept"):** customer data terms accepted and Enhanced conversions on, managed through the Google tag (Goals → Settings: "Recording Enhanced Conversions"). The site's tag already sends `user_data` with the form conversion. Enhanced conversions *for leads* (the offline kind) stays off.
 - **Terms:** Click-to-Call terms accepted, call reporting on. The "Accept Call and Messaging Ads Terms" banner stays up, but its Fix it only opens Account settings, where nothing is left to accept. Lead form ads terms also read Accepted (seen 2026-11-30; the account has no lead form asset). Pay-per-lead terms are not accepted.
-- **The guard watches both accounts** (2026-11-30). `ads-guard.mjs` asserts Maximize Clicks (no CPC ceiling on the two live campaigns since 2026-12-21, the $14 cap on the old account), Search only and paused auto-apply on each, and logs each campaign's status. It warns, and changes nothing, if both campaigns are on at once. `ads-adgroup-cutover.mjs` is the old account's alone; it has nothing left to do there.
+- **The guard watches both accounts** (2026-11-30). `ads-guard.mjs` asserts Maximize Conversions with no target CPA on NCC, Maximize Clicks with no ceiling on NLC, and the $14 cap on the old account, Search only and paused auto-apply on each, and logs each campaign's status. It warns, and changes nothing, if both campaigns are on at once. `ads-adgroup-cutover.mjs` is the old account's alone; it has nothing left to do there.
 - **The monitor's Ads check is on** again (`site.json → monitor.ads` removed). It reads the new account through the manager.
 
 # The old account (896-812-2786) — stopped
@@ -79,7 +81,7 @@
 - The landing-page test (`scripts/ads-landing-test.mjs --report/--end`: the homepage against `/free-design`, a second RSA in each closet ad group with the ads rotated evenly) was to be decided about 2026-10-04 and stopped with the campaign; its ads are in the paused old groups.
 
 ## The daily job
-- launchd `com.zorvalabs.ncc-ads-conversions` (07:15 CT, `~/bin/ncc-ads-conversions.sh`, log `~/Library/Logs/ncc-ads-conversions.log`) first runs `git pull --ff-only` in this checkout (it carries on with the local copy if the pull fails), then `scripts/ads-offline-conversions.mjs` (booked consults → GA4 MP `booked_consultation` → Ads import, 70 h window, ledger `ads_conversion_uploads`), `ads-adgroup-cutover.mjs` (old account), `ads-guard.mjs` (both accounts: restores TARGET_SPEND/$14 cap, Search-only, paused auto-apply; the old account's paused old ad group).
+- launchd `com.zorvalabs.ncc-ads-conversions` (07:15 CT, `~/bin/ncc-ads-conversions.sh`, log `~/Library/Logs/ncc-ads-conversions.log`) first runs `git pull --ff-only` in this checkout (it carries on with the local copy if the pull fails), then `scripts/ads-offline-conversions.mjs` (booked consults → GA4 MP `booked_consultation` → Ads import, 70 h window, ledger `ads_conversion_uploads`), `ads-adgroup-cutover.mjs` (old account), `ads-guard.mjs` (both accounts: restores approved campaign-specific bidding, Search-only, paused auto-apply; the old account's paused old ad group).
 - The guard only pauses and restores settings, so it cannot restart the campaign. The job still runs, for the booked consults of past ad clicks (`CLAUDE.md` → Open items).
 
 ## What Google refuses

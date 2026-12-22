@@ -2,13 +2,13 @@
   "host": "nationalclosetco.com",
   "endpoint": "https://www.bing.com/indexnow",
   "version": 2,
-  "submitted": "2026-12-22T18:37:58.120Z",
+  "submitted": "2026-12-22T18:53:48.719Z",
   "google": {
     "property": "sc-domain:nationalclosetco.com",
     "sitemaps": [
       "https://nationalclosetco.com/sitemap.xml"
     ],
-    "submitted": "2026-12-22T18:37:59.100Z"
+    "submitted": "2026-12-22T18:53:49.650Z"
   },
   "bing": {
     "site": "https://nationalclosetco.com/",
@@ -295,8 +295,8 @@
       "changed": "2026-11-18"
     },
     "https://nationalclosetco.com/privacy": {
-      "hash": "ac2703d275f12fb2",
-      "changed": "2026-11-30"
+      "hash": "4c12cea9b9ff87fa",
+      "changed": "2026-12-22"
     },
     "https://nationalclosetco.com/custom-garage-storage-nashville": {
       "hash": "fb63bdd15e06ad6a",

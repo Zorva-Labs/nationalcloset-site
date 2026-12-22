@@ -14,7 +14,23 @@
     { id: "AW-18605014154", labels: { lead: "5eEKCJvPzcIdEIr5x6dF", call: "J-GmCJ7PzcIdEIr5x6dF" } },  // 122-861-0019
     { id: "AW-18306256681", labels: { lead: "UnZvCNvcxMwcEKmejZlE", call: "rm_UCOCV2_AcEKmejZlE" } }   // 896-812-2786
   ];
-  if (typeof gtag === "function") { GADS.forEach(function (a) { gtag("config", a.id); }); }
+  if (typeof gtag === "function") {
+    GADS.forEach(function (a) { gtag("config", a.id); });
+  }
+
+  // gtag.js is deferred until the first interaction or 3.5s after load (the
+  // page head). A tel: tap is often that first interaction, and the phone app
+  // can background the page before the library arrives. Start the load as
+  // soon as a finger lands on a tel: link so the queued conversion can flush.
+  function loadGtagNow() {
+    try {
+      if (document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) return;
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=G-EJEDXZZWJN";
+      document.head.appendChild(s);
+    } catch (e) {}
+  }
 
   /* ---------- Lead attribution ----------
      Where the lead came from has to be read off the LANDING url and carried
@@ -117,14 +133,22 @@
   // doesn't stop the others. adsParams (optional) is merged into the Ads/Pixel hit.
   function track(eventName, params, adsKey, adsParams) {
     if (typeof gtag === "function") {
-      try { gtag("event", eventName, params || {}); } catch (e) {}
+      try {
+        var ga = params ? Object.assign({}, params) : {};
+        // tel: taps leave the page; beacon survives the dialer opening.
+        if (eventName === "contact") ga.transport_type = "beacon";
+        gtag("event", eventName, ga);
+      } catch (e) {}
       if (adsKey) {
-        var sendTo = GADS.filter(function (a) { return a.labels[adsKey]; }).map(function (a) { return a.id + "/" + a.labels[adsKey]; });
-        if (sendTo.length) {
-          var c = { send_to: sendTo };
+        // One conversion hit per Ads account, send_to as the documented string
+        // (an array is accepted in some tags and dropped in others). Beacon so
+        // a click-to-call still records when the page unloads.
+        GADS.forEach(function (a) {
+          if (!a.labels[adsKey]) return;
+          var c = { send_to: a.id + "/" + a.labels[adsKey], transport_type: "beacon" };
           if (adsParams) { for (var k in adsParams) { if (Object.prototype.hasOwnProperty.call(adsParams, k)) c[k] = adsParams[k]; } }
           try { gtag("event", "conversion", c); } catch (e) {}
-        }
+        });
       }
     }
     var fb = FB_EVENTS[eventName];
@@ -209,16 +233,39 @@
   }
 
   /* Click-to-call conversion — any tel: link (delegated, capture phase so it
-     still counts even if another handler stops propagation). Never blocks the call. */
+     still counts even if another handler stops propagation). Never blocks the call.
+     pointerdown starts gtag.js; click fires GA4 contact + the Ads call label. */
+  function telLink(e) {
+    var t = e.target;
+    if (t && t.nodeType === 3) t = t.parentNode;
+    if (!t || !t.closest) return null;
+    return t.closest('a[href^="tel:"], a[href^="TEL:"]');
+  }
+  var lastCallAt = 0;
+  function reportCall(a) {
+    if (!a) return;
+    var now = Date.now();
+    if (now - lastCallAt < 800) return;   // pointerdown + click on the same tap
+    lastCallAt = now;
+    loadGtagNow();
+    track("contact", { method: "phone", link_url: a.getAttribute("href") }, "call");
+  }
+  document.addEventListener("pointerdown", function (e) {
+    var a = telLink(e);
+    if (a) loadGtagNow();
+  }, true);
   document.addEventListener("click", function (e) {
-    var a = e.target && e.target.closest && e.target.closest('a[href^="tel:"]');
-    if (a) track("contact", { method: "phone", link_url: a.getAttribute("href") }, "call");
+    reportCall(telLink(e));
   }, true);
 
   /* Consultation / "Book" & "Request a Bid" CTA clicks — a funnel signal only
-     (GA4, not an Ads conversion), since they just scroll to the on-page form. */
-  document.querySelectorAll('a[href="#consult"], a[href="/#consult"], a[href="#partner-form"]').forEach(function (a) {
-    a.addEventListener("click", function () { track("consult_cta_click", { cta: a.getAttribute("href") }); });
+     (GA4, not an Ads conversion), since they just scroll to the on-page form.
+     Delegated so CTAs injected later (blog cards, Cloe) still count. */
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t && t.nodeType === 3) t = t.parentNode;
+    var a = t && t.closest && t.closest('a[href="#consult"], a[href="/#consult"], a[href="#partner-form"]');
+    if (a) track("consult_cta_click", { cta: a.getAttribute("href") });
   });
 
   /* ---------- Nav scroll state ---------- */
@@ -227,7 +274,9 @@
   function onScroll() {
     var y = window.scrollY || window.pageYOffset;
     if (nav) nav.classList.toggle("scrolled", y > 12);
-    if (mobicta) mobicta.classList.toggle("show", y > 560);
+    // Keep Call / Free design on screen from the first paint on phones and
+    // tablets; hiding it until 560px left paid visitors with no tap-to-call.
+    if (mobicta) mobicta.classList.add("show");
   }
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
@@ -714,6 +763,6 @@
 
   document.addEventListener("click", function (e) {
     var a = e.target && e.target.closest && e.target.closest('a[href^="sms:"]');
-    if (a && typeof gtag === "function") { try { gtag("event", "contact", { method: "sms", link_url: "sms" }); } catch (err) {} }
+    if (a && typeof gtag === "function") { try { gtag("event", "contact", { method: "sms", link_url: "sms", transport_type: "beacon" }); } catch (err) {} }
   }, true);
 })();

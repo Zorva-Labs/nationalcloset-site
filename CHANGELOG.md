@@ -3,6 +3,14 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-22 — Conversion tracking, mobile call CTAs, SERP titles and LocalBusiness schema
+- **Asked:** roll out conversion tracking, SEO/CTR and AEO/GEO improvements after an audit of nationalclosetco.com (Search Console ~0.43% CTR; Google Ads website click-to-call at 0).
+- **Tracking:** last 30 days Ads "Phone call lead (website click-to-call)" = 0; "Submit lead form" = 4. GA4 `contact` fired on organic/direct/AI sessions and never on Paid Search. `tel:` taps now start gtag.js on pointerdown, fire GA4 `contact` and each Ads call label as its own beacon hit with a string `send_to`. Form conversions still fire only on `success:true`. Phone taps stay observation-only for bidding.
+- **Header / mobile CRO:** `.nav__call` beside the hamburger below 1100px (the top-bar number was hidden). Sticky Call / Free design bar visible from first paint.
+- **SEO / CTR:** sharper titles and descriptions on the homepage, closet/pantry/garage/luxury/cabinets/cost pages, Franklin, Murfreesboro, and `/blog/custom-closet-cost` (31k impressions, 0.04% CTR). No prices added.
+- **Schema:** homepage `LocalBusiness` now carries `sameAs`, `logo` and `parentOrganization`. `geo`, hours, `priceRange`, `areaServed` and `telephone` were already present. `AggregateRating` not added: badge says 5.0/7, `chrome.py` has `REVIEW_COUNT = 6`. Optional `site.json → google.aggregateRating` left null for Michael to plug in verified Google stats.
+- **Owed:** confirm live Google rating/count before AggregateRating goes into JSON-LD; after deploy, watch Ads click-to-call and Search Console CTR.
+
 ## 2026-12-22 — Paid search funnel, offline outcome safeguards and local targeting
 - **Asked (Michael):** implement the next recommendations to get better leads and track actual outcomes.
 - **Ads (API readback):** NCC 127 presence exclusions (49 other US states + DC, 77 nonadjacent TN counties) while keeping five positive counties and 13 adjacent counties open; NLC 137 exclusions (50 states/DC, 87 distant TN counties), keeping Williamson positive and seven contiguous counties open. NCC sitelinks now /custom-pantry-nashville, /free-design and /custom-garage-storage-nashville; verified live. $170/$30 budgets and approved strategies/custom saved-form goals unchanged.

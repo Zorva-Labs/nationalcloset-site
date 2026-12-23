@@ -3,6 +3,12 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-23 — Kevin Gapstur: paint January 4 to Nashville Paint Co, both dates to Kevin
+- **Asked (Michael):** email Johnny Bowling at Nashville Paint Co confirming the January 4 paint job with the client's details, and email Kevin that the painter arrives by 9 am on January 4 and the install is January 5.
+- **Sent** from hello@ with `tools/crm/mail.mjs new`, logged on job #76 (install date 2027-01-05): CRM message #2909 to Kevin and #2910 to Nashville Paint Co (nashpaintco@gmail.com). Johnny's names the three spaces in the contract (C-2026-0038, `wallprep`): the pantry and the his and hers closets, wall repair and paint.
+- **Name:** he signs his mail Kevin Gapstur, so both emails' records use that; the CRM still says "Gapst".
+- **Still owed:** who takes out the old shelving before the paint (the contract has us doing it; Johnny's email does not mention it). The job's `painter_booked_at` is still empty.
+
 ## 2026-12-22 — Paid search funnel, offline outcome safeguards and local targeting
 - **Asked (Michael):** implement the next recommendations to get better leads and track actual outcomes.
 - **Ads (API readback):** NCC 127 presence exclusions (49 other US states + DC, 77 nonadjacent TN counties) while keeping five positive counties and 13 adjacent counties open; NLC 137 exclusions (50 states/DC, 87 distant TN counties), keeping Williamson positive and seven contiguous counties open. NCC sitelinks now /custom-pantry-nashville, /free-design and /custom-garage-storage-nashville; verified live. $170/$30 budgets and approved strategies/custom saved-form goals unchanged.

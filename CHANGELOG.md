@@ -3,6 +3,12 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-23 — Follow-up emails to Riley's open leads
+- **Asked (Michael):** a follow-up email to all of Riley's leads: where they are in their decision, and whether they are waiting on anything from us.
+- **Sent** from hello@ with `tools/crm/mail.mjs new`, signed by Michael, one written for each and logged on the lead: #2919 (lead 110), #2920 (116) and #2921 (118), whose proposals have expired; #2922 (114), #2923 (119) and #2924 (123), who have no proposal in the CRM.
+- **Not sent:** signed customers, lost or cancelled leads, and the three whose consult hasn't happened yet (leads 126, 128, 130).
+- **Still owed:** answers to the replies. An expired proposal needs a new date or a resend before the customer can accept it; leads 114, 119 and 123 need a proposal or a note saying why not.
+
 ## 2026-12-23 — Kevin Gapstur: paint January 4 to Nashville Paint Co, both dates to Kevin
 - **Asked (Michael):** email Johnny Bowling at Nashville Paint Co confirming the January 4 paint job with the client's details, and email Kevin that the painter arrives by 9 am on January 4 and the install is January 5.
 - **Sent** from hello@ with `tools/crm/mail.mjs new`, logged on job #76 (install date 2027-01-05): CRM message #2909 to Kevin and #2910 to Nashville Paint Co (nashpaintco@gmail.com). Johnny's names the three spaces in the contract (C-2026-0038, `wallprep`): the pantry and the his and hers closets, wall repair and paint.

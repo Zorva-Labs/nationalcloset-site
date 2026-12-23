@@ -3,6 +3,14 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-23 — Michael Blair: 10% commission on four jobs, paid Instant through Gusto
+- **Asked (Michael):** an instant payment in Gusto to Michael Blair, recorded in the CRM, of 10% of the total job as a commission on Scott Schroeder, Kevin Gapst, Steve Studzinski and Cate Costanza, each paid individually. He approved the four amounts before anything was set up.
+- **Paid (Gusto, Instant, direct deposit, Firstbank …8451, no fee shown on the review pages), $2,512.48 in all:** Schroeder #77 $265.68 (of $2,656.77, the total after his $558.23 discount), Gapst #76 $578.06 (of $5,780.62), Studzinski #82 $894.90 (of $8,948.97), Costanza #87 $773.84 (of $7,738.43). Set up on gusto.com in Michael's Chrome, because the connector has no speed setting.
+- **Studzinski went through twice, paid once:** the first $894.90 was submitted at Next day speed before Instant was selected, either by Michael or by the click that opened the review page (not known which). On Michael's word it was canceled, Gusto's record of it was confirmed gone, and it was set up again as Instant.
+- **CRM:** bills #33–#36, category Commission, on their jobs, marked paid 12-23 with each Gusto payment's id in `gusto_ref` and the matching `gusto_payments` rows linked, the way the 12-02 instant payments were closed. Gusto's API still read Unfunded for all four; the daily sync updates the status and adds no second bill.
+- **Paid ahead of the work:** none of the four is installed yet (12-28 to 01-09), and Schroeder's and Gapst's second payments were still open. This is a one-off instruction, not a standing rule.
+- **Still owed:** nothing.
+
 ## 2026-12-23 — Follow-up emails to Riley's open leads
 - **Asked (Michael):** a follow-up email to all of Riley's leads: where they are in their decision, and whether they are waiting on anything from us.
 - **Sent** from hello@ with `tools/crm/mail.mjs new`, signed by Michael, one written for each and logged on the lead: #2919 (lead 110), #2920 (116) and #2921 (118), whose proposals have expired; #2922 (114), #2923 (119) and #2924 (123), who have no proposal in the CRM.

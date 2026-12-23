@@ -7,7 +7,8 @@ Newest first. One entry per session that changed this repo: what changed, why, w
 - **Asked (Michael):** email Johnny Bowling at Nashville Paint Co confirming the January 4 paint job with the client's details, and email Kevin that the painter arrives by 9 am on January 4 and the install is January 5.
 - **Sent** from hello@ with `tools/crm/mail.mjs new`, logged on job #76 (install date 2027-01-05): CRM message #2909 to Kevin and #2910 to Nashville Paint Co (nashpaintco@gmail.com). Johnny's names the three spaces in the contract (C-2026-0038, `wallprep`): the pantry and the his and hers closets, wall repair and paint.
 - **Name:** he signs his mail Kevin Gapstur, so both emails' records use that; the CRM still says "Gapst".
-- **Still owed:** who takes out the old shelving before the paint (the contract has us doing it; Johnny's email does not mention it). The job's `painter_booked_at` is still empty.
+- **Then (Michael: "yes"):** #2911 asks Johnny to take out the old shelving on the 4th before the wall repair and paint; #2912 asks Kevin to have the pantry and both closets emptied before 9 am that day.
+- **Still owed:** Johnny's yes to the 4th and the shelving. The job's `painter_booked_at` is still empty.
 
 ## 2026-12-22 — Paid search funnel, offline outcome safeguards and local targeting
 - **Asked (Michael):** implement the next recommendations to get better leads and track actual outcomes.

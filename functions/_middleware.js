@@ -392,7 +392,27 @@ function sourceCookie(req, url) {
       s: (utmSource || "").slice(0, 60) || undefined,
       m: (utmMedium || "").slice(0, 60) || undefined,
     };
-    const value = encodeURIComponent(JSON.stringify(payload));
+    // click-ids: start
+    /* The raw ad click ids and the campaign name, so a lead can be matched back
+       to its click (rulebook 60). They ride in the same session cookie and
+       /api/lead keeps them on the row. An unusually long landing URL drops the
+       longest id first, never the channel. */
+    const ids = {};
+    for (const k of ['gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid']) {
+      const v = url.searchParams.get(k) || '';
+      if (/^[\w.~-]{6,600}$/.test(v)) ids[k] = v;
+    }
+    if (Object.keys(ids).length) payload.i = ids;
+    payload.n = (url.searchParams.get('utm_campaign') || '').slice(0, 100) || undefined;
+    let value = encodeURIComponent(JSON.stringify(payload));
+    while (value.length > 1200 && (payload.i || payload.n)) {
+      const longest = Object.keys(payload.i || {}).sort((a, b) => ids[b].length - ids[a].length)[0];
+      if (longest) delete ids[longest];
+      else payload.n = undefined;
+      if (!Object.keys(ids).length) payload.i = undefined;
+      value = encodeURIComponent(JSON.stringify(payload));
+    }
+    // click-ids: end
     if (value.length > 1200) return null;
     return `ts_src=${value}; Path=/; HttpOnly; Secure; SameSite=Lax`;
   } catch (e) {

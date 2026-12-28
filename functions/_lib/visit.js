@@ -17,8 +17,15 @@
 // form beacons) and, on a site whose form posts somewhere else, /api/visit.
 // `_middleware.js` keeps its own copy of the cookie's shape on purpose: it is
 // the hot path on every request and stays self-contained. The columns are
-// migrations/lead_source.sql. One copy: ~/site-kit/form/functions/_lib/visit.js
+// migrations/lead_source.sql and lead_click_ids.sql. One copy: ~/site-kit/form/functions/_lib/visit.js
 // (`node ~/site-kit/bin/add-lead-source.mjs <site>` rolls it onto a live site).
+
+/* The ad click ids a landing URL can carry. The raw value is what Google Ads,
+   Meta and Microsoft Ads need to match a lead back to its click (offline
+   conversion import); the `gclid` flag above it only says there was one. */
+export const CLICK_IDS = ['gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid'];
+const clickIdsOf = (i) => Object.fromEntries(CLICK_IDS
+  .filter((k) => i && typeof i[k] === 'string' && /^[\w.~-]{6,600}$/.test(i[k])).map((k) => [k, i[k]]));
 
 /* The entry context, or {} when there is no cookie — a visit that began before
    the cookie existed, a browser that blocks them, or a post that never loaded a
@@ -38,6 +45,8 @@ export function entryContext(request) {
       firstSeen: typeof v.t === 'string' ? v.t.slice(0, 40) : null,
       utmSource: typeof v.s === 'string' ? v.s.slice(0, 60) : null,
       utmMedium: typeof v.m === 'string' ? v.m.slice(0, 60) : null,
+      utmCampaign: typeof v.n === 'string' ? v.n.slice(0, 100) : null,
+      clickIds: clickIdsOf(v.i),
     };
   } catch {
     return {};
@@ -109,6 +118,8 @@ export function visitOf(request) {
     firstSeen: src.firstSeen || null,
     utmSource: src.utmSource || null,
     utmMedium: src.utmMedium || null,
+    utmCampaign: src.utmCampaign || null,
+    clickIds: src.clickIds || {},
     browser: browserOf(ua),
     os: osOf(ua),
     language: (request.headers.get('accept-language') || '').split(',')[0].slice(0, 12) || null,
@@ -132,22 +143,41 @@ export const visitRow = (v) => ({
   timezone: v.timezone, isp: v.isp, asn: v.asn,
 });
 
+/* The raw click ids and the campaign (migrations/lead_click_ids.sql), only the
+   ones this visit had. */
+export const clickRow = (v) => ({
+  ...(v.utmCampaign ? { utm_campaign: v.utmCampaign } : {}),
+  ...Object.fromEntries(Object.entries(v.clickIds || {}).map(([k, id]) => [`click_${k}`, id])),
+});
+
+const update = (db, id, row) => {
+  const cols = Object.keys(row);
+  return db.prepare(`UPDATE leads SET ${cols.map((c, i) => `${c} = ?${i + 1}`).join(', ')} WHERE id = ?${cols.length + 1}`)
+    .bind(...cols.map((c) => row[c]), id).run();
+};
+
 /* Puts the visit on a lead row that is already saved. Its own statement, so it
    works whatever shape the endpoint's INSERT has, and it never throws: a table
    without the columns (migrations/lead_source.sql not applied) keeps the lead
    and logs why. */
 export async function saveVisit(db, id, v) {
   if (!db || id == null) return false;
-  const row = visitRow(v);
-  const cols = Object.keys(row);
+  let saved = false;
   try {
-    await db.prepare(`UPDATE leads SET ${cols.map((c, i) => `${c} = ?${i + 1}`).join(', ')} WHERE id = ?${cols.length + 1}`)
-      .bind(...cols.map((c) => row[c]), id).run();
-    return true;
+    await update(db, id, visitRow(v));
+    saved = true;
   } catch (e) {
     console.error('[lead] the visit was not saved on the row', (e && e.message) || e);
-    return false;
   }
+  /* Apart from the visit, so a table without the click columns still keeps
+     everything it has a column for. */
+  const clicks = clickRow(v);
+  if (Object.keys(clicks).length) {
+    try { await update(db, id, clicks); } catch (e) {
+      console.error('[lead] the click ids were not saved on the row (migrations/lead_click_ids.sql)', (e && e.message) || e);
+    }
+  }
+  return saved;
 }
 
 /* The classifier's own labels (functions/_middleware.js) are the stored
@@ -168,7 +198,7 @@ export const sourceTag = (v) => (v && v.channel ? ` · ${channelWords(v.channel)
    came back). */
 export function sourceRows(v, { form = '' } = {}) {
   const took = sinceArrival(v.firstSeen);
-  const campaign = [v.utmSource, v.utmMedium].filter(Boolean).join(' / ');
+  const campaign = [v.utmSource, v.utmMedium, v.utmCampaign].filter(Boolean).join(' / ');
   const deviceLine = [v.device ? v.device[0].toUpperCase() + v.device.slice(1) : '',
     [v.browser, v.os].filter(Boolean).join(' on ')].filter(Boolean).join(' · ');
   const area = [[v.geoCity, v.geoRegion].filter(Boolean).join(', '), v.geoPostal].filter(Boolean).join(' ');

@@ -3,6 +3,14 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-28 — the ad click id on every lead
+- **Asked (Michael):** "patch the live sites and deploy them", the live half of rulebook 59–60.
+- **The ad click:** the visit cookie (`functions/_middleware.js`) carries the campaign name and the click id as they arrived, and `functions/_lib/lead-visit.js` puts them on the lead’s row in the CRM: `click_gclid`, `click_gbraid`, `click_wbraid`, `click_fbclid`, `click_msclkid` (`crm/migrations/0104_lead_click_ids.sql`, applied to the live database). `utm_campaign` and `gclid` keep what the form sent; the cookie only fills an empty campaign. `/api/lead` stores no row, so there the campaign shows in the mail and nothing else changes.
+- **The phone tap** was already counted (Analytics, Ads and the Meta Pixel), so no second event was added.
+- **The privacy page** already says the ad click id and campaign tags are kept with a request, so it is unchanged.
+- **Checked:** the repo's check passes, and after the deploy the live site was read back for each piece.
+- **Owed:** nothing.
+
 ## 2026-12-23 — Michael Blair: 10% commission on four jobs, paid Instant through Gusto
 - **Asked (Michael):** an instant payment in Gusto to Michael Blair, recorded in the CRM, of 10% of the total job as a commission on Scott Schroeder, Kevin Gapst, Steve Studzinski and Cate Costanza, each paid individually. He approved the four amounts before anything was set up.
 - **Paid (Gusto, Instant, direct deposit, Firstbank …8451, no fee shown on the review pages), $2,512.48 in all:** Schroeder #77 $265.68 (of $2,656.77, the total after his $558.23 discount), Gapst #76 $578.06 (of $5,780.62), Studzinski #82 $894.90 (of $8,948.97), Costanza #87 $773.84 (of $7,738.43). Set up on gusto.com in Michael's Chrome, because the connector has no speed setting.

@@ -3,6 +3,12 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-28 — Crew pay on Steve Studzinski's install: $690 to Mike Cornwell, $450 to Jeremy Hale, paid Instant
+- **Asked (Michael):** pay Mike Cornwell $690 for today's install, in Gusto and the CRM; then Jeremy Hale $350 for the same install, changed to $450 before it was submitted. He picked Instant for Mike; Jeremy's was set the same way.
+- **Paid (Gusto, Instant, direct deposit, Firstbank …8451, no fee shown), $1,140 in all:** two separate payments dated 12-28, each with the note "Installation - Steve Studzinski 12/28/2026". Set up on gusto.com in Michael's Chrome (the connector has no speed setting); checked afterwards, one payment each.
+- **CRM:** bills #37 (Mike) and #38 (Jeremy), category Crew pay, on job #82, marked paid 12-28 with each Gusto payment's id in `gusto_ref` and the matching `gusto_payments` rows linked, the way the 12-23 instant payments were closed. Gusto's API still read Unfunded for both; the daily sync updates the status and adds no second bill.
+- **Not settled:** Mike's pay note also gives him 10% of the job total on completion ($894.90 on $8,948.97). The $690 is entered as install pay, not as that commission, and no commission bill was made; Michael was told and hasn't said.
+
 ## 2026-12-28 — the ad click id on every lead
 - **Asked (Michael):** "patch the live sites and deploy them", the live half of rulebook 59–60.
 - **The ad click:** the visit cookie (`functions/_middleware.js`) carries the campaign name and the click id as they arrived, and `functions/_lib/lead-visit.js` puts them on the lead’s row in the CRM: `click_gclid`, `click_gbraid`, `click_wbraid`, `click_fbclid`, `click_msclkid` (`crm/migrations/0104_lead_click_ids.sql`, applied to the live database). `utm_campaign` and `gclid` keep what the form sent; the cookie only fills an empty campaign. `/api/lead` stores no row, so there the campaign shows in the mail and nothing else changes.

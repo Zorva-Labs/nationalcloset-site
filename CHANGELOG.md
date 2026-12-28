@@ -7,7 +7,8 @@ Newest first. One entry per session that changed this repo: what changed, why, w
 - **Asked (Michael):** pay Mike Cornwell $690 for today's install, in Gusto and the CRM; then Jeremy Hale $350 for the same install, changed to $450 before it was submitted. He picked Instant for Mike; Jeremy's was set the same way.
 - **Paid (Gusto, Instant, direct deposit, Firstbank …8451, no fee shown), $1,140 in all:** two separate payments dated 12-28, each with the note "Installation - Steve Studzinski 12/28/2026". Set up on gusto.com in Michael's Chrome (the connector has no speed setting); checked afterwards, one payment each.
 - **CRM:** bills #37 (Mike) and #38 (Jeremy), category Crew pay, on job #82, marked paid 12-28 with each Gusto payment's id in `gusto_ref` and the matching `gusto_payments` rows linked, the way the 12-23 instant payments were closed. Gusto's API still read Unfunded for both; the daily sync updates the status and adds no second bill.
-- **Not settled:** Mike's pay note also gives him 10% of the job total on completion ($894.90 on $8,948.97). The $690 is entered as install pay, not as that commission, and no commission bill was made; Michael was told and hasn't said.
+- **Mike's commission (Michael: "$690 covers it"):** his pay note gives him 10% of the job total on completion ($894.90 on $8,948.97). The $690 covers it on this job, so no commission is owed and none was entered; bill #37's note says so. His pay note is unchanged.
+- **Still owed:** nothing.
 
 ## 2026-12-28 — the ad click id on every lead
 - **Asked (Michael):** "patch the live sites and deploy them", the live half of rulebook 59–60.

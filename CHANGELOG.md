@@ -8,7 +8,8 @@ Newest first. One entry per session that changed this repo: what changed, why, w
 - **Riley, paid:** $80 in Gusto to RAWDAWGS LLC dated 12-28, entered as a reimbursement (wages $0), submitted by Michael. CRM bill #39, category Reimbursement, no job, marked paid with the Gusto payment's id and its `gusto_payments` row linked.
 - **Automated payments, not changed to Instant:** Gusto doesn't allow it (`docs/crm.md` → Crew pay and Gusto). Michael Blair's is $6,250 monthly only, not the 1st and 15th; Mike's is $1,000 twice per month. Both next withdraw 12-30, payday 12-31.
 - **Our mistake:** looking for a speed option by paging through the editor of Mike's automated payment left it "Incomplete, Finish setup" in Gusto, where it had been active. Its amount, dates and memo are unchanged.
-- **Still owed:** Michael submits step 4 of Mike's schedule to turn it back on, or pays Mike with a one-time Instant payment instead, before the 12-30 withdrawal.
+- **Settled (Michael: "Keep them automated"):** no Instant. He submitted Mike's schedule again the same day; both automated payments read active in Gusto, next withdrawal 12-30.
+- **Still owed:** nothing.
 
 ## 2026-12-28 — Crew pay on Steve Studzinski's install: $690 to Mike Cornwell, $450 to Jeremy Hale, paid Instant
 - **Asked (Michael):** pay Mike Cornwell $690 for today's install, in Gusto and the CRM; then Jeremy Hale $350 for the same install, changed to $450 before it was submitted. He picked Instant for Mike; Jeremy's was set the same way.

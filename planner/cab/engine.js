@@ -361,7 +361,9 @@ export function newItem(key, over = {}, D = null) {
   const { group, label, key: _k, ...rest } = p;
   // a closet section takes the shop's closet depth
   if (rest.kind === 'closet' && rest.style !== 'pantry' && rest.support !== 'standards' && D?.shop && Number(D.shop.closetD) > 0) rest.d = Number(D.shop.closetD);
-  return { id: uid(), preset: key, x: null, ...rest, ...over };
+  const it={ id: uid(), preset: key, x: null, ...rest, ...over };
+  if(closetTopEligible(it,D)&&over.h==null)it.h=closetTopHeightOf(D)-elevOf(it,D);
+  return it;
 }
 
 /* Fill in anything missing so older saves keep opening as the engine grows. */
@@ -402,16 +404,48 @@ export const rowOf = (it) => {
 const fullHeight = (it) => it.kind === 'tall' || (it.kind === 'closet' && !(it.style === 'pantry' && (Number(it.h) || 0) <= 60)) || (it.kind === 'panel' && it.h > 60) || (it.kind === 'appliance' && ['stack', 'laundrycenter'].includes(it.appliance));
 export const construction = (it, D) => it.construction || D.construction || 'frameless';
 // Closet mounting is design-wide. Legacy designs retain their original elevations
-// until a mount is explicitly selected. Width, depth and panel height never change.
+// until a mount is explicitly selected. Changing mounting clearance preserves the measured top elevation.
 export const closetMountOf = D => D?.closetMount === 'wall' && projectOf(D)==='closet' ? 'wall' : 'floor';
 export const closetClearanceOf = D => Number.isFinite(Number(D?.closetClearance)) && Number(D.closetClearance)>=1 && Number(D.closetClearance)<=48 ? r16(Number(D.closetClearance)) : 12;
 export const mountedCloset = (it,D) => !!it && it.kind==='closet' && !openPantry(it) && projectOf(D)==='closet' && closetMountOf(D)==='wall';
+// Standard full-height closet sections share an absolute top elevation, not
+// a panel length. Specialty counter-height, open-standard and sloped units
+// keep their measured independent construction.
+export const closetTopEligible = (it,D) => projectOf(D)==='closet'&&it?.kind==='closet'&&!openPantry(it)&&!it.slope&&!(it.style==='pantry'&&Number(it.h)<=60);
+export const closetTopHeightOf = D => Number.isFinite(Number(D?.closetTopHeight))&&Number(D.closetTopHeight)>=1&&Number(D.closetTopHeight)<=240?r16(Number(D.closetTopHeight)):84;
+export const closetTopOf = (it,D) => r16(elevOf(it,D)+Number(it.h));
+function exactClosetTop(raw,lift){
+  const n=typeof raw==='number'?raw:parseDim(raw);
+  if(!Number.isFinite(n)||n>240||n<lift+1||Math.abs(n*16-Math.round(n*16))>1e-8)throw Error('Enter a top shelf height at least 1 inch above the section bottom, up to 240 inches, in 1/16-inch increments.');
+  return n;
+}
+export function setClosetItemTop(it,D,raw){
+  if(!closetTopEligible(it,D))throw Error('Select a standard closet section.');
+  it.h=r16(exactClosetTop(raw,elevOf(it,D))-elevOf(it,D));
+}
+export function setClosetTopHeight(D,raw,{apply=true}={}){
+  if(projectOf(D)!=='closet')throw Error('Choose a closet design first.');
+  const lift=closetMountOf(D)==='wall'?closetClearanceOf(D):0, top=exactClosetTop(raw,lift);
+  const items=D.walls.flatMap(w=>w.items).filter(it=>closetTopEligible(it,D));
+  if(apply){for(const it of items)exactClosetTop(top,elevOf(it,D));for(const it of items)setClosetItemTop(it,D,top);}
+  D.closetTopHeight=top;
+}
 export function setClosetMount(D,mount,clearance=closetClearanceOf(D)){
   if(projectOf(D)!=='closet'||!['floor','wall'].includes(mount))throw Error('Choose floor mount or wall mount for a closet.');
   const c=typeof clearance==='number'?clearance:parseDim(clearance);
   if(mount==='wall'&&(!Number.isFinite(c)||c<1||c>48||Math.abs(c*16-Math.round(c*16))>1e-8))throw Error('Enter floor clearance between 1 and 48 inches, in 1/16-inch increments.');
+  const next={...D,closetMount:mount,...(mount==='wall'?{closetClearance:c}:{})};
+  exactClosetTop(closetTopHeightOf(D),mount==='wall'?c:0);
+  const changes=[];
+  for(const w of D.walls)for(const it of w.items){
+    if(it.kind!=='closet'||openPantry(it))continue;
+    const top=closetTopOf(it,D),y=elevOf(it,next);
+    if(top-y<1)throw Error('Clearance is too high for an existing section. Lower the clearance or raise its top shelf first.');
+    changes.push([it,r16(top-y)]);
+  }
   D.closetMount=mount;
   if(mount==='wall')D.closetClearance=c;
+  for(const [it,h] of changes)it.h=h;
 }
 export function elevOf(it, D) {
   if(mountedCloset(it,D))return closetClearanceOf(D);

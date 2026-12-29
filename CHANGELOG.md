@@ -3,6 +3,9 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-29 — Adjustable top shelf at 84 inches above finished floor
+- Shared CMP source 7cc7205c05785b78247f8ea4a27ceae9c80c2b02. New standard closet sections default to an absolute 84-inch top shelf under either mount style. Adjust all sections or individually. Mount and clearance changes retain measured top heights; cut lengths account for clearance. Verified guest browser and mobile UI, 3D, and saved file geometry.
+
 ## 2026-12-29 — Floor or wall-mounted floating closet planner
 - Shared CMP engine and guest planner from 1f9917f6e5d05b91d2dfae637a94b2e1e18d27be: choose system type in Storage, adjust exact floor clearance, preserve measured sizes and shared panels, remove toe kicks from floating panel sections, and check ceiling clearance. Saved designs and PDFs include mount geometry; no CRM or routing change. Verified mobile and 3D flows.
 

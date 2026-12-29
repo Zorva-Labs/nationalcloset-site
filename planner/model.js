@@ -86,7 +86,7 @@ export function addUnit(D,wall,key,{at=null}={}) {
   return it;
 }
 export function editUnit(it,values,D) {
-  const w=measure(values.w,1,96,'Width'),h=measure(values.h,it.kind==='gap'?0:1,240,'Height'),d=measure(values.d,it.kind==='gap'?0:1,96,'Depth');
+  const w=measure(values.w,1,96,'Width'),h=values.top!==undefined&&E.closetTopEligible(it,D)?measure(values.top,E.elevOf(it,D)+1,240,'Top shelf above floor')-E.elevOf(it,D):measure(values.h,it.kind==='gap'?0:1,240,'Height'),d=measure(values.d,it.kind==='gap'?0:1,96,'Depth');
   const x=measure(values.x,0,600,'From left',true);
   const patch={w,h,d,x};
   if(values.elev!==undefined)patch.elev=measure(values.elev,0,240,'Height above floor',true);
@@ -143,6 +143,9 @@ export function importDesign(doc){
   const src=doc.design, D=E.blankDesign();
   D.project=doc.type==='closet'?'closet':'cabinet';
   D.ceiling=measure(src.ceiling,72,240,'Ceiling height');
+  // Install saved mount before restoring physical lengths; do not resize imported items.
+  if(doc.type==='closet'&&src.closetMount!==undefined)E.setClosetMount(D,src.closetMount,src.closetClearance??12);
+  if(doc.type==='closet'&&src.closetTopHeight!==undefined)E.setClosetTopHeight(D,src.closetTopHeight,{apply:false});
   D.walls=src.walls.map((v,i)=>{
     const kind=['wall','open','island'].includes(v.kind)?v.kind:'wall';
     const w=E.newWall(kind==='island'?'Island':String.fromCharCode(65+i),measure(v.length,12,600,'Wall length'),{kind});
@@ -176,7 +179,6 @@ export function importDesign(doc){
     look.floorColor=fl.colors.some(c=>c.key===src.look.floorColor)?src.look.floorColor:fl.colors[0].key;
     D.look=look;
   }
-  if(doc.type==='closet'&&src.closetMount!==undefined)E.setClosetMount(D,src.closetMount,src.closetClearance??12);
   if(typeof src.snapClosetRuns==='boolean')D.snapClosetRuns=src.snapClosetRuns;
   if(D.snapClosetRuns===true)D.shop.closetPanels='shared';
   if(typeof src.planRot==='number'&&Number.isFinite(src.planRot))D.planRot=((src.planRot%360)+360)%360;

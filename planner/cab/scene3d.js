@@ -5,7 +5,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { openPantry, noPosts, standardXs, pantryPosts, POST, layoutWall, wallFrames, at, fronts, closetParts, closetDoors, counterRuns, counterThick, construction, cornerLeg, cornerTurn, closetRunStarts, closetRightPanels, nextWall, supportParts, trimRuns, cornerReach, shelfCount, slideLen, drawerDepth, ceilingAt, ceilingLine, ceilingSpec, hasSink, sinkWidth, takesCounter, isCornerCab, cornerGeom, cornerFaces, cornerShape, legsOn, cornerToes, closetToe, floorBottom, openSides, slides, trackDepth, closetSlide, spiceRails, isSpice } from './engine.js';
-import { floorGrid, wallGrid, dimensions3d } from './measure-grid.js';
+import { dimensions3d } from './measure-grid.js';
 import { resolveLook, finishOf, counterOf, pullSpots, SINKS } from './looks.js';
 import { paintWood } from './wood.js';
 export { FINISHES, COUNTERS } from './looks.js';
@@ -103,8 +103,7 @@ export function createScene(host, { onPick } = {}) {
   measureOverlay.setAttribute('data-measure-3d','');measureOverlay.setAttribute('aria-label','Model measurements in inches');
   Object.assign(measureOverlay.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',display:'none',overflow:'hidden'});
   host.appendChild(measureOverlay);
-  const gridMaterial=new THREE.LineBasicMaterial({color:0x438377,transparent:true,opacity:.42,depthWrite:false});
-  let measuredDims=[];
+  let measuredDims=[],measurementMode=false;
 
 
   const scene = new THREE.Scene();
@@ -219,17 +218,20 @@ export function createScene(host, { onPick } = {}) {
     const priority=d=>(d.id===selected?10:0)+(d.type==='gap'||d.type==='clearance'?3:d.type==='width'?2:1);const sorted=[...measuredDims].sort((a,b)=>priority(b)-priority(a));
     for(const d of sorted){
       const center=d.a.map((v,i)=>(v+d.b[i])/2);
-      if((camera.position.x-center[0])*d.normal[0]+(camera.position.z-center[2])*d.normal[1]<=0)continue;
-      const a=project(d.a),b=project(d.b);if(!valid(a)||!valid(b))continue;
-      const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(l<2)continue;
-      const nx=-dy/l,ny=dx/l,x=(a[0]+b[0])/2+nx*12,y=(a[1]+b[1])/2+ny*12;
-      let ly=y;const width=Math.max(28,d.label.length*6.7),overlaps=(xx,yy)=>used.some(q=>Math.abs(q.x-xx)<(q.w+width)/2+3&&Math.abs(q.y-yy)<15);
-      if(overlaps(x,ly))ly+=17;
-      if(overlaps(x,ly))ly-=34;
-      if(overlaps(x,ly)||ly<8||ly>h-8)continue;
-      used.push({x,y:ly,w:width});
+      if(!d.always&&(camera.position.x-center[0])*d.normal[0]+(camera.position.z-center[2])*d.normal[1]<=0)continue;
+      const a=project(d.a),b=project(d.b);if(a[2]<=-1||a[2]>=1||b[2]<=-1||b[2]>=1||(!valid(a)&&!valid(b)))continue;
+      const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.max(1,Math.hypot(dx,dy));
+      const nx=-dy/l,ny=dx/l,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+      const width=Math.max(28,d.label.length*6.4),clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+      const origin=[clamp(mx+nx*12,width/2+3,w-width/2-3),clamp(my+ny*12,10,h-10)],placements=[origin];
+      for(let r=17;r<Math.max(w,h);r+=17)for(const [ox,oy] of [[0,r],[0,-r],[r,0],[-r,0],[r,r],[-r,r],[r,-r],[-r,-r]]){
+        const x=origin[0]+ox,y=origin[1]+oy;if(x>width/2+3&&x<w-width/2-3&&y>9&&y<h-9)placements.push([x,y]);
+      }
+      const empty=([x,y])=>!used.some(q=>Math.abs(q.x-x)<(q.w+width)/2+3&&Math.abs(q.y-y)<15);
+      const [x,ly]=placements.find(empty)||origin;used.push({x,y:ly,w:width});
       const tick=p=>`<line x1="${f(p[0]-nx*4)}" y1="${f(p[1]-ny*4)}" x2="${f(p[0]+nx*4)}" y2="${f(p[1]+ny*4)}"/>`;
-      html.push(`<g fill="none" stroke="#176b60" stroke-width="1.3"><line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>${tick(a)}${tick(b)}</g><text x="${f(x)}" y="${f(ly)}" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="Arial,sans-serif" font-weight="700" fill="#12594f" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${d.label}</text>`);
+      const leader=Math.hypot(x-mx,ly-my)>22?`<line x1="${f(mx)}" y1="${f(my)}" x2="${f(x)}" y2="${f(ly)}" stroke-dasharray="2 2" opacity=".65"/>`:'';
+      html.push(`<g fill="none" stroke="#176b60" stroke-width="1.3"><line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>${tick(a)}${tick(b)}${leader}</g><text x="${f(x)}" y="${f(ly)}" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="Arial,sans-serif" font-weight="700" fill="#12594f" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${d.label}</text>`);
     }
     measureOverlay.innerHTML=html.join('');
   }
@@ -892,6 +894,7 @@ export function createScene(host, { onPick } = {}) {
   }
 
   function build(D, { sel, grid=false } = {}) {
+    const turnOn=grid&&!measurementMode;measurementMode=grid;
     if (!fixedSize) resize();
     scene.remove(root); root.traverse((o) => o.geometry?.dispose()); root = new THREE.Group(); scene.add(root);
     pickables = []; wallPickables=[];movers = []; rnd = rng(7);
@@ -1026,6 +1029,7 @@ export function createScene(host, { onPick } = {}) {
       for (const c of counterRuns(lay, D, w)) counterTop(f, c, lay, c.mat ? { ...MC, ctop: counterMat(c.mat) } : MC, L, skip);
       for (const q of lay) { const g = sinkCorner(q, w); if (g) cornerCounter(g, q, D, q.it.ctop ? { ...MC, ctop: counterMat(q.it.ctop) } : MC, L); }
       const tr = trimRuns(w, D), TM = L.keys.trim === 'match' ? finishMat(L.keys.finish) : mat(L.trim.color, { rough: 0.45 });
+      for(const b of tr.cabBase)molding(f,b.x0,b.x1,Math.max(0,b.d-.625),0,'base',b.h,TM);
       for (const b of tr.base) molding(f, b.x0, b.x1, 0, 0, 'base', b.h, TM);
       for (const c of tr.crown) {
         const q = ceilingLine(w, D, c.x0, c.x1);
@@ -1038,7 +1042,7 @@ export function createScene(host, { onPick } = {}) {
           onWall(f, g, TM, P(f, (xa + xb) / 2, c.h * 0.35, (ha + hb) / 2 - c.h / 2));
         }
       }
-      for (const c of tr.cabCrown) molding(f, c.x0 - 0.75, c.x1 + 0.75, c.d, c.top, 'cab', c.h, TM);
+      for (const c of tr.cabCrown) molding(f, Math.max(0,c.x0 - 0.75), Math.min(Number(w.length)||c.x1,c.x1 + 0.75), c.d, c.top, 'cab', c.h, TM);
       for (const p of lay) {
         const it = p.it; if (it.kind === 'gap' || p.w <= 0) continue;
         const isSel = sel === it.id, fk = it.finish || L.keys.finish;
@@ -1383,12 +1387,7 @@ export function createScene(host, { onPick } = {}) {
     }
     selected = sel;
     measuredDims=grid?dimensions3d(D,sel):[];
-    if(grid){
-      const segs=[...floorGrid(D).lines];
-      for(const w of D.walls)if(w.kind==='wall'&&!w.doorway)segs.push(...wallGrid(w,D,frames.get(w.id)));
-      const geom=new THREE.BufferGeometry().setFromPoints(segs.flatMap(([a,b])=>[new THREE.Vector3(...a),new THREE.Vector3(...b)]));
-      const lines=new THREE.LineSegments(geom,gridMaterial);lines.name='Measured 12-inch grid';root.add(lines);
-    }
+    if(turnOn)fit();
     doorT = Number(S.doorT) || 0.75;
     doorStops(D, frames);
     settleDoors();
@@ -1405,7 +1404,7 @@ export function createScene(host, { onPick } = {}) {
     // back off until the room's bounding sphere fits the narrower of the two fields of view
     const radius = Math.max(48, Math.hypot(size.x, size.y, size.z) / 2);
     const vf = THREE.MathUtils.degToRad(camera.fov), hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
-    const dist = (radius / Math.sin(Math.min(vf, hf) / 2)) * 0.78;
+    const dist = (radius / Math.sin(Math.min(vf, hf) / 2)) * (measurementMode?0.98:0.78);
     const v = new THREE.Vector3(dir[0], 0.8, dir[1]).normalize();
     controls.target.set(c.x, Math.min(40, size.y / 2), c.z);
     camera.position.set(c.x + v.x * dist, controls.target.y + v.y * dist, c.z + v.z * dist);
@@ -1432,7 +1431,7 @@ export function createScene(host, { onPick } = {}) {
     dropTarget, build, fit: (look) => { fit(look); }, setOpen, frontsOf,
     png: () => { paint(); return renderer.domElement.toDataURL('image/png'); },
     size: (w, h) => { fixedSize = true; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); },
-    dispose: () => { ro.disconnect(); controls.dispose(); for (const t of texCache.values()) t.dispose(); for (const m of matCache.values()) m.dispose(); gridMaterial.dispose();renderer.dispose(); host.innerHTML = '';  },
+    dispose: () => { ro.disconnect(); controls.dispose(); for (const t of texCache.values()) t.dispose(); for (const m of matCache.values()) m.dispose(); renderer.dispose(); host.innerHTML = '';  },
     get selected() { return selected; },
   };
 }

@@ -3,7 +3,7 @@
    1/2" = 1'-0"), so text and tags come out the same size on paper at any
    scale. Line weights don't scale (vector-effect), so they print crisp. */
 import { openPantry, noPosts, standardXs, pantryPosts, POST, closetSlide, slides, spiceRails, cornerToes, hasSink, sinkWidth, layoutWall, numberItems, wallFrames, at, planRect, fronts, closetParts, closetDoors, counterRuns, rowOf, frac, feet, code, APPLIANCES, cornerLeg, cornerIn, cornerInEnd, cornerTurn, closetRunStarts, closetRightPanels, nextWall, BUILT_IN, supportParts, trimRuns, planQuad, cornerAngle, cornerReach, closingCorner, clearances, ceilingAt, ceilingLine, ceilingSpec, ceilingTop, isCornerCab, cornerGeom, cornerFaces, legsOn, takesCounter, closetToe, toeHeight } from './engine.js';
-import { wallMeasurements, floorGrid, wallGrid, dimensions3d, cornerClearances, inchLabel } from './measure-grid.js';
+import { wallMeasurements, dimensions3d, cornerClearances, opposingClearances, inchLabel } from './measure-grid.js';
 import { resolveLook, pullSpots, counterOf } from './looks.js';
 /* A countertop of its own in wood (butcher block): drawn in a wood tone, its strips along the run in plan. */
 const woodTop = (mat) => !!(mat && counterOf(mat).wood);
@@ -120,26 +120,26 @@ function mgDim(a,b,label,k,offset=0){
   const nx=-dy/len,ny=dx/len;const c=[(a[0]+b[0])/2+nx*offset,(a[1]+b[1])/2+ny*offset],tk=.035*k;
   return mgLine(a,b,'mg-dim')+mgLine([a[0]-nx*tk,a[1]-ny*tk],[a[0]+nx*tk,a[1]+ny*tk],'mg-dim')+mgLine([b[0]-nx*tk,b[1]-ny*tk],[b[0]+nx*tk,b[1]+ny*tk],'mg-dim')+`<text class="mg-txt" x="${n(c[0])}" y="${n(c[1])}" font-size="${n(.105*k)}">${e(label)}</text>`;
 }
-const mgWrap=(lines,labels)=>`<g class="measurement-grid" aria-label="Measured grid in inches">${lines}${labels}</g>`;
+const mgWrap=(lines,labels)=>`<g class="measurement-grid" aria-label="Measured dimensions in inches">${lines}${labels}</g>`;
 function gridElevation(D,w,C,k,sel){
   const Y=z=>C-z,f=wallFrames(D).get(w.id),{units,gaps,length}=wallMeasurements(w,D);
   if(!f)return '';
   const project=v=>[(v[0]-f.p[0])*f.u[0]+(v[2]-f.p[1])*f.u[1],Y(v[1])];
-  let lines=wallGrid(w,D,f).map(([a,b])=>mgLine(project(a),project(b))).join(''),labels='';
+  let lines='',labels='';
   for(const p of units){
     const mid=p.x+p.w/2,y=Y(p.top),bottom=Y(p.bottom);
-    labels+=mgDim([p.x,y+1.3],[p.x+p.w,y+1.3],inchLabel(p.w)+' W',k,2);
+    labels+=mgDim([p.x,y+1.3],[p.x+p.w,y+1.3],inchLabel(p.w)+' W × '+inchLabel(p.d)+' D',k,2);
     if(p.bridge){labels+=`<text class="mg-txt" x="${n(mid)}" y="${n(y-2)}" font-size="${n(.105*k)}">Top ${e(inchLabel(p.top))}</text>`;continue;}
     labels+=mgDim([p.x+Math.min(2,p.w/4),y],[p.x+Math.min(2,p.w/4),bottom],inchLabel(p.h)+' H',k,4);
-    if(p.above>0.01&&w.kind!=='island')labels+=mgDim([mid,Y(p.ceiling)],[mid,y],inchLabel(p.above)+' ceiling',k,0);
-    if(p.y>0.01)labels+=mgDim([mid,bottom],[mid,Y(0)],inchLabel(p.y)+' floor',k,0);
+    if(p.clearAbove>0.01&&w.kind!=='island')labels+=mgDim([mid,Y(p.aboveBoundary)],[mid,y],inchLabel(p.clearAbove)+(Math.abs(p.aboveBoundary-p.ceiling)<.01?' to ceiling':' above'),k,0);
+    if(p.clearBelow>0.01)labels+=mgDim([mid,bottom],[mid,Y(p.belowBoundary)],inchLabel(p.clearBelow)+(p.belowBoundary<.01?' from floor':' below'),k,0);
   }
   if(units.length)for(const g of gaps)labels+=mgDim([g.from,C-2],[g.to,C-2],inchLabel(g.width)+(g.wallEnd?' to wall':' gap'),k,g.width<3?-4:-2);
   return mgWrap(lines,labels);
 }
 function gridPlan(D,k,sel){
-  const project=v=>[v[0],v[2]],floor=floorGrid(D),frames=wallFrames(D);
-  let lines=floor.lines.map(([a,b])=>mgLine(project(a),project(b))).join(''),labels='';
+  const frames=wallFrames(D);
+  let lines='',labels='';
   for(const w of D.walls){
     if(w.kind==='open'||w.doorway)continue;const f=frames.get(w.id);if(!f)continue;
     const {units,gaps}=wallMeasurements(w,D),depth=Math.max(4,...units.filter(p=>!p.bridge).map(p=>p.d)), q=(x,t)=>at(f,x,t);
@@ -150,6 +150,7 @@ function gridPlan(D,k,sel){
     if(units.length)for(const g of gaps)labels+=mgDim(q(g.from,depth+4),q(g.to,depth+4),inchLabel(g.width)+(g.wallEnd?' to wall':' gap'),k,2);
   }
   for(const c of cornerClearances(D)){const f=frames.get(c.wall.id);labels+=mgDim(at(f,c.from,c.depth),at(f,c.to,c.depth),inchLabel(c.width)+' clear',k,2);}
+  for(const c of opposingClearances(D))labels+=mgDim(c.from,c.to,inchLabel(c.width)+' aisle',k,2);
   return mgWrap(lines,labels);
 }
 /* ---- elevation ----------------------------------------------------------------- */
@@ -216,12 +217,13 @@ export function elevation(D, wall, { k = 24, sel = null, dims = 'full', grid = f
   // the legs of corner pieces turning onto this wall, from the wall before (at its start) or the wall after (at its end)
   for (const c of legsOn(wall, D)) body.push(isCornerCab(c.p.it) ? cornerElevation(c.p, cornerGeom(c.wall, c.p, D, frames), fv, D, { Y, k, look, sel: sel === c.p.it.id }) : legElevation(c, D, { Y, sel: sel === c.p.it.id }));
   s += body.join('');
+  for(const b of tr.cabBase)s+=`<rect class="trim" x="${n(b.x0)}" y="${n(Y(b.h))}" width="${n(b.x1-b.x0)}" height="${n(b.h)}"/><line class="thin" x1="${n(b.x0)}" y1="${n(Y(b.h-.5))}" x2="${n(b.x1)}" y2="${n(Y(b.h-.5))}"/>`;
   for (const p of lay.filter((q) => q.top)) {
     const lo = p.y + p.h;
     s += `<g data-id="${p.it.id}"${sel === p.it.id ? ' class="sel"' : ''}><polygon class="ob" points="${pts([[p.x, Y(lo)], [p.x + p.w, Y(lo)], ...[...p.top].reverse().map(([x, h]) => [x, Y(h)])])}"/><line class="thin" x1="${n(p.x + 1)}" y1="${n(Y(lo) - 0.6)}" x2="${n(p.x + p.w - 1)}" y2="${n(Y(lo) - 0.6)}"/></g>`;
   }
   for (const c of counters) s += `<rect class="ctop${woodTop(c.mat) ? ' bb' : ''}" x="${n(c.x0)}" y="${n(Y(c.top + c.t))}" width="${n(c.x1 - c.x0)}" height="${n(c.t)}"/>`;
-  for (const c of tr.cabCrown) s += `<polygon class="trim" points="${pts([[c.x0 - 1, Y(c.top + c.h)], [c.x1 + 1, Y(c.top + c.h)], [c.x1, Y(c.top)], [c.x0, Y(c.top)]])}"/><line class="thin" x1="${n(c.x0 - 0.5)}" y1="${n(Y(c.top + c.h * 0.55))}" x2="${n(c.x1 + 0.5)}" y2="${n(Y(c.top + c.h * 0.55))}"/>`;
+  for (const c of tr.cabCrown) s += `<polygon class="trim" points="${pts([[Math.max(0,c.x0 - 1), Y(c.top + c.h)], [Math.min(len,c.x1 + 1), Y(c.top + c.h)], [c.x1, Y(c.top)], [c.x0, Y(c.top)]])}"/><line class="thin" x1="${n(c.x0 - 0.5)}" y1="${n(Y(c.top + c.h * 0.55))}" x2="${n(c.x1 + 0.5)}" y2="${n(Y(c.top + c.h * 0.55))}"/>`;
   s += lay.filter((p) => p.it.kind !== 'gap').map((p) => {
     const num = tags.get(p.it.id); if (!num) return '';
     const cy = p.it.kind === 'appliance' ? p.y + p.h - 0.16 * k : p.row !== 'lower' ? p.y + p.h / 2 : p.it.kind === 'closet' ? p.y + p.h - 0.35 * k : p.y + Math.min(p.h, 36) * 0.55;
@@ -901,7 +903,7 @@ export function view3d(D, { k = 24, sel = null, turn = null, grid = false } = {}
   }
   if(grid){
     const project=v=>P(v[0],v[2],v[1]);
-    const lines=floorGrid(D).lines.map(([a,b])=>mgLine(project(a),project(b))).join('');
+    const lines='';
     const labels=dimensions3d(D,sel).map(d=>mgDim(project(d.a),project(d.b),d.label,k,1.5)).join('');
     s+=mgWrap(lines,labels);
   }

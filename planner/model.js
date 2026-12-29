@@ -155,14 +155,18 @@ export function importDesign(doc){
     if(!Array.isArray(v.items)||v.items.length>40||!Array.isArray(v.openings)||v.openings.length>30||!Array.isArray(v.obstacles)||v.obstacles.length>30)throw Error('Invalid or oversized design file.');
     for(const o of v.openings)w.openings.push(opening(w,{...o,hinge:o.hinge},D.ceiling));
     for(const o of v.obstacles)w.obstacles.push(obstacle(w,o,D.ceiling));
+    const sourceIds=new Map(), upperLinks=[];
     for(const item of v.items){
       if(!catalog.has(item.preset))throw Error('Unknown storage type in file.');
       const it=E.newItem(item.preset,{},D);
       editUnit(it,Object.fromEntries(['w','h','d','x','elev','leg','shelves','drawers'].filter(k=>item[k]!==undefined&&item[k]!==null).map(k=>[k,item[k]])),D);
       if(item.hand==='left'||item.hand==='right')it.hand=item.hand;
       if(doc.type==='closet'&&it.style==='bridge'&&['left','right'].includes(item.cornerBridge)){it.cornerBridge=item.cornerBridge;if(item.cornerBridgePair===true)it.cornerBridgePair=true;}
+      if(typeof item.id==='string')sourceIds.set(item.id,it.id);
+      if(it.stack&&typeof item.upperFor==='string')upperLinks.push([it,item.upperFor]);
       w.items.push(it);
     }
+    for(const [it,oldId] of upperLinks){if(!sourceIds.has(oldId))throw Error('Attached upper is missing its original section.');it.upperFor=sourceIds.get(oldId);it.auto=false;}
     return w;
   });
   const standard=SHAPES[doc.shape];
@@ -174,9 +178,14 @@ export function importDesign(doc){
     if(doc.shape==='reach'&&chain[0].length!==chain[2].length)throw Error('Reach-in side walls do not match.');
     if(chain.some((w,i)=>w.kind!==(standard.open?.includes(i)?'open':'wall')))throw Error('Invalid open wall.');
   }
+  if(src.trim&&typeof src.trim==='object'){
+    for(const k of ['baseboard','cabBase'])if(typeof src.trim[k]==='boolean')D.trim[k]=src.trim[k];
+    if(E.CROWNS.some(([k])=>k===src.trim.crown))D.trim.crown=src.trim.crown;
+    for(const k of ['baseH','cabCrownH','crownH'])if(src.trim[k]!==undefined)D.trim[k]=measure(src.trim[k],1,12,'Molding height');
+  }
   if(src.look&&typeof src.look==='object'){
     const look=L.lookOf(D);
-    for(const [k,list] of Object.entries({finish:L.FINISHES,door:L.DOORS,pullColor:L.METALS,wall:L.WALLS,floor:L.FLOORS,counter:L.COUNTERS}))if(list.some(p=>p.key===src.look[k]))look[k]=src.look[k];
+    for(const [k,list] of Object.entries({finish:L.FINISHES,door:L.DOORS,pullColor:L.METALS,wall:L.WALLS,floor:L.FLOORS,counter:L.COUNTERS,trim:L.TRIMS}))if(list.some(p=>p.key===src.look[k]))look[k]=src.look[k];
     const fl=L.FLOORS.find(x=>x.key===look.floor);
     look.floorColor=fl.colors.some(c=>c.key===src.look.floorColor)?src.look.floorColor:fl.colors[0].key;
     D.look=look;

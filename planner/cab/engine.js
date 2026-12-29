@@ -260,7 +260,7 @@ export function standardXs(span) {
   return Array.from({ length: k }, (_, i) => r16(3 + (i * (span - 6)) / (k - 1)));
 }
 /* Baseboard and crown. Heights are the trim's face. */
-export const TRIM_DEFAULTS = { baseboard: false, baseH: 5.25, crown: 'none', crownH: 4.5, cabCrownH: 3 };
+export const TRIM_DEFAULTS = { baseboard: false, cabBase:false, baseH: 5.25, crown: 'none', crownH: 4.5, cabCrownH: 3 };
 export const CROWNS = [['none', 'None'], ['ceiling', 'At the ceiling'], ['cabinets', 'On top of the cabinets'], ['both', 'Ceiling and cabinets']];
 /* Appliances built into a cabinet: the opening's label on the drawings. */
 export const BUILT_IN = { oven: 'Oven', micro: 'Microwave', coffee: 'Coffee maker', warming: 'Warming drawer', microdrawer: 'Microwave drawer' };
@@ -691,7 +691,7 @@ export function snapClosetRun(wall,D,{item=null,at=null,enable=false}={}){
    turning onto the wall, and the cabinets round an inside corner with their door. */
 const typedX = (it) => !(it.x === null || it.x === undefined || it.x === '');
 const cornerPiece = (it) => (it.kind === 'closet' && it.style === 'corner') || isCornerCab(it);
-const rowRun = (wall, row, D) => layoutWall(wall, D).filter((p) => p.row === row&&!p.it.cornerBridge).sort((a, b) => a.x - b.x);
+const rowRun = (wall, row, D) => layoutWall(wall, D).filter((p) => p.row === row&&!p.it.cornerBridge&&!p.it.upperFor).sort((a, b) => a.x - b.x);
 const tallSpans = (wall, row, D) => (row === 'lower' ? [] : layoutWall(wall, D).filter((p) => p.row === 'lower' && fullHeight(p.it)).map((p) => [p.x, p.x + p.w]));
 /* Where a row can start and end. packed: where a blank From left starts; taken: another wall's run is in the left corner. d: the depth of what's being fitted. */
 function rowBounds(wall, row, D, d = 0) {
@@ -778,7 +778,7 @@ export function closeGaps(wall, row, D) {
   const stays = run.filter((q) => q.it.kind !== 'gap'), removed = run.length - stays.length;
   const order = stays.filter((q) => !cornerPiece(q.it));
   wall.items = wall.items.filter((it) => !(it.kind === 'gap' && rowOf(it) === row));
-  const slots = wall.items.map((it, i) => (rowOf(it) === row && !cornerPiece(it) && !it.cornerBridge ? i : -1)).filter((i) => i >= 0);
+  const slots = wall.items.map((it, i) => (rowOf(it) === row && !cornerPiece(it) && !it.cornerBridge && !it.upperFor ? i : -1)).filter((i) => i >= 0);
   slots.forEach((i, k) => { wall.items[i] = order[k].it; });
   order.forEach((q, k) => { if (k === 0 && taken) q.it.x = q.x; else q.it.x = null; });
   const moved = rowRun(wall, row, D).filter((q) => Math.abs(q.x - before.get(q.it)) > 0.01).length;
@@ -1924,7 +1924,63 @@ function cornerBridgeCandidates(D){
   }
   return out;
 }
+/* Upper cabinets, linked to one measured straight section. Width, position,
+   depth and available height come from the actual geometry and crown allowance.
+   Unlocking this link creates an ordinary, independently editable upper. */
+const upperSource=p=>p&&!p.top&&!p.it.slope&&!p.it.upperFor&&!isCornerCab(p.it)&&(
+  p.it.kind==='closet'&&!['corner','bridge'].includes(p.it.style)&&!openPantry(p.it)||
+  p.it.kind==='tall'||(p.it.kind==='wall'&&p.row==='upper'&&!['mirror','supports','spice'].includes(p.it.style)));
+export function quickUpperSpec(w,D,p){
+  if(!w||w.kind!=='wall'||w.doorway||!upperSource(p)||p.w<8||p.d<4)return null;
+  const elev=r16(p.y+p.h),available=ceilingOver(w,D,p.x,p.x+p.w,p.d)-crownDrop(D)-elev;
+  const h=Math.floor(Math.min(48,available)*16+1e-8)/16;
+  if(h<6)return null;
+  return {x:r16(p.x),w:r16(p.w),d:r16(p.d),elev,h,auto:false,upperFor:p.it.id};
+}
+export function upperSourceCount(w,D,only=null){
+  if(!w||w.kind!=='wall')return 0;
+  return layoutWall(w,D).filter(p=>upperSource(p)&&(!only||p.it.id===only)&&!w.items.some(it=>it.upperFor===p.it.id)).length;
+}
+export function syncQuickUppers(D){
+  for(const w of D.walls){
+    const lay=layoutWall(w,D);
+    for(const it of w.items.filter(it=>it.upperFor)){
+      const spec=quickUpperSpec(w,D,lay.find(p=>p.it.id===it.upperFor));
+      if(spec)Object.assign(it,spec);
+    }
+  }
+}
+export function addQuickUppers(w,D,{only=null,style='doors'}={}){
+  if(!['doors','open','glass'].includes(style))throw Error('Choose doors, open shelving or glass doors.');
+  if(!w||w.kind!=='wall'||w.doorway)throw Error('Choose a solid wall first.');
+  const sources=layoutWall(w,D).filter(p=>upperSource(p)&&(!only||p.it.id===only)&&!w.items.some(it=>it.upperFor===p.it.id));
+  if(!sources.length)throw Error('Select a straight closet section or wall cabinet without an upper first.');
+  const added=[];let skipped=0;
+  for(const p of sources){
+    const spec=quickUpperSpec(w,D,p);
+    if(!spec||w.items.length>=40){skipped++;continue;}
+    const trial=cloneFit(D),tw=trial.walls.find(x=>x.id===w.id),it=newItem('stack-'+style,{...spec},D);
+    tw.items.push(cloneFit(it));syncQuickUppers(trial);
+    if(closetPlacementError(D,trial,{anyProject:true})){skipped++;continue;}
+    w.items.push(it);added.push(it);
+  }
+  if(!added.length)throw Error('No upper fits. Allow at least 6″ between the section top and the ceiling or crown, and check openings and obstructions.');
+  return {added,skipped};
+}
+export function setQuickTrim(D,key,raw){
+  let v=raw;
+  if(['baseboard','cabBase'].includes(key))v=!!raw;
+  else if(key==='crown'){if(!CROWNS.some(([k])=>k===raw))throw Error('Choose a crown location.');}
+  else if(['baseH','crownH','cabCrownH'].includes(key)){
+    v=typeof raw==='number'?raw:parseDim(raw);
+    if(!Number.isFinite(v)||v<1||v>12||Math.abs(v*16-Math.round(v*16))>1e-8)throw Error('Enter a molding height from 1 to 12 inches in exact 1/16-inch increments.');
+  }else throw Error('Unknown molding option.');
+  const t=cloneFit(D);t.trim={...TRIM_DEFAULTS,...t.trim,[key]:v};syncQuickUppers(t);
+  const error=closetPlacementError(D,t,{anyProject:true});if(error)throw Error(error);
+  D.trim=t.trim;syncQuickUppers(D);return v;
+}
 export function syncCornerBridges(D){
+  syncQuickUppers(D);
   const choices=cornerBridgeCandidates(D);
   for(const w of D.walls)for(const it of w.items.filter(it=>it.cornerBridge)){
     const c=choices.find(o=>o.wall===w&&o.hand===it.cornerBridge);
@@ -1982,9 +2038,9 @@ export function cornerBridgeQuestions(D){
   }
   return out;
 }
-export function closetPlacementConflicts(D){
+export function closetPlacementConflicts(D,{anyProject=false}={}){
   const out=new Map();
-  if(!D||projectOf(D)!=='closet')return out;
+  if(!D||(!anyProject&&projectOf(D)!=='closet'))return out;
   const frames=wallFrames(D),boxes=[],eps=0.01;
   const overlap=(a,b,c,d)=>Math.min(b,d)-Math.max(a,c);
   const add=(key,amount,wallIds,text,ids=[])=>{if(amount>eps&&(out.get(key)?.amount||0)<amount)out.set(key,{amount,wallIds,text,ids});};
@@ -2014,7 +2070,7 @@ export function closetPlacementConflicts(D){
     const amount=quadHit(a.r,b.r),ids=[a.it.id,b.it.id].sort();
     add('pair:'+ids.join(':'),amount,[a.home.id,b.home.id,a.w.id,b.w.id],`Wall ${a.w.name}${a.w.id===b.w.id?'':' / '+b.w.name}: sections would collide. Make one narrower or choose another spot.`,ids);
   }
-  for(const w of D.walls){
+  if(projectOf(D)==='closet')for(const w of D.walls){
     const nw=roundNext(D,w),c=cornerAfter(D,w);
     if(!nw||w.kind!=='wall'||nw.kind!=='wall'||w.doorway||nw.doorway||c.side==='left'||c.angle>150)continue;
     const as=boxes.filter(a=>a.home===w&&a.w===w&&ordinaryCloset(a.it)),bs=boxes.filter(b=>b.home===nw&&b.w===nw&&ordinaryCloset(b.it));
@@ -2027,6 +2083,14 @@ export function closetPlacementConflicts(D){
     const match=cornerBridgeCandidates(D).find(o=>o.wall===w&&o.hand===it.cornerBridge);
     if(!match||!!it.cornerBridgePair!==match.paired||(match.paired&&!((it.cornerBridge==='right'?match.b:match.a).items.some(q=>q.cornerBridgePair&&q.cornerBridge===(it.cornerBridge==='right'?'left':'right'))))||['x','w','d','h'].some(k=>Math.abs(Number(it[k])-Number(match[k]))>eps))add('bridge-fit:'+it.id,1,[w.id],`Wall ${w.name}: remove the corner bridge shelf before changing this corner to an unsupported layout.`,[it.id]);
   }
+  for(const w of D.walls){
+    const lay=layoutWall(w,D);
+    for(const it of w.items.filter(it=>it.upperFor)){
+      const spec=quickUpperSpec(w,D,lay.find(p=>p.it.id===it.upperFor));
+      if(!spec||['w','h','d','elev','x'].some(k=>Math.abs(Number(it[k])-Number(spec[k]))>eps))
+        add('upper-fit:'+it.id,1,[w.id],`Wall ${w.name}: an attached upper no longer fits above its section. Remove it or unlock its dimensions first; at least 6″ must remain below the ceiling or crown.`,[it.id]);
+    }
+  }
   // A deep section must not hit a different actual wall (including an opposing
   // wall). The face of the wall is t=0; its material lies outside the room.
   for(const a of boxes)for(const w of D.walls){
@@ -2037,8 +2101,8 @@ export function closetPlacementConflicts(D){
   }
   return out;
 }
-export function closetPlacementError(before,after){
-  const old=before instanceof Map?before:closetPlacementConflicts(before),now=closetPlacementConflicts(after);
+export function closetPlacementError(before,after,opts={}){
+  const old=before instanceof Map?before:closetPlacementConflicts(before,opts),now=closetPlacementConflicts(after,opts);
   return [...now].find(([k,v])=>v.amount>(old.get(k)?.amount||0)+0.01)?.[1]?.text||'';
 }
 const cloneFit = D=>JSON.parse(JSON.stringify(D));
@@ -2300,7 +2364,7 @@ export function warnings(D) {
     const cb = lb.filter((q) => q.row === 'lower' && q.it.kind !== 'gap').sort((x, y) => x.x - y.x)[0];
     if (projectOf(D)!=='closet' && ca && cb && ca.it.kind === 'closet' && cb.it.kind === 'closet' && !cornerLeg(w, ca, D) && !cornerLeg(nw, cb, D) && ca.x + ca.w < len - 2 && cb.x > 2) once(`e${w.id}`, { wall: w.id, level: 'info', text: `The closet corner of wall ${w.name} and wall ${nw.name} is empty (${frac(len - ca.x - ca.w, { mark: true })} × ${frac(cb.x, { mark: true })}). To use it, add L corner shelves or a bridge shelf across the top to either wall, and pick which corner it turns.` });
   }
-  if(projectOf(D)==='closet')for(const [key,v] of closetPlacementConflicts(D))if(key.startsWith('corner-clear:')||key.startsWith('bridge-fit:'))out.push({wall:v.wallIds[0],level:'err',text:v.text});
+  if(projectOf(D)==='closet'||D.walls.some(w=>w.items.some(it=>it.upperFor)))for(const [key,v] of closetPlacementConflicts(D,{anyProject:true}))if(key.startsWith('corner-clear:')||key.startsWith('bridge-fit:')||key.startsWith('upper-fit:'))out.push({wall:v.wallIds[0],level:'err',text:v.text});
   return out;
 }
 const sq = (a) => a.reduce((s, p) => s + (p.qty * (p.area ?? p.w * p.l * (p.tri ? 0.5 : 1))) / 144, 0);
@@ -2755,15 +2819,23 @@ function minus(len, cuts) {
 }
 /* Baseboard along a wall where nothing stands on the floor; crown at the ceiling where no cabinet reaches it, and on top of the cabinet runs that stop short of it. */
 export function trimRuns(wall, D) {
-  const T = trimOf(D), out = { base: [], crown: [], cabCrown: [] };
+  const T = trimOf(D), out = { base: [], cabBase:[], crown: [], cabCrown: [] };
   const lay = layoutWall(wall, D), len = Number(wall.length) || 0;
   const ceilOf = (p) => ceilingOver(wall, D, p.x, p.x + p.w);
   if (wall.kind === 'wall' && T.baseboard) {
-    const cuts = lay.filter((p) => p.it.kind !== 'gap' && p.y < 1 && p.row === 'lower').map((p) => [p.x, p.x + p.w]);
-    for (const [c, end] of [[cornerIn(wall, D), false], [cornerInEnd(wall, D), true]]) if (c && c.p.y < 1) cuts.push(end ? [c.turn.s0, len] : [0, c.leg]);
+    const cuts = lay.filter((p) => p.it.kind !== 'gap' && p.it.style!=='bridge' && p.y < 1 && p.row === 'lower').map((p) => [p.x, p.x + p.w]);
+    for (const [c, end] of [[cornerIn(wall, D), false], [cornerInEnd(wall, D), true]]) if (c && c.p.y < 1 && c.p.it.style!=='bridge') cuts.push(end ? [c.turn.s0, len] : [0, c.leg]);
     for (const o of wall.openings || []) if (o.type !== 'window') cuts.push([Number(o.from) || 0, (Number(o.from) || 0) + (Number(o.width) || 0)]);
     for (const o of wall.obstacles || []) if (['fireplace', 'chase'].includes(o.type) && (Number(o.elev) || 0) < 1) cuts.push([Number(o.from) || 0, (Number(o.from) || 0) + (Number(o.width) || 0)]);
     out.base = minus(len, cuts).map(([a, b]) => ({ x0: a, x1: b, h: T.baseH }));
+  }
+  if(T.cabBase){
+    const bases=lay.filter(p=>p.row==='lower'&&p.y<0.01&&p.it.style!=='bridge'&&p.it.style!=='corner'&&!isCornerCab(p.it)&&['closet','base','tall'].includes(p.it.kind)&&toeHeight(p.it,D)>0.9).sort((a,b)=>a.x-b.x);
+    for(const p of bases){
+      const h=Math.min(T.baseH,toeHeight(p.it,D)),d=p.d,last=out.cabBase.at(-1);
+      if(last&&Math.abs(last.x1-p.x)<0.01&&Math.abs(last.d-d)<0.01&&Math.abs(last.h-h)<0.01)last.x1=p.x+p.w;
+      else out.cabBase.push({x0:p.x,x1:p.x+p.w,h,d});
+    }
   }
   const cabs = lay.filter((p) => p.it.kind !== 'gap' && p.it.kind !== 'appliance' && p.it.kind !== 'filler' && !(p.it.kind === 'wall' && ['mirror', 'supports'].includes(p.it.style)) && (p.row !== 'lower' || fullHeight(p.it)) && !(p.it.kind === 'closet' && p.it.style === 'bridge'));
   if (wall.kind === 'wall' && (T.crown === 'ceiling' || T.crown === 'both')) {
@@ -2789,10 +2861,11 @@ export function trimRuns(wall, D) {
 }
 /* Linear feet of each trim, with 10% for waste and joints. */
 export function trimList(D) {
-  const T = trimOf(D), sum = { base: 0, crown: 0, cabCrown: 0, returns: 0 };
+  const T = trimOf(D), sum = { base: 0, cabBase:0, crown: 0, cabCrown: 0, returns: 0 };
   for (const w of D.walls) {
     const r = trimRuns(w, D);
     sum.base += r.base.reduce((a, s) => a + s.x1 - s.x0, 0);
+    sum.cabBase += r.cabBase.reduce((a,s)=>a+s.x1-s.x0,0);
     // crown along a sloped ceiling is longer than the wall under it
     for (const c of r.crown) { const q = ceilingLine(w, D, c.x0, c.x1); for (let i = 1; i < q.length; i++) sum.crown += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); }
     // cabinet crown wraps the exposed ends too
@@ -2801,6 +2874,7 @@ export function trimList(D) {
   const lf = (inches) => Math.ceil((inches * 1.1) / 12);
   const rows = [];
   if (sum.base) rows.push({ name: 'Baseboard', lf: lf(sum.base), note: `${frac(T.baseH, { mark: true })} high, along the open wall` });
+  if(sum.cabBase)rows.push({name:'Cabinet base molding',lf:lf(sum.cabBase),note:'Straight floor-mounted runs; fitted to actual toe-kick heights.'});
   if (sum.crown) rows.push({ name: 'Crown at the ceiling', lf: lf(sum.crown), note: `${frac(T.crownH, { mark: true })} face` });
   if (sum.cabCrown) rows.push({ name: 'Cabinet crown', lf: lf(sum.cabCrown + sum.returns), note: `${frac(T.cabCrownH, { mark: true })} face, including returns at the ends (leave off any return that dies into a wall)` });
   return rows;

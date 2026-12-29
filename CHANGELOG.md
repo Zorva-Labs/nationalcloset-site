@@ -3,6 +3,9 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-29 — Quick uppers, molding and dimension-only preview
+- Shared CMP source 78bc18d55ced2ca496006777f38256368c635bb3. Add measured uppers over selected closet units or entire wall, crown and exposed-wall or cabinet base molding. A dimension-only toggle removes background grid lines, adds complete measurement details beneath the preview, and distinguishes actual open space from floor/ceiling offsets. Both measured homeowner and professional flows tested.
+
 ## 2026-12-29 — Visible corner bridge prompt and measurement grid
 - Shared CMP source 2fada21fbcb8f89f31607a65aba1a22f31b3a982. The visible bridge question above the drawing lets homeowners add a measured shelf or leave it open; legacy corners can be packed/fitted first. Toggle the 12″ grid in the floor plan, elevation or 3D for exact unit sizes, corner gaps and wall/ceiling clearances. Both browser flows tested, including toggle off and bridge removal; existing consultation flow unchanged.
 

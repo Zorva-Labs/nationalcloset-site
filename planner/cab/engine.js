@@ -579,7 +579,12 @@ export function closetRunStarts(wall, D, lay = layoutWall(wall, D)) {
   const cin = cornerIn(wall, D), out = new Set();
   let prevEnd = cin && cin.p.it.kind === 'closet' && cin.p.it.style === 'corner' && !openPantry(cin.p.it) ? cin.leg : null, prev = cin?.p || null;
   // a section of another height or depth can't share a panel: it starts a run of its own
-  const differs = (a, b) => !a || Math.abs(a.h - b.h) > 0.01 || Math.abs(a.d - b.d) > 0.01;
+  const regular = p => p && p.it.kind==='closet' && !['corner','bridge'].includes(p.it.style) && !openPantry(p.it) && !p.top && !p.it.slope;
+  // A shallow/deep join always needs two complete panels. Straight sections of
+  // equal depth and equal floor level may share a taller panel when snap mode
+  // was deliberately enabled. Older measured designs retain their original
+  // different-height construction until their owner opts into the new mode.
+  const differs = (a, b) => !a || Math.abs(a.d-b.d)>0.01 || Math.abs(a.y-b.y)>0.01 || (Math.abs(a.h-b.h)>0.01 && !(D.snapClosetRuns===true&&regular(a)&&regular(b)));
   for (const p of cs) {
     // a bridge shelf, or shelves on wall standards, has no panels: the section after it stands on its own
     if (p.it.style === 'bridge' || openPantry(p.it)) { prevEnd = null; prev = null; continue; }
@@ -587,6 +592,41 @@ export function closetRunStarts(wall, D, lay = layoutWall(wall, D)) {
     prevEnd = p.x + p.w; prev = p;
   }
   return out;
+}
+
+/* A shared panel belongs to the previous section. If a straight same-depth
+   neighbor is taller, that right panel reaches the taller section's top. */
+export function closetRightPanels(wall,D,lay=layoutWall(wall,D),starts=closetRunStarts(wall,D,lay)) {
+  const ordered=lay.filter(p=>p.it.kind==='closet').sort((a,b)=>a.x-b.x),result=new Map();
+  for(let i=0;i<ordered.length;i++){
+    const p=ordered[i],n=ordered[i+1];
+    if(n&&!starts.has(n.it.id)&&!['corner','bridge'].includes(p.it.style)&&!['corner','bridge'].includes(n.it.style)&&!openPantry(p.it)&&!openPantry(n.it)&&!p.top&&!n.top&&Math.abs(p.x+p.w-n.x)<0.01&&Math.abs(p.d-n.d)<0.01&&Math.abs(p.y-n.y)<0.01)result.set(p.it.id,Math.max(p.h,n.h));
+  }
+  return result;
+}
+/* Auto-pack standard closet/pantry runs in the lower row. The measured left
+   clearance in shop settings (plus an incoming corner leg) remains respected.
+   A dropped section is inserted by its position, then the real widths pack
+   left without changing any size. Explicit Open space/filler pieces remain.
+   Kitchen cabinet runs, manually opted-out designs and pinned corners keep
+   their existing behavior. No existing design is mutated simply by loading. */
+export function closetSnapAvailable(wall,D,item=null){
+  if(!wall||(item&&rowOf(item)!=='lower'))return false;
+  const low=wall.items.filter(it=>rowOf(it)==='lower');
+  return projectOf(D)==='closet'||(low.some(it=>it.kind==='closet')&&low.every(it=>['closet','gap','filler','panel'].includes(it.kind)));
+}
+export function snapClosetRun(wall,D,{item=null,at=null,enable=false}={}){
+  if(!closetSnapAvailable(wall,D,item)||(!enable&&D.snapClosetRuns===false))return false;
+  if(D.snapClosetRuns!==true||enable){D.snapClosetRuns=true;D.shop.closetPanels='shared';}
+  const slots=wall.items.map((it,i)=>rowOf(it)==='lower'&&!cornerPiece(it)?i:-1).filter(i=>i>=0);
+  const items=slots.map(i=>wall.items[i]);
+  if(item&&items.includes(item)&&Number.isFinite(at)){
+    const sizes=layoutWall(wall,D),others=items.filter(it=>it!==item).sort((a,b)=>(sizes.find(p=>p.it===a)?.x||0)-(sizes.find(p=>p.it===b)?.x||0));
+    const ix=others.findIndex(it=>{const p=sizes.find(p=>p.it===it);return p&&at<p.x+p.w/2;});
+    others.splice(ix<0?others.length:ix,0,item);slots.forEach((slot,i)=>wall.items[slot]=others[i]);
+  }
+  for(const slot of slots)wall.items[slot].x=null;
+  return true;
 }
 
 /* ---- sizing a row to its space ------------------------------------------------
@@ -2135,7 +2175,7 @@ export function cutList(D) {
   // closet sections share their panels: each owns the one on its right, and the first of a run also its left
   // a bridge shelf has no panels of its own; an L corner unit brings its end panel round onto this wall
   // with double panels every section has its own two
-  const runStart = closetRunStarts(wall, D, lay), dbl = doublePanels(D);
+  const runStart = closetRunStarts(wall, D, lay), rightPanels=closetRightPanels(wall,D,lay,runStart), dbl = doublePanels(D);
   const ends = fillers;
   for (const p of lay) {
     const it = p.it; if (['gap', 'appliance'].includes(it.kind)) continue;
@@ -2265,7 +2305,9 @@ export function cutList(D) {
       const inW = W - (own ? 2 * t : t), toeless = !closetToe(it, D), bot = cp.shelves[0];
       // no toe kick: the panels stand on the floor and the bottom shelf is fixed between them, open below
       const floorNote = toeless ? `; to the floor, no toe kick, open under the bottom shelf (its top ${frac(bot + t)}" up)` : '';
-      add('Panel', own ? 2 : 1, Dp, H, 'Box', (dbl ? 'left and right, its own (double panels); drill for shelf pins' : own ? 'left and right; drill for shelf pins' : 'right side, shared with the next section; drill for shelf pins') + floorNote);
+      const rightH=rightPanels.get(it.id)||H;
+      if(Math.abs(rightH-H)>0.01){if(own)add('Panel',1,Dp,H,'Box','left panel; drill for shelf pins'+floorNote);add('Panel',1,Dp,rightH,'Box','shared right panel, to the taller adjacent section; drill for shelf pins'+floorNote);}
+      else add('Panel', own ? 2 : 1, Dp, H, 'Box', (dbl ? 'left and right, its own (double panels); drill for shelf pins' : own ? 'left and right; drill for shelf pins' : rightPanels.has(it.id)?'right side, shared with the next section; drill for shelf pins':'right end panel; drill for shelf pins') + floorNote);
       const nFix = cp.fixed.length, mids = nFix - 2 - (['drawers', 'double-hang', 'long-hang'].includes(it.style) ? 1 : 0) - (cp.trackShelf !== null && it.style !== 'drawers' ? 1 : 0);
       const more = ({ drawers: ' and over the drawers', 'double-hang': ' and over the lower rod', 'long-hang': ' and over the rod' }[it.style] || '') + (mids > 0 ? `, ${mids} more to hold the panels` : '');
       const under = takesCounter(it) ? '; the countertop screws up through the top' : '';

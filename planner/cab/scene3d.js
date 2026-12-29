@@ -4,7 +4,7 @@
    (x, y) maps to three.js (x, z); elevation is y. */
 import * as THREE from './vendor/three.module.min.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { openPantry, noPosts, standardXs, pantryPosts, POST, layoutWall, wallFrames, at, fronts, closetParts, closetDoors, counterRuns, counterThick, construction, cornerLeg, cornerTurn, closetRunStarts, nextWall, supportParts, trimRuns, cornerReach, shelfCount, slideLen, drawerDepth, ceilingAt, ceilingLine, ceilingSpec, hasSink, sinkWidth, takesCounter, isCornerCab, cornerGeom, cornerFaces, cornerShape, legsOn, cornerToes, closetToe, floorBottom, openSides, slides, trackDepth, closetSlide, spiceRails, isSpice } from './engine.js';
+import { openPantry, noPosts, standardXs, pantryPosts, POST, layoutWall, wallFrames, at, fronts, closetParts, closetDoors, counterRuns, counterThick, construction, cornerLeg, cornerTurn, closetRunStarts, closetRightPanels, nextWall, supportParts, trimRuns, cornerReach, shelfCount, slideLen, drawerDepth, ceilingAt, ceilingLine, ceilingSpec, hasSink, sinkWidth, takesCounter, isCornerCab, cornerGeom, cornerFaces, cornerShape, legsOn, cornerToes, closetToe, floorBottom, openSides, slides, trackDepth, closetSlide, spiceRails, isSpice } from './engine.js';
 import { resolveLook, finishOf, counterOf, pullSpots, SINKS } from './looks.js';
 import { paintWood } from './wood.js';
 export { FINISHES, COUNTERS } from './looks.js';
@@ -979,7 +979,7 @@ export function createScene(host, { onPick } = {}) {
     }
 
     for (const w of D.walls) {
-      const f = frames.get(w.id), lay = layoutWall(w, D), runStart = closetRunStarts(w, D, lay);
+      const f = frames.get(w.id), lay = layoutWall(w, D), runStart = closetRunStarts(w, D, lay), rightPanels=closetRightPanels(w,D,lay,runStart);
       const MC = { ...M, ctop: counterMat(w.counter || L.keys.counter) };
       // a corner base has its counter in one piece round the corner, cut across a diagonal front and round a sink: the runs on both walls leave it out
       const sinkCorner = (q, ww) => q.row === 'lower' && isCornerCab(q.it) && q.it.kind === 'base' && takesCounter(q.it) && cornerGeom(ww, q, D, frames);
@@ -1093,14 +1093,14 @@ export function createScene(host, { onPick } = {}) {
           // with shared panels, a section that carries on a run stands on the panel of the one before it
           const own = runStart.has(it.id), xi = own ? x0 + t : x0;
           if (own) box(f, x0, x0 + t, 0, d, y, y + h, F, id);
-          box(f, x1 - t, x1, 0, d, y, y + h, F, id);
+          box(f, x1 - t, x1, 0, d, y, y + (rightPanels.get(it.id)||h), F, id);
           if (S.nailer > 0) box(f, xi, x1 - t, 0, t, y + h - t - S.nailer, y + h - t, carc, id); // nailer under the top shelf; no back, the wall shows
           if (closetToe(it, D)) box(f, xi, x1 - t, 1, d - 0.2, y, y + S.toeH, F, id); // toe, in the finish (pantry shelves have none: open under the bottom shelf)
           const csl = slides(it) ? closetSlide(it, D, own) : null, shortD = csl ? d - trackDepth(D) - 0.25 : d;
           for (const sh of cp.shelves) box(f, xi, x1 - t, 0, Math.min(csl && csl.inSpan(sh) ? shortD : d, d - (cp.slanted && sh > S.toeH + 1 && sh < h - t - 1 ? 1 : 0)), y + sh, y + sh + t, F, id);
           for (const r of cp.rods) {
-            rod(f, x0 + t, x1 - t, d / 2, y + r, L.rod, M.rod);
-            if (L.hangers.key !== 'none') hangers(f, x0 + t, x1 - t, d / 2, y + r, M.hanger, L.hangers.key === 'chrome' ? M.hanger : M.hook);
+            rod(f, xi, x1 - t, d / 2, y + r, L.rod, M.rod);
+            if (L.hangers.key !== 'none') hangers(f, xi, x1 - t, d / 2, y + r, M.hanger, L.hangers.key === 'chrome' ? M.hanger : M.hook);
           }
           // drawer fronts overlay the panels as the doors do; the box runs back on its slides between the panels
           const cdep = drawerDepth(it, d);

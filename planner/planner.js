@@ -81,6 +81,7 @@ function storageControls(){
   const unitCount=d.walls.reduce((n,w)=>n+w.items.length,0);
   let palette=list.map(k=>catalog.get(k)).filter(Boolean);
   return '<h2>Add your storage</h2><p class="help">Drag pieces onto a wall or tap to add. Select a piece and drag the green resize handles, or enter exact dimensions below. The drawing uses real measurements.</p>'+error()+wallTabs()+(w.kind==='open'?'<p class="notice">This is an open side. Choose a solid wall.</p>':'<div class="notice"><strong>'+esc(w.kind==='island'?'Island':'Wall '+w.name)+' · '+inch(w.length)+'</strong><br>'+(state.type==='closet'?['lower']:['lower','upper']).map((r,i)=>{const a=usedOnWall(w,d,r);return (i?'Upper':'Floor')+' row: '+(a.remaining<0?inch(-a.remaining)+' over':inch(a.remaining)+' unoccupied at right')}).join(' · ')+'</div>'+
+  (E.closetSnapAvailable(w,d)?'<div class="snap-closet-bar"><label><input type="checkbox" data-snap-closet '+(d.snapClosetRuns!==false?'checked':'')+'> Snap sections left</label>'+btn('Pack this wall','pack-closet','secondary compact')+'<small>'+(d.snapClosetRuns!==false?'Matching depths share a panel; different depths touch with separate panels.':'Manual positioning enabled.')+'</small></div>':'')+
   '<div class="actions catalog-actions">'+(!w.items.length&&w.kind==='wall'&&!w.openings.length&&!w.obstacles.length?btn('Suggested layout','starter','secondary wide'):'')+'</div><div class="module-grid">'+palette.map(p=>'<button class="module" type="button" draggable="true" data-add="'+esc(p.key)+'">'+icon(p.key)+'<span><strong>'+esc(p.label)+'</strong><small>'+inch(p.w)+' wide</small></span></button>').join('')+'</div>'+
   '<details class="option"><summary>More storage, appliances & fillers</summary><form id="catalog-form">'+selectField('Search the full catalog','preset',E.presetsFor(d).flatMap(g=>g.items.map(p=>[p.key,g.group+' — '+p.label])),palette[0]?.key)+'<button class="secondary wide" type="submit">Add selected piece</button></form></details>')+
   '<h3>On this wall · '+w.items.length+'</h3>'+(w.items.length?w.items.map(v=>'<div class="item '+(it?.id===v.id?'pick':'')+'"><button data-item="'+esc(v.id)+'" type="button"><strong>'+esc(itemLabel(v))+'</strong><small>'+inch(v.w)+' W × '+inch(v.h)+' H × '+inch(v.d)+' D</small></button><button type="button" class="x" data-remove="'+esc(v.id)+'" aria-label="Remove '+esc(itemLabel(v))+'">×</button></div>').join(''):'<p class="help">Add a storage piece from above.</p>')+
@@ -164,7 +165,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.view){state.view=b.dataset.view;renderDrawing();return;}
   if(b.dataset.item){selectItem(b.dataset.item);return;}
   if(b.dataset.add){commit(()=>{const it=addUnit(D(),activeWall(),b.dataset.add);state.selected=it.id;});return;}
-  if(b.dataset.remove){commit(()=>{const w=activeWall();w.items=w.items.filter(x=>x.id!==b.dataset.remove);state.selected=null;});return;}
+  if(b.dataset.remove){commit(()=>{const w=activeWall();w.items=w.items.filter(x=>x.id!==b.dataset.remove);E.snapClosetRun(w,D());state.selected=null;});return;}
   if(b.dataset.look){commit(()=>{D().look={...L.lookOf(D()),[b.dataset.look]:b.dataset.value};});return;}
   const a=b.dataset.act;if(!a)return;
   if(a==='example'){
@@ -184,6 +185,7 @@ document.addEventListener('click',e=>{
   if(a==='doors'||a==='drawers'){if(a==='doors')openDoors=!openDoors;else openDrawers=!openDrawers;renderDrawing();return;}
   commit(()=>{
     const w=activeWall(),it=selected(),d=D();
+    if(a==='pack-closet')E.snapClosetRun(w,d,{enable:true});
     if(a==='remove-opening')w.openings=w.openings.filter(o=>o.id!==b.dataset.id);
     if(a==='remove-obstacle')w.obstacles=w.obstacles.filter(o=>o.id!==b.dataset.id);
     if(a==='starter'){
@@ -210,14 +212,15 @@ document.addEventListener('click',e=>{
     }
     if(a==='add-wall'){if(d.walls.length>=12)throw Error('Limit 12 walls.');const length=prompt('Measured new wall length in inches:', '');if(length===null)return;const x=E.newWall(String.fromCharCode(65+d.walls.length),measure(length,12,600,'New wall length'));d.walls.push(x);state.wall=x.id;}
     if(a==='add-island'){if(d.walls.some(x=>x.kind==='island'))throw Error('One island per design.');const length=prompt('Enter measured island length in inches:', '');if(length===null)return;const x=E.newWall('Island',measure(length,12,600,'Island length'),{kind:'island',x:0,y:0,rot:0});d.walls.push(x);state.wall=x.id;}
-    if(a==='duplicate'&&it){const cp={...structuredClone(it),id:E.uid(),x:null};w.items.push(cp);state.selected=cp.id;}
-    if((a==='move-left'||a==='move-right')&&it){let i=w.items.indexOf(it),j=i+(a==='move-left'?-1:1);if(j>=0&&j<w.items.length){[w.items[i],w.items[j]]=[w.items[j],w.items[i]];it.x=null;w.items[i].x=null;}}
+    if(a==='duplicate'&&it){const cp={...structuredClone(it),id:E.uid(),x:null};w.items.push(cp);E.snapClosetRun(w,d);state.selected=cp.id;}
+    if((a==='move-left'||a==='move-right')&&it){let i=w.items.indexOf(it),j=i+(a==='move-left'?-1:1);if(j>=0&&j<w.items.length){[w.items[i],w.items[j]]=[w.items[j],w.items[i]];it.x=null;w.items[i].x=null;E.snapClosetRun(w,d);}}
   });
 });
-const interactions=bindMeasuredInteraction($('canvas'),{context:()=>({D:D(),view:state.view,wall:activeWall(),selected:state.selected,enabled:state.step===1}),place:(wall,preset,x)=>commit(()=>{state.wall=wall.id;const it=addUnit(D(),wall,preset);if(!E.isCornerCab(it)&&!(it.kind==='closet'&&['corner','bridge'].includes(it.style)))it.x=x;state.selected=it.id;}),edit:(wall,it,k,v)=>commit(()=>{it[k]=v;if(k==='h'&&it.stack)it.auto=false;state.wall=wall.id;state.selected=it.id;}),error:showError,limits:{w:[1,96],h:[1,240],d:[1,96]}});
+const interactions=bindMeasuredInteraction($('canvas'),{context:()=>({D:D(),view:state.view,wall:activeWall(),selected:state.selected,enabled:state.step===1}),place:(wall,preset,x)=>commit(()=>{state.wall=wall.id;const it=addUnit(D(),wall,preset,{at:x});state.selected=it.id;}),edit:(wall,it,k,v)=>commit(()=>{const moved=k==='x'&&E.snapClosetRun(wall,D(),{item:it,at:v});if(!moved)it[k]=v;if(k==='h'&&it.stack)it.auto=false;if(k!=='x')E.snapClosetRun(wall,D(),{item:it});state.wall=wall.id;state.selected=it.id;}),error:showError,limits:{w:[1,96],h:[1,240],d:[1,96]}});
 $('controls').addEventListener('dragstart',e=>{const b=e.target.closest('[data-add][draggable]');if(!b)return;e.dataTransfer.setData('application/x-cmp-preset',b.dataset.add);e.dataTransfer.effectAllowed='copy';});
 $('canvas').addEventListener('click',e=>{const el=e.target.closest('[data-id]');if(el&&state.view!=='3d')selectItem(el.dataset.id);});
 $('controls').addEventListener('change',async e=>{
+  if(e.target.matches('[data-snap-closet]')){commit(()=>{if(e.target.checked)E.snapClosetRun(activeWall(),D(),{enable:true});else D().snapClosetRuns=false;});return;}
   if(e.target.id==='import-file'){
     const file=e.target.files?.[0];if(!file)return;
     try{if(file.size>600000)throw Error('Design file is too large.');const imported=importDesign(JSON.parse(await file.text()));commit(()=>{state={...state,type:imported.type,shape:imported.shape,example:imported.example,D:imported.design,wall:imported.design.walls[0].id,step:0,view:'plan',selected:null};});}
@@ -242,7 +245,7 @@ $('controls').addEventListener('submit',e=>{
     if(id==='opening-form')w.openings.push(opening(w,values,d.ceiling));
     if(id==='obstacle-form')w.obstacles.push(obstacle(w,values,d.ceiling));
     if(id==='catalog-form'){const it=addUnit(d,w,values.preset);state.selected=it.id;}
-    if(id==='unit-form')editUnit(selected(),values,d);
+    if(id==='unit-form'){const it=selected(),oldX=it.x;editUnit(it,values,d);const wanted=it.x;it.x=oldX;if(!E.snapClosetRun(w,d,{item:it,at:wanted}))it.x=wanted;}
   });
 });
 if(localSaved)$('save-status').textContent='Restored from this device';

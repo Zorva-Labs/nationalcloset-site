@@ -3,6 +3,9 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-29 — Snap closet sections and share panels
+- Shared engine source a48c1f40ad183182918609c8e3079a1973800d57: closet-style runs pack left automatically, retain configured wall allowance, and join compatible depths with one vertical panel. Different depths use two separate touching panels. Manual placement and Pack this wall remain available; no CRM or inquiry changes.
+
 ## 2026-12-29 — Floor-plan orientation
 - Added rotation left/right and reset to the guest designer from CMP b5aaa3f576540b9c94cda4b7cb65841046833b81. Quarter turns save orientation only, retain the measured wall coordinates and door hinge, and keep drawing labels readable.
 

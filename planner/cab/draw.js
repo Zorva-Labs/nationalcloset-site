@@ -2,7 +2,7 @@
    Every drawing is in model inches; k is model inches per paper inch (24 for
    1/2" = 1'-0"), so text and tags come out the same size on paper at any
    scale. Line weights don't scale (vector-effect), so they print crisp. */
-import { openPantry, noPosts, standardXs, pantryPosts, POST, closetSlide, slides, spiceRails, cornerToes, hasSink, sinkWidth, layoutWall, numberItems, wallFrames, at, planRect, fronts, closetParts, closetDoors, counterRuns, rowOf, frac, feet, code, APPLIANCES, cornerLeg, cornerIn, cornerInEnd, cornerTurn, closetRunStarts, nextWall, BUILT_IN, supportParts, trimRuns, planQuad, cornerAngle, cornerReach, closingCorner, clearances, ceilingAt, ceilingLine, ceilingSpec, ceilingTop, isCornerCab, cornerGeom, cornerFaces, legsOn, takesCounter, closetToe, toeHeight } from './engine.js';
+import { openPantry, noPosts, standardXs, pantryPosts, POST, closetSlide, slides, spiceRails, cornerToes, hasSink, sinkWidth, layoutWall, numberItems, wallFrames, at, planRect, fronts, closetParts, closetDoors, counterRuns, rowOf, frac, feet, code, APPLIANCES, cornerLeg, cornerIn, cornerInEnd, cornerTurn, closetRunStarts, closetRightPanels, nextWall, BUILT_IN, supportParts, trimRuns, planQuad, cornerAngle, cornerReach, closingCorner, clearances, ceilingAt, ceilingLine, ceilingSpec, ceilingTop, isCornerCab, cornerGeom, cornerFaces, legsOn, takesCounter, closetToe, toeHeight } from './engine.js';
 import { resolveLook, pullSpots, counterOf } from './looks.js';
 /* A countertop of its own in wood (butcher block): drawn in a wood tone, its strips along the run in plan. */
 const woodTop = (mat) => !!(mat && counterOf(mat).wood);
@@ -166,8 +166,8 @@ export function elevation(D, wall, { k = 24, sel = null, dims = 'full' } = {}) {
   const body = [], frames = wallFrames(D), fv = frames.get(wall.id);
   const look = resolveLook(D);
   for (const p of lay) p.clg = wall.kind === 'island' ? Number(D.ceiling) : ceilingAt(wall, D, p.x + p.w / 2);
-  const runStart = closetRunStarts(wall, D, lay);
-  for (const p of lay) body.push(isCornerCab(p.it) ? cornerElevation(p, cornerGeom(wall, p, D, frames), fv, D, { Y, k, look, sel: sel === p.it.id }) : itemElevation(p, D, { Y, k, num: tags.get(p.it.id), sel: sel === p.it.id, lay, look, turn: cornerTurn(wall, p, D), ownLeft: runStart.has(p.it.id) }));
+  const runStart = closetRunStarts(wall, D, lay), rightPanels=closetRightPanels(wall,D,lay,runStart);
+  for (const p of lay) body.push(isCornerCab(p.it) ? cornerElevation(p, cornerGeom(wall, p, D, frames), fv, D, { Y, k, look, sel: sel === p.it.id }) : itemElevation(p, D, { Y, k, num: tags.get(p.it.id), sel: sel === p.it.id, lay, look, turn: cornerTurn(wall, p, D), ownLeft: runStart.has(p.it.id), rightPanelH:rightPanels.get(p.it.id) }));
   // the legs of corner pieces turning onto this wall, from the wall before (at its start) or the wall after (at its end)
   for (const c of legsOn(wall, D)) body.push(isCornerCab(c.p.it) ? cornerElevation(c.p, cornerGeom(c.wall, c.p, D, frames), fv, D, { Y, k, look, sel: sel === c.p.it.id }) : legElevation(c, D, { Y, sel: sel === c.p.it.id }));
   s += body.join('');
@@ -266,7 +266,7 @@ function pullsSvg(spots, Y) {
     return `<line class="pull" x1="${n(q.a[0])}" y1="${n(Y(q.a[1]))}" x2="${n(q.b[0])}" y2="${n(Y(q.b[1]))}"/>`;
   }).join('');
 }
-function itemElevation(p, D, { Y, k, num, sel, look, turn = null, ownLeft = true }) {
+function itemElevation(p, D, { Y, k, num, sel, look, turn = null, ownLeft = true, rightPanelH = null }) {
   const it = p.it, S = D.shop, x = p.x, y = p.y, w = p.w, h = p.h;
   const R = (cls, rx, ry, rw, rh) => `<rect class="${cls}" x="${n(rx)}" y="${n(Y(ry + rh))}" width="${n(Math.max(0, rw))}" height="${n(Math.max(0, rh))}"/>`;
   let s = '';
@@ -342,11 +342,11 @@ function itemElevation(p, D, { Y, k, num, sel, look, turn = null, ownLeft = true
     s += R('open ob', x, y, w, h);
     if (closetToe(it, D)) s += R('toe', x, y, w, S.toeH);
     // with shared panels, a section that carries on a run uses the panel of the one before it
-    s += (ownLeft ? R('ff', x, y, t, h) : '') + R('ff', x + w - t, y, t, h);
+    s += (ownLeft ? R('ff', x, y, t, h) : '') + R('ff', x + w - t, y, t, rightPanelH||h);
     for (const sh of cp.shelves) s += cp.slanted && sh > S.toeH + 1 && sh < h - t - 1
-      ? `<polygon class="ff" points="${pts([[x + t, Y(sh + 2.5)], [x + w - t, Y(sh + 2.5)], [x + w - t, Y(sh)], [x + t, Y(sh)]])}"/>` + `<line class="thin" x1="${n(x + t)}" y1="${n(Y(sh + 2.5))}" x2="${n(x + w - t)}" y2="${n(Y(sh + 2.5))}"/>`
+      ? `<polygon class="ff" points="${pts([[x + (ownLeft?t:0), Y(sh + 2.5)], [x + w - t, Y(sh + 2.5)], [x + w - t, Y(sh)], [x + (ownLeft?t:0), Y(sh)]])}"/>` + `<line class="thin" x1="${n(x + (ownLeft?t:0))}" y1="${n(Y(sh + 2.5))}" x2="${n(x + w - t)}" y2="${n(Y(sh + 2.5))}"/>`
       : R('ff', x + (ownLeft ? t : 0), sh, w - (ownLeft ? 2 * t : t), t);
-    for (const r of cp.rods) s += `<line class="rod" x1="${n(x + t + 0.5)}" y1="${n(Y(r))}" x2="${n(x + w - t - 0.5)}" y2="${n(Y(r))}"/>` + hangers(x + t, x + w - t, r, Math.min(r - S.toeH - 2, it.style === 'long-hang' ? 50 : 36), Y);
+    for (const r of cp.rods) s += `<line class="rod" x1="${n(x + (ownLeft?t:0) + 0.5)}" y1="${n(Y(r))}" x2="${n(x + w - t - 0.5)}" y2="${n(Y(r))}"/>` + hangers(x + (ownLeft?t:0), x + w - t, r, Math.min(r - S.toeH - 2, it.style === 'long-hang' ? 50 : 36), Y);
     for (const d of cp.drawers) s += R('fr', x + d.x, y + d.y, d.w, d.h) + frontStyle(look.drawer, x + d.x, y + d.y, d.w, d.h, R, Y) + pullsSvg(pullSpots(look.pullDrawer, x + d.x, x + d.x + d.w, y + d.y, y + d.y + d.h), Y);
     if (slides(it)) {
       // sliding doors between the panels, in their track on the shelf under them and under the one over them

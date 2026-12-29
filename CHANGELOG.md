@@ -3,6 +3,11 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-29 — The unused thanks page no longer counts a lead
+- **Asked (Michael):** "Fix the over counting on all sites."
+- `/thanks/` sent `generate_lead` (and a Meta Lead, had the pixel been there) on every view, though no form leads to it: every form confirms in place and `js/main.js` counts the lead once it is saved. The event is gone from the page; nothing else changed.
+- **Owed:** nothing.
+
 ## 2026-12-28 — Riley Woodhouse's $80 reimbursement; automated payments can't be Instant
 - **Asked (Michael):** pay Riley Woodhouse $80 back for the Closet Pro software and record it in the CRM; then make the automated payments to Mike Cornwell and Michael Blair instant.
 - **Riley, paid:** $80 in Gusto to RAWDAWGS LLC dated 12-28, entered as a reimbursement (wages $0), submitted by Michael. CRM bill #39, category Reimbursement, no job, marked paid with the Gusto payment's id and its `gusto_payments` row linked.

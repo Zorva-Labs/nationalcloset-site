@@ -3,6 +3,9 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-29 — Auto-fit closet sections without physical collisions
+- Shared CMP source 3faac7fa63540bf96fee0e462af9a1bccce84a42. Added exact-width fitting, occupied corner reservation, layout validation before save, and Pack & fit this wall for an existing overfilled design. New pieces shrink only to viable dimensions; no space means placement is rejected. Existing units retain their dimensions, and planning/installer warnings remain. Tested straight and L-shaped walls in the homeowner browser.
+
 ## 2026-12-29 — Adjustable top shelf at 84 inches above finished floor
 - Shared CMP source 7cc7205c05785b78247f8ea4a27ceae9c80c2b02. New standard closet sections default to an absolute 84-inch top shelf under either mount style. Adjust all sections or individually. Mount and clearance changes retain measured top heights; cut lengths account for clearance. Verified guest browser and mobile UI, 3D, and saved file geometry.
 

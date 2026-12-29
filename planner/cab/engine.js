@@ -674,6 +674,14 @@ export function snapClosetRun(wall,D,{item=null,at=null,enable=false}={}){
     others.splice(ix<0?others.length:ix,0,item);slots.forEach((slot,i)=>wall.items[slot]=others[i]);
   }
   for(const slot of slots)wall.items[slot].x=null;
+  // A straight unit on the preceding wall may already occupy this inside
+  // corner. Pack at the first physically available point, not through it.
+  if(projectOf(D)==='closet'&&wall.kind==='wall'&&slots.length){
+    const depth=Math.max(0,...slots.map(i=>Number(wall.items[i].d)||0));
+    const start=Math.ceil((rowBounds(wall,'lower',D,depth).start-1e-8)*16)/16;
+    const first=wall.items[slots[0]],p=layoutWall(wall,D).find(q=>q.it===first);
+    if(p&&start>p.x+0.01)first.x=start;
+  }
   return true;
 }
 
@@ -1880,6 +1888,114 @@ export function clearances(D) {
 }
 
 /* ---- checks ---------------------------------------------------------------- */
+/* Physical placement conflicts (not subjective aisle/door-swing or fabrication
+   advisories). Keys identify the actual pieces, so existing legacy problems can
+   be repaired without permitting NEW or worse collisions. All geometry is in
+   model inches; touching panels are legal, positive penetration is not. */
+export function closetPlacementConflicts(D){
+  const out=new Map();
+  if(!D||projectOf(D)!=='closet')return out;
+  const frames=wallFrames(D),boxes=[],eps=0.01;
+  const overlap=(a,b,c,d)=>Math.min(b,d)-Math.max(a,c);
+  const add=(key,amount,wallIds,text,ids=[])=>{if(amount>eps&&(out.get(key)?.amount||0)<amount)out.set(key,{amount,wallIds,text,ids});};
+  for(const w of D.walls){
+    const f=frames.get(w.id);if(!f)continue;
+    const len=Number(w.length)||0,play=w.kind==='wall'?playOf(w,D):0;
+    for(const p of layoutWall(w,D)){
+      const it=p.it,tag=it.label||describe(it),key=it.id;
+      const bounds=(on,s0,s1,allowance=0)=>{const l=Number(on.length)||0;add('start:'+key+':'+on.id,allowance-s0,[w.id,on.id],`Wall ${on.name}: ${tag} extends past the available left end.`,[key]);add('end:'+key+':'+on.id,s1-(l-allowance),[w.id,on.id],`Wall ${on.name}: ${tag} extends past the available right end.`,[key]);};
+      bounds(w,p.x,p.x+p.w,play);
+      if(it.kind==='gap')continue;
+      const put=(on,s0,s1,d)=>{const fr=frames.get(on.id);if(!fr||s1<=s0)return;const box={w:on,home:w,it,p,s0,s1,d,r:planQuad(fr,s0,s1,0,Math.max(d,0.0625)),z0:p.y,z1:p.y+p.h};boxes.push(box);
+        for(const o of on.openings||[]){const oy=o.type==='window'?Number(o.sill)||0:0,hit=overlap(s0,s1,Number(o.from)||0,(Number(o.from)||0)+(Number(o.width)||0));if(overlap(box.z0,box.z1,oy,oy+(Number(o.height)||0))>eps)add('opening:'+key+':'+o.id,hit,[w.id,on.id],`Wall ${on.name}: that section would cover a door or window opening.`,[key]);}
+        for(const o of on.obstacles||[]){if(!(Number(o.depth)>0))continue;const oy=Number(o.elev)||0,hit=overlap(s0,s1,Number(o.from)||0,(Number(o.from)||0)+(Number(o.width)||0));if(overlap(box.z0,box.z1,oy,oy+(Number(o.height)||0))>eps)add('obstacle:'+key+':'+o.id,hit,[w.id,on.id],`Wall ${on.name}: that section would collide with an obstruction.`,[key]);}
+      };
+      put(w,p.x,p.x+p.w,p.d);
+      const turn=cornerTurn(w,p,D);
+      if(it.kind==='closet'&&it.style==='corner'&&!turn)add('corner:'+key,1,[w.id],`Wall ${w.name}: an L corner section needs an actual inside corner.`,[key]);
+      if(turn){
+        if(turn.s1-turn.s0<1)add('leg-size:'+key,1+(turn.s0-turn.s1),[w.id,turn.to.id],`Wall ${turn.to.name}: the corner return is too short for its depth.`,[key]);
+        bounds(turn.to,turn.s0,turn.s1,0);put(turn.to,turn.s0,turn.s1,p.d);
+      }
+    }
+  }
+  for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){
+    const a=boxes[i],b=boxes[j];if(a.it.id===b.it.id||overlap(a.z0,a.z1,b.z0,b.z1)<=eps)continue;
+    const amount=quadHit(a.r,b.r),ids=[a.it.id,b.it.id].sort();
+    add('pair:'+ids.join(':'),amount,[a.home.id,b.home.id,a.w.id,b.w.id],`Wall ${a.w.name}${a.w.id===b.w.id?'':' / '+b.w.name}: sections would collide. Make one narrower or choose another spot.`,ids);
+  }
+  // A deep section must not hit a different actual wall (including an opposing
+  // wall). The face of the wall is t=0; its material lies outside the room.
+  for(const a of boxes)for(const w of D.walls){
+    if(w.kind!=='wall'||w.doorway||w.id===a.w.id||w.id===a.home.id)continue;
+    const f=frames.get(w.id);if(!f)continue;
+    const solid=planQuad(f,0,Number(w.length)||0,-Math.max(Number(w.thickness)||4.5,0.0625),0);
+    add('wall:'+a.it.id+':'+w.id,quadHit(a.r,solid),[a.home.id,w.id],`Wall ${a.home.name}: that section would run through wall ${w.name}.`,[a.it.id]);
+  }
+  return out;
+}
+export function closetPlacementError(before,after){
+  const old=before instanceof Map?before:closetPlacementConflicts(before),now=closetPlacementConflicts(after);
+  return [...now].find(([k,v])=>v.amount>(old.get(k)?.amount||0)+0.01)?.[1]?.text||'';
+}
+const cloneFit = D=>JSON.parse(JSON.stringify(D));
+const minFitWidth=(it,D)=>it.kind==='closet'?Math.max(8,Math.ceil((6+2*(Number(D.shop.t)||0.75))*16)/16,it.style==='corner'?(Number(it.d)||0)+1:0,it.style==='drawers'?12:0):1;
+function applyFit(w,D,tw,trial,newItem=null){
+  const old=new Map(w.items.map(it=>[it.id,it]));if(newItem)old.set(newItem.id,newItem);
+  w.items=tw.items.map(t=>{const it=old.get(t.id)||t;it.w=t.w;it.x=t.x;if(t.leg!==undefined)it.leg=t.leg;if(t.hand!==undefined)it.hand=t.hand;return it;});
+  if(trial.snapClosetRuns!==undefined)D.snapClosetRuns=trial.snapClosetRuns;
+  D.shop.closetPanels=trial.shop.closetPanels;
+}
+// Try a requested width first, then find the largest exact 1/16-inch size
+// that fits, preserving every other width and the selected insertion order.
+function bestFit(requested,min,attempt){
+  const hi=Math.floor(requested*16+1e-8),lo=Math.ceil(min*16-1e-8);
+  if(hi<lo)return null;
+  let result=attempt(hi/16);if(result)return result;
+  result=attempt(lo/16);if(!result)return null;
+  let a=lo,b=hi;
+  while(b-a>1){const m=Math.floor((a+b)/2),r=attempt(m/16);if(r){a=m;result=r;}else b=m;}
+  return result;
+}
+export function placeClosetItem(w,D,it,{at=null}={}){
+  if(projectOf(D)!=='closet'){w.items.push(it);return {item:it,adjusted:false};}
+  const old=closetPlacementConflicts(D),requested=Number(it.w),min=canFill(it)||it.kind==='closet'?minFitWidth(it,D):requested;
+  const attempt=width=>{
+    const trial=cloneFit(D),tw=trial.walls.find(x=>x.id===w.id),ti={...cloneFit(it),w:width};
+    if(ti.style==='corner'&&ti.leg==null)ti.leg=requested;
+    if(Number.isFinite(at)&&!cornerPiece(ti))ti.x=r16(Math.max(playOf(tw,trial),Math.min(at,Number(tw.length)-playOf(tw,trial)-width)));
+    tw.items.push(ti);snapClosetRun(tw,trial,{item:ti,at});
+    if(closetPlacementError(old,trial))return null;
+    return {trial,tw,ti};
+  };
+  const result=bestFit(requested,min,attempt);
+  if(!result)throw Error('There is not enough unobstructed space for this section. Choose a narrower piece or another wall.');
+  applyFit(w,D,result.tw,result.trial,it);
+  return {item:it,adjusted:it.w<requested-0.01};
+}
+export function fitClosetWidth(w,D,it,width){
+  if(projectOf(D)!=='closet'){it.w=width;return width;}
+  const old=closetPlacementConflicts(D),requested=Number(width),min=Math.min(Number(it.w),minFitWidth(it,D));
+  const attempt=n=>{const trial=cloneFit(D),tw=trial.walls.find(x=>x.id===w.id),ti=tw.items.find(x=>x.id===it.id);ti.w=n;snapClosetRun(tw,trial,{item:ti});return closetPlacementError(old,trial)?null:{trial,tw,ti};};
+  const result=bestFit(requested,min,attempt);
+  if(!result)throw Error('That width does not fit without a collision. Keep the previous dimensions or move the section.');
+  applyFit(w,D,result.tw,result.trial);return it.w;
+}
+// Explicit repair for a previously saved overlong wall. Pack, then resize only
+// the last ordinary section if it can clear the entire wall without new conflicts.
+export function fitPackedClosetWall(w,D){
+  const old=closetPlacementConflicts(D),trial=cloneFit(D),tw=trial.walls.find(x=>x.id===w.id);
+  snapClosetRun(tw,trial,{enable:true});
+  const clear=t=>!closetPlacementError(old,t)&&![...closetPlacementConflicts(t).values()].some(c=>c.wallIds.includes(w.id));
+  if(clear(trial)){applyFit(w,D,tw,trial);return false;}
+  const last=layoutWall(tw,trial).filter(p=>p.row==='lower'&&p.it.kind==='closet'&&!cornerPiece(p.it)).sort((a,b)=>a.x+a.w-b.x-b.w).at(-1)?.it;
+  if(!last)throw Error('This wall has a conflict that cannot be automatically fitted. Move or remove the blocking item.');
+  const base=cloneFit(trial),requested=Number(last.w),min=Math.min(requested,minFitWidth(last,D));
+  const result=bestFit(requested,min,n=>{const t=cloneFit(base),v=t.walls.find(x=>x.id===w.id);v.items.find(x=>x.id===last.id).w=n;snapClosetRun(v,t,{enable:true});return clear(t)?{trial:t,tw:v}:null;});
+  if(!result)throw Error('No room remains for the last section. Remove or narrow a section before packing.');
+  applyFit(w,D,result.tw,result.trial);return true;
+}
+
 export function warnings(D) {
   const out = [];
   const tags = numberItems(D);

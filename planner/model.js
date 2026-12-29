@@ -72,15 +72,16 @@ export function obstacle(w,values,ceiling) {
   if(from+width>w.length+1e-8||elev+height>ceiling+1e-8)throw Error('Obstruction extends past the room dimensions.');
   return {id:E.uid(),type,from,width,height,elev,depth:measure(values.depth,0,96,'Depth into room')};
 }
-export function addUnit(D,wall,key,{at=null}={}) {
+export function addUnit(D,wall,key,{at=null,width=null}={}) {
   if(!wall||wall.kind==='open'||!catalog.has(key))throw Error('Select a solid wall and storage type.');
   if(wall.items.length>=40)throw Error('Limit 40 items per wall.');
-  const it=E.newItem(key,{},D);
-  /* Every placement is a real preset, never scaled or cropped to fit. */
+  const it=E.newItem(key,width===null?{}:{w:width},D);
+  /* Placement uses actual manufactured dimensions, never visual scaling. */
   if(E.isCornerCab(it)||(it.kind==='closet'&&it.style==='corner')) {
     const trial=hand=>E.cornerTurn(wall,{it:{...it,hand},x:hand==='right'?wall.length-E.playOf(wall,D)-it.w:E.playOf(wall,D),w:it.w,d:it.d},D);
     if(!trial('right')&&trial('left')) it.hand='left';
   }
+  if(E.projectOf(D)==='closet'){E.placeClosetItem(wall,D,it,{at});return it;}
   wall.items.push(it);
   if(!E.snapClosetRun(wall,D,{item:it,at})&&at!==null&&!E.isCornerCab(it)&&!(it.kind==='closet'&&['corner','bridge'].includes(it.style)))it.x=at;
   return it;

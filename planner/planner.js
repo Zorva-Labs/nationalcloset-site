@@ -1,0 +1,245 @@
+import * as E from './cab/engine.js';
+import {plan,elevation,view3d} from './cab/draw.js';
+import * as L from './cab/looks.js';
+import {PROJECTS,SHAPES,catalog,itemLabel,measure,makeRoom,updateWall,opening,obstacle,addUnit,editUnit,issues,usedOnWall,importDesign} from './model.js';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=v=>E.frac(Number(v));
+const inch=v=>f(v)+'″';
+const key='homeowner-planner-v1';
+const brand=document.body.dataset.brand||'Cabinet Maker Pro';
+const review=document.body.dataset.review||'/contact/';
+const labels=['Measure room','Add storage','Choose finishes','Review & share'];
+let state={type:null,shape:null,D:null,wall:null,selected:null,step:0,view:'plan'};
+let history=[],future=[],scene=null,drawVersion=0,openDoors=false,openDrawers=false,err='',localSaved=false,search='';
+let pendingType=null,pendingShape=null;
+try{
+  const saved=JSON.parse(localStorage.getItem(key)||'null');
+  if(saved?.D&&PROJECTS[saved.type]&&SHAPES[saved.shape]&&saved.D.walls?.length){
+    state={...state,...saved,D:E.normalize(saved.D),step:Math.min(3,Math.max(0,Number(saved.step)||0)),view:'plan'};
+    localSaved=true;
+  }
+}catch{}
+const D=()=>state.D;
+const activeWall=()=>D()?.walls.find(w=>w.id===state.wall)||D()?.walls.find(w=>w.kind!=='open')||D()?.walls[0];
+const selected=()=>activeWall()?.items.find(i=>i.id===state.selected);
+function persist(){
+  try{if(D())localStorage.setItem(key,JSON.stringify({...state,selected:null}));else localStorage.removeItem(key);
+    localSaved=!!D();$('save-status').textContent=D()?'Saved on this device':'Your private design';
+  }catch{$('save-status').textContent='Not saved — download a copy';localSaved=false;}
+}
+const snapshot=()=>JSON.stringify(state);
+function commit(fn){
+  const prev=snapshot();
+  try{fn();err='';if(snapshot()!==prev){history.push(prev);if(history.length>40)history.shift();future=[];persist();}render();}
+  catch(e){state=JSON.parse(prev);showError(e.message||'Check your measurements.');}
+}
+function undo(redo=false){
+  const from=redo?future:history,to=redo?history:future;
+  if(!from.length)return;to.push(snapshot());state=JSON.parse(from.pop());err='';persist();render();
+}
+function showError(message){err=message;const el=$('error');if(el){el.textContent=message;el.hidden=false;el.focus();}else render();}
+function go(step){state.step=step;if(step===0)state.view='plan';if(step===1&&state.view==='plan')state.view='elev';if(step===2){state.view='3d';state.selected=null;}if(step===3)state.selected=null;persist();render();if(innerWidth<=850)$('steps').scrollIntoView({block:'start'});}
+const field=(label,name,value='',opts={})=>'<label class="field">'+esc(label)+'<input '+(opts.type?'type="'+opts.type+'" ':'')+'name="'+esc(name)+'" value="'+esc(value)+'" '+(opts.num?'inputmode="decimal" ':'')+(opts.required?'required ':'')+'autocomplete="off" '+(opts.placeholder?'placeholder="'+esc(opts.placeholder)+'" ':'')+'>'+ (opts.help?'<small>'+esc(opts.help)+'</small>':'')+'</label>';
+const selectField=(label,name,options,value)=>'<label class="field">'+esc(label)+'<select name="'+esc(name)+'">'+options.map(([v,t])=>'<option value="'+esc(v)+'"'+(String(v)===String(value)?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label>';
+const btn=(text,act,cl='secondary',extra='')=>'<button type="button" data-act="'+act+'" class="'+cl+'" '+extra+'>'+esc(text)+'</button>';
+const next=(label,step)=>'<button class="primary wide" type="button" data-step="'+step+'">'+esc(label)+' →</button>';
+const error=()=>'<p id="error" class="error" role="alert" tabindex="-1"'+(!err?' hidden':'')+'>'+esc(err)+'</p>';
+const measureHelp='<p class="help">Measure the finished inside wall, not the framing. Enter inches (96, 95 7/8) or feet and inches (8\' 0"). Accepted to 1/16″. Measure twice at floor, middle and ceiling; use the smallest actual clear dimension.</p>';
+function icon(kind){
+  const box='<rect x="15" y="5" width="34" height="50" rx="2" fill="#f5f3eb" stroke="#365548" stroke-width="2"/>';
+  let inner='';
+  if(/double|long/.test(kind))inner='<path d="M18 14h28M18 22h28'+(kind.includes('double')?'M18 37h28M18 45h28':'')+'" stroke="#45685a" stroke-width="2"/><path d="M29 24l-7 5v3h19v-3l-7-5" fill="none" stroke="#ae895c" stroke-width="1.5"/>';
+  else if(/drawer/.test(kind))inner='<path d="M15 31h34M15 39h34M15 47h34M28 35h8M28 43h8M28 51h8M16 19h32" stroke="#365548" stroke-width="1.5"/>';
+  else if(/shelf|shelves|shoe|pan|open|cleat/.test(kind))inner='<path d="M15 15h34M15 25h34M15 35h34M15 45h34" stroke="#365548" stroke-width="1.8"/>';
+  else if(/range|hood|dw|fridge/.test(kind))inner='<rect x="19" y="11" width="26" height="26" rx="2" fill="#dce2dd" stroke="#45685a"/><path d="M23 43h18M44 17v10" stroke="#365548" stroke-width="2"/>';
+  else inner='<path d="M32 6v49M28 25v8M36 25v8" stroke="#365548" stroke-width="1.7"/>';
+  return '<svg viewBox="0 0 64 60" aria-hidden="true">'+box+inner+'</svg>';
+}
+function shapeIcon(shape){
+  const paths={single:'M8 14H63',reach:'M10 47V12H62V47',l:'M10 48V12H62',u:'M10 48V12H62V48',galley:'M10 12H62M10 48H62',rect:'M10 12H62V48H40M27 48H10Z',custom:'M10 48V12H40L62 30V48'};
+  return '<svg viewBox="0 0 72 60" aria-hidden="true"><path d="'+paths[shape]+'" stroke="#365548" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function choiceCards(){return Object.entries(PROJECTS).map(([k,t])=>'<button class="choice '+(pendingType===k?'selected':'')+'" type="button" data-project="'+k+'" aria-pressed="'+(pendingType===k)+'">'+icon(k==='closet'?'cl-double':k==='pantry'?'pan-tall':'base-doors')+'<span><strong>'+esc(t.label)+'</strong><small>'+esc(t.description)+'</small></span></button>').join('');}
+function initialRoom(){
+  const sh=SHAPES[pendingShape];
+  return '<h2>What are you designing?</h2><p class="help">Start with one space. You can create a new design any time.</p><label class="file-label">Open a saved design file<input type="file" id="import-file" accept="application/json,.json"></label>'+error()+'<div class="cards">'+choiceCards()+'</div>'+(pendingType?'<h3>Choose the room layout</h3><div class="shapes">'+Object.entries(SHAPES).filter(([k])=>pendingType==='closet'||k!=='reach').map(([k,s])=>'<button class="shape '+(pendingShape===k?'selected':'')+'" data-shape="'+k+'" aria-pressed="'+(pendingShape===k)+'" type="button">'+shapeIcon(k)+'<strong>'+esc(k==='rect'&&pendingType==='cabinet'?'Rectangle':s.label)+'</strong></button>').join('')+'</div>':'')+(sh?'<form id="create-room"><h3>Enter actual measurements</h3>'+measureHelp+'<div class="grid2">'+sh.fields.map(([k,l])=>field(l,k,'',{num:true,required:true,placeholder:'e.g. 96'})).join('')+field('Ceiling height','ceiling','',{num:true,required:true,placeholder:'e.g. 96'})+'</div><button class="primary wide" type="submit">Create my room →</button><p class="help">Not sure yet? '+btn('Try an example','example','link-btn')+'</p></form>':'');
+}
+const wallTabs=()=>'<div class="wall-tabs" aria-label="Select wall">'+D().walls.map(w=>'<button type="button" data-wall="'+esc(w.id)+'" aria-pressed="'+(activeWall()?.id===w.id)+'">'+esc(w.kind==='island'?'Island':w.kind==='open'?'Open side '+w.name:'Wall '+w.name)+'</button>').join('')+'</div>';
+function roomControls(){
+  const d=D(),w=activeWall();
+  const custom=state.shape==='custom';
+  return '<h2>Measure your room</h2>'+(state.example?'<p class="notice">Example room dimensions. Replace them with your actual measurements before relying on the design.</p>':'')+measureHelp+error()+'<form id="wall-form"><div class="grid2">'+field('Ceiling height','ceiling',f(d.ceiling),{num:true,required:true})+d.walls.map(v=>field(v.kind==='island'?'Island length':'Wall '+v.name+(v.kind==='open'?' (open side)':''),'wall-'+v.id,f(v.length),{num:true,required:true})).join('')+'</div>'+((state.shape==='rect'||state.shape==='reach')?'<p class="help">Parallel paired walls must match for this layout. If they differ, use Custom walls.</p>':'')+'<button class="secondary wide" type="submit">Update dimensions</button></form>'+(custom?'<h3>Custom corners</h3>'+wallTabs()+'<form id="angle-form"><div class="grid2">'+selectField('Turn after wall','corner',[['right','Right / inside'],['left','Left / outside']],w.corner)+field('Corner angle (degrees)','angle',w.angle??90,{num:true,required:true})+'</div><button class="secondary" type="submit">Update corner</button></form>'+btn('+ Add a wall','add-wall','secondary'):'')+(state.type==='cabinet'?'<div class="actions">'+btn('+ Add island','add-island','secondary')+'</div>':'')+(w.kind==='island'?'<form id="island-form"><h3>Island position</h3><div class="grid3">'+field('Across from wall A start','x',f(w.x),{num:true,required:true})+field('Into room','y',f(w.y),{num:true,required:true})+field('Rotation (°)','rot',w.rot,{num:true,required:true})+'</div><button type="submit" class="secondary">Move island</button></form>':'')+'<h3>Doors, windows & obstructions</h3>'+wallTabs()+(w.kind!=='wall'?'<p class="help">Choose a solid wall to add openings.</p>':
+  (w.openings.map(o=>'<div class="item"><div><strong>'+esc(o.type)+'</strong><small> '+inch(o.width)+' wide · at '+inch(o.from)+'</small></div>'+btn('Remove','remove-opening','link-btn','data-id="'+esc(o.id)+'"')+'</div>').join(''))+
+  (w.obstacles.map(o=>'<div class="item"><div><strong>'+esc(o.type)+'</strong><small> '+inch(o.width)+' wide · at '+inch(o.from)+'</small></div>'+btn('Remove','remove-obstacle','link-btn','data-id="'+esc(o.id)+'"')+'</div>').join(''))+
+  '<details class="option"><summary>+ Add door or window</summary><form id="opening-form">'+selectField('Type','type',[['door','Door'],['window','Window'],['opening','Open doorway']],'door')+'<div class="grid2">'+field('From left','from','',{num:true,required:true})+field('Width','width','',{num:true,required:true})+field('Height','height','',{num:true,required:true})+field('Sill from floor (window only)','sill','0',{num:true})+'</div>'+selectField('Door hinge','hinge',[['L','Left'],['R','Right']],'L')+'<button class="secondary wide" type="submit">Add opening</button></form></details>'+
+  '<details class="option"><summary>+ Add obstruction</summary><form id="obstacle-form">'+selectField('Type','type',[['outlet','Outlet'],['switch','Wall switch'],['vent','Vent'],['plumbing','Plumbing'],['soffit','Soffit'],['chase','Pipe chase'],['other','Other']],'outlet')+'<div class="grid2">'+field('From left','from','',{num:true,required:true})+field('Width','width','',{num:true,required:true})+field('Height','height','',{num:true,required:true})+field('Height from floor','elev','',{num:true,required:true})+field('Depth into room','depth','0',{num:true,required:true})+'</div><button class="secondary wide" type="submit">Add obstruction</button></form></details>')+'<div class="actions">'+next('Add storage',1)+btn('Change room shape','restart','link-btn')+'</div>';
+}
+function storageControls(){
+  const d=D(),w=activeWall(),it=selected(),list=PROJECTS[state.type].keys;
+  const unitCount=d.walls.reduce((n,w)=>n+w.items.length,0);
+  let palette=list.map(k=>catalog.get(k)).filter(Boolean);
+  return '<h2>Add your storage</h2><p class="help">Choose a wall, then add modules. Each new piece uses its actual default size, not a scaled drawing. Select a piece to customize exact dimensions.</p>'+error()+wallTabs()+(w.kind==='open'?'<p class="notice">This is an open side. Choose a solid wall.</p>':'<div class="notice"><strong>'+esc(w.kind==='island'?'Island':'Wall '+w.name)+' · '+inch(w.length)+'</strong><br>'+(state.type==='closet'?['lower']:['lower','upper']).map((r,i)=>{const a=usedOnWall(w,d,r);return (i?'Upper':'Floor')+' row: '+(a.remaining<0?inch(-a.remaining)+' over':inch(a.remaining)+' unoccupied at right')}).join(' · ')+'</div>'+
+  '<div class="actions catalog-actions">'+(!w.items.length&&w.kind==='wall'&&!w.openings.length&&!w.obstacles.length?btn('Suggested layout','starter','secondary wide'):'')+'</div><div class="module-grid">'+palette.map(p=>'<button class="module" type="button" data-add="'+esc(p.key)+'">'+icon(p.key)+'<span><strong>'+esc(p.label)+'</strong><small>'+inch(p.w)+' wide</small></span></button>').join('')+'</div>'+
+  '<details class="option"><summary>More storage, appliances & fillers</summary><form id="catalog-form">'+selectField('Search the full catalog','preset',E.presetsFor(d).flatMap(g=>g.items.map(p=>[p.key,g.group+' — '+p.label])),palette[0]?.key)+'<button class="secondary wide" type="submit">Add selected piece</button></form></details>')+
+  '<h3>On this wall · '+w.items.length+'</h3>'+(w.items.length?w.items.map(v=>'<div class="item '+(it?.id===v.id?'pick':'')+'"><button data-item="'+esc(v.id)+'" type="button"><strong>'+esc(itemLabel(v))+'</strong><small>'+inch(v.w)+' W × '+inch(v.h)+' H × '+inch(v.d)+' D</small></button><button type="button" class="x" data-remove="'+esc(v.id)+'" aria-label="Remove '+esc(itemLabel(v))+'">×</button></div>').join(''):'<p class="help">Add a storage piece from above.</p>')+
+  (it?'<section class="notice unit-editor"><h3 style="margin:0 0 5px">Edit '+esc(itemLabel(it))+'</h3><form id="unit-form"><div class="grid3">'+field('Width','w',f(it.w),{num:true,required:true})+field('Height','h',f(it.h),{num:true,required:true})+field('Depth','d',f(it.d),{num:true,required:true})+'</div><div class="grid2">'+field('From left','x',it.x==null?'':f(it.x),{num:true,placeholder:'Auto-fit in row',help:'Blank = pack in row'})+(E.rowOf(it)!=='lower'?field('Bottom above floor','elev',it.elev==null?'':f(it.elev),{num:true,placeholder:'Automatic'}):'')+((E.isCornerCab(it)||it.style==='corner')?field('Corner return','leg',f(it.leg??it.w),{num:true,required:true}):'')+(it.kind==='closet'&&!['double-hang','long-hang','bridge'].includes(it.style)||it.style==='open'?field('Shelves','shelves',it.shelves??5,{num:true,required:true}):'')+(it.style==='drawers'?field('Drawers','drawers',it.drawers??4,{num:true,required:true}):'')+'</div><button type="submit" class="primary wide">Apply exact dimensions</button></form><div class="actions">'+btn('Duplicate','duplicate','secondary')+btn('Move left','move-left','secondary')+btn('Move right','move-right','secondary')+'</div></section>':'')+
+  '<div class="actions">'+next('Choose finishes',2)+btn('Back to measurements','back-room','link-btn')+'</div><p class="help">'+unitCount+' total pieces in the design.</p>';
+}
+function finishControls(){
+  const l=L.lookOf(D());
+  const sw=(name,items)=>'<div class="swatches">'+items.map(p=>'<button type="button" class="swatch" data-look="'+name+'" data-value="'+esc(p.key)+'" aria-pressed="'+(l[name]===p.key)+'"><i style="background:'+esc(p.color)+'"></i>'+esc(p.label)+'</button>').join('')+'</div>';
+  return '<h2>Make it your style</h2><p class="help">Choose a visual finish. These are appearance previews, not confirmed product availability.</p>'+error()+'<h3>Cabinet color & wood</h3>'+sw('finish',L.FINISHES)+'<h3>Door style & hardware</h3><div class="grid2">'+selectField('Door style','door',L.DOORS.map(p=>[p.key,p.label]),l.door)+selectField('Hardware color','pullColor',L.METALS.map(p=>[p.key,p.label]),l.pullColor)+'</div><h3>Room colors</h3>'+sw('wall',L.WALLS)+'<div class="grid2">'+selectField('Floor','floor',L.FLOORS.map(p=>[p.key,p.label]),l.floor)+selectField('Countertop','counter',L.COUNTERS.map(p=>[p.key,p.label]),l.counter)+'</div><div class="actions">'+next('Review design',3)+btn('Back to storage','back-storage','link-btn')+'</div>';
+}
+function reviewControls(){
+  const d=D(),all=issues(d,state.shape),bad=all.filter(x=>x.level==='err'),count=d.walls.reduce((n,w)=>n+w.items.length,0);
+  return '<h2>Review your design</h2>'+(state.example?'<p class="error">Example measurements have not been confirmed. Update the room with your actual measurements before sharing.</p>':'')+'<p class="help">Check the measured plan and every wall before you share it with a designer.</p>'+error()+'<div class="notice"><strong>'+esc(PROJECTS[state.type].label)+'</strong><br>'+esc(SHAPES[state.shape].label)+' · '+inch(d.ceiling)+' ceiling · '+count+' pieces</div>'+(bad.length?'<p class="error">'+bad.length+' fit issue'+(bad.length===1?'':'s')+' to resolve. You can save your concept, but it is not ready for construction.</p>':'<p class="ok">No fit conflicts found by the current checks. A professional still needs to verify every measurement.</p>')+
+  '<div class="actions">'+btn('Print / Save PDF','print','primary wide')+btn('Download design file','download','secondary wide')+'</div><p class="help">Print or save a PDF with the floor plan, elevation of each wall, and measured list. The design file keeps the full editable layout. Save both for your design appointment.</p><a class="primary wide" href="'+esc(review)+'">Request a professional design review →</a><p class="help">Submitting the existing inquiry form requests a designer to contact you. It does not book an appointment or send your design file automatically. Keep the PDF to share with your designer.</p><div class="actions">'+btn('Back to storage','back-storage','secondary')+btn('Start a new design','restart','link-btn')+'</div>';
+}
+function renderControls(){
+  $('steps').innerHTML=labels.map((l,i)=>'<button type="button" data-step="'+i+'" '+(state.step===i?'aria-current="step"':'')+(!D()&&i>0?' disabled':'')+'><span>'+ (D()&&i<state.step?'✓':i+1)+'</span>'+esc(l)+'</button>').join('');
+  let html=!D()?initialRoom():state.step===0?roomControls():state.step===1?storageControls():state.step===2?finishControls():reviewControls();
+  if(D())html='<div class="actions" style="margin:0 0 13px;justify-content:space-between"><span class="eyebrow">'+esc(PROJECTS[state.type].label)+' · STEP '+(state.step+1)+'</span><span>'+btn('Undo','undo','secondary compact',history.length?'':'disabled')+' '+btn('Redo','redo','secondary compact',future.length?'':'disabled')+'</span></div>'+html;
+  if(!D()&&history.length)html='<div class="actions">'+btn('Undo new design','undo','secondary compact')+'</div>'+html;
+  $('controls').innerHTML=html;
+  const edit=$('controls').querySelector('.unit-editor'),catalog=$('controls').querySelector('.catalog-actions');
+  if(edit&&catalog)catalog.before(edit);
+  if(D())$('mobile-tools').hidden=false;else $('mobile-tools').hidden=true;
+}
+async function renderDrawing(){
+  const n=++drawVersion,canvas=$('canvas'),d=D();
+  $('views').innerHTML=d?[['plan','Floor plan'],['elev','Wall view'],['3d','3D view']].map(([k,l])=>'<button type="button" data-view="'+k+'" aria-pressed="'+(state.view===k)+'">'+l+'</button>').join(''):'';
+  $('view-title').textContent=d?(state.view==='elev'?'Wall '+activeWall().name:state.view==='3d'?'Walk around your design':'Floor plan'):'Your room';
+  $('view-tools').innerHTML='';
+  if(!d){scene?.dispose();scene=null;canvas.innerHTML='<div class="placeholder">'+shapeIcon('rect')+'<h3>Start with your room.</h3><p class="help">Choose a space and enter your measurements. Your scaled preview will appear here.</p></div>';$('issues').innerHTML='';$('fit-status').textContent='';return;}
+  if(state.view==='3d'){
+    try{
+      if(!scene){canvas.innerHTML='<div class="scene" id="scene"></div>';const mod=await import('./cab/scene3d.js');if(n!==drawVersion)return;scene=mod.createScene($('scene'),{onPick:id=>selectItem(id)});}
+      if(n!==drawVersion)return;
+      scene.build(d,{sel:state.selected});scene.setOpen({doors:openDoors,drawers:openDrawers,items:{}});
+      $('view-tools').innerHTML=btn('Reset view','fit','secondary compact')+btn(openDoors?'Close doors':'Open doors','doors','secondary compact')+btn(openDrawers?'Close drawers':'Open drawers','drawers','secondary compact')+'<span>Drag to rotate · pinch or scroll to zoom</span>';
+    }catch(e){if(n!==drawVersion)return;scene?.dispose();scene=null;canvas.innerHTML=view3d(d,{sel:state.selected}).svg;$('view-tools').textContent='Interactive 3D is unavailable on this device. Showing the measured isometric drawing.';}
+  }else{
+    if(scene){scene.dispose();scene=null;}
+    canvas.innerHTML=(state.view==='elev'?elevation(d,activeWall(),{sel:state.selected}):plan(d,{sel:state.selected})).svg;
+    $('view-tools').innerHTML=state.view==='elev'?wallTabs():'Tap a storage piece in the drawing to edit it.';
+  }
+  if(n!==drawVersion)return;
+  const all=issues(d,state.shape),bad=all.filter(x=>x.level==='err'),info=all.filter(x=>x.level!=='err');
+  $('fit-status').textContent=bad.length?bad.length+' fit issue'+(bad.length===1?'':'s'):'No fit conflicts found';$('fit-status').className='fit-status '+(bad.length?'bad':'good');$('issues').innerHTML=(bad.length?'<p class="error"><strong>'+bad.length+' issue'+(bad.length===1?'':'s')+' to fix</strong></p>':'<p class="ok"><strong>✓ No fit conflicts found</strong> · verify on site before installation</p>')+(bad.length?'<details open><summary>Fit checks</summary>'+bad.map(x=>'<p>'+esc(x.text)+'</p>').join('')+'</details>':'')+(info.length?'<details><summary>'+info.length+' planning notes</summary>'+info.map(x=>'<p>'+esc(x.text)+'</p>').join('')+'</details>':'');
+}
+function render(){renderControls();renderDrawing();}
+function selectItem(id){
+  if(!id)return;
+  const w=D()?.walls.find(w=>w.items.some(i=>i.id===id));if(!w)return;
+  state.wall=w.id;state.selected=id;state.step=1;persist();render();
+}
+function reset(){
+  if(D()&&!confirm('Start a new design? Download or print this one first. You can undo the change in this session.'))return;
+  commit(()=>{pendingType=state.type;pendingShape=null;state={type:null,shape:null,D:null,wall:null,selected:null,step:0,view:'plan'};});
+}
+function create(values){
+  const d=makeRoom(pendingType,pendingShape,values,values.ceiling);
+  state={type:pendingType,shape:pendingShape,D:d,wall:(pendingShape==='reach'?d.walls[1]:d.walls.find(w=>w.kind==='wall')).id,selected:null,step:0,view:'plan'};
+}
+function printDesign(){
+  const d=D(),rows=d.walls.flatMap(w=>E.layoutWall(w,d).map(p=>'<tr><td>'+esc(w.name)+'</td><td>'+esc(itemLabel(p.it))+'</td><td>'+inch(p.w)+'</td><td>'+inch(p.h)+'</td><td>'+inch(p.d)+'</td><td>'+inch(p.x)+'</td></tr>'));
+  const warnings=issues(d,state.shape);
+  $('printout').innerHTML='<div class="sheet"><h1>'+esc(brand)+' · '+esc(PROJECTS[state.type].label)+' design</h1><p>Concept only • All dimensions in inches • Verify professionally before building.</p>'+(state.example?'<p><strong>EXAMPLE DIMENSIONS — not measured on site.</strong></p>':'')+'<h2>Floor plan</h2>'+plan(d).svg+'<p>Ceiling '+inch(d.ceiling)+' · '+esc(SHAPES[state.shape].label)+'</p><h2>Fit checks</h2>'+ (warnings.length?warnings.map(x=>'<p>'+esc(x.text)+'</p>').join(''):'<p>No fit conflicts found by the planner.</p>')+'</div>'+d.walls.filter(w=>w.kind!=='open').map(w=>'<div class="sheet"><h2>'+esc(w.kind==='island'?'Island':'Wall '+w.name)+' · '+inch(w.length)+'</h2>'+elevation(d,w).svg+'</div>').join('')+'<div class="sheet"><h2>Measured storage list</h2><table><thead><tr><th>Wall</th><th>Piece</th><th>Width</th><th>Height</th><th>Depth</th><th>From left</th></tr></thead><tbody>'+rows.join('')+'</tbody></table><p>Finish: '+esc(L.finishOf(L.lookOf(d).finish).label)+'</p></div>';
+  window.print();
+}
+function download(){
+  const url=URL.createObjectURL(new Blob([JSON.stringify({format:'cmp-homeowner-v1',type:state.type,shape:state.shape,example:state.example===true,design:D()},null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download=state.type+'-design.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('studio')?.addEventListener('click',()=>{});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.project){pendingType=b.dataset.project;pendingShape=null;err='';renderControls();return;}
+  if(b.dataset.shape){pendingShape=b.dataset.shape;err='';renderControls();return;}
+  if(b.dataset.step!==undefined){if(D())go(Number(b.dataset.step));return;}
+  if(b.dataset.wall){state.wall=b.dataset.wall;state.selected=null;persist();render();return;}
+  if(b.dataset.view){state.view=b.dataset.view;renderDrawing();return;}
+  if(b.dataset.item){selectItem(b.dataset.item);return;}
+  if(b.dataset.add){commit(()=>{const it=addUnit(D(),activeWall(),b.dataset.add);state.selected=it.id;});return;}
+  if(b.dataset.remove){commit(()=>{const w=activeWall();w.items=w.items.filter(x=>x.id!==b.dataset.remove);state.selected=null;});return;}
+  if(b.dataset.look){commit(()=>{D().look={...L.lookOf(D()),[b.dataset.look]:b.dataset.value};});return;}
+  const a=b.dataset.act;if(!a)return;
+  if(a==='example'){
+    const sh=SHAPES[pendingShape],ex={width:96,depth:pendingType==='closet'&&pendingShape==='reach'?24:96,left:96,right:96,ceiling:96};
+    if(pendingShape==='reach')ex.depth=24;
+    commit(()=>{create(ex);state.example=true;});return;
+  }
+  if(a==='undo'||a==='redo'){undo(a==='redo');return;}
+  if(a==='restart'){reset();return;}
+  if(a==='back-room'){go(0);return;}
+  if(a==='back-storage'){go(1);return;}
+  if(a==='print'){printDesign();return;}
+  if(a==='download'){download();return;}
+  if(a==='fit'){scene?.fit();return;}
+  if(a==='mobile-preview'){ $('drawing').scrollIntoView({block:'start',behavior:'smooth'});return; }
+  if(a==='mobile-edit'){ $('controls').scrollIntoView({block:'start',behavior:'smooth'});return; }
+  if(a==='doors'||a==='drawers'){if(a==='doors')openDoors=!openDoors;else openDrawers=!openDrawers;renderDrawing();return;}
+  commit(()=>{
+    const w=activeWall(),it=selected(),d=D();
+    if(a==='remove-opening')w.openings=w.openings.filter(o=>o.id!==b.dataset.id);
+    if(a==='remove-obstacle')w.obstacles=w.obstacles.filter(o=>o.id!==b.dataset.id);
+    if(a==='starter'){
+      if(w.items.length||w.openings.length||w.obstacles.length)throw Error('Suggested layouts need a clear, empty wall.');
+      const usable=Math.floor((w.length-2*E.playOf(w,d))*16)/16;
+      if(usable<12)throw Error('Not enough wall width for a suggested layout.');
+      const size=state.type==='closet'?84:state.type==='pantry'?84:34.5;
+      if(d.ceiling<size)throw Error('Your ceiling is too low for the standard starter. Add individual pieces and set their exact height.');
+      let spec;
+      if(state.type==='closet'){
+        const mid=24, left=Math.floor((usable-mid)/2*16)/16;
+        spec=usable>=72&&usable<=216?[['cl-double',left],['cl-shelves',mid],['cl-long',usable-left-mid]]:usable<=96?[['cl-shelves',usable]]:[];
+      }else if(state.type==='pantry'){
+        spec=usable<=96?[['pan-tall',usable]]:[];
+      }else{
+        const n=Math.ceil(usable/36),each=Math.floor(usable/n*16)/16;
+        spec=Array.from({length:n},(_,i)=>['base-door',i===n-1?usable-each*(n-1):each]);
+      }
+      if(!spec.length||spec.some(([,width])=>width<12||width>96))throw Error('Add individual modules to this wider space.');
+      const prev=issues(d,state.shape).filter(x=>x.level==='err').length;
+      for(const [k,width] of spec){const it=addUnit(d,w,k);it.w=width;}
+      if(issues(d,state.shape).filter(x=>x.level==='err').length>prev)throw Error('The suggested layout conflicts with the adjacent room. Place individual modules instead.');
+      state.selected=w.items[0].id;
+    }
+    if(a==='add-wall'){if(d.walls.length>=12)throw Error('Limit 12 walls.');const length=prompt('Measured new wall length in inches:', '');if(length===null)return;const x=E.newWall(String.fromCharCode(65+d.walls.length),measure(length,12,600,'New wall length'));d.walls.push(x);state.wall=x.id;}
+    if(a==='add-island'){if(d.walls.some(x=>x.kind==='island'))throw Error('One island per design.');const length=prompt('Enter measured island length in inches:', '');if(length===null)return;const x=E.newWall('Island',measure(length,12,600,'Island length'),{kind:'island',x:0,y:0,rot:0});d.walls.push(x);state.wall=x.id;}
+    if(a==='duplicate'&&it){const cp={...structuredClone(it),id:E.uid(),x:null};w.items.push(cp);state.selected=cp.id;}
+    if((a==='move-left'||a==='move-right')&&it){let i=w.items.indexOf(it),j=i+(a==='move-left'?-1:1);if(j>=0&&j<w.items.length){[w.items[i],w.items[j]]=[w.items[j],w.items[i]];it.x=null;w.items[i].x=null;}}
+  });
+});
+$('canvas').addEventListener('click',e=>{const el=e.target.closest('[data-id]');if(el&&state.view!=='3d')selectItem(el.dataset.id);});
+$('controls').addEventListener('change',async e=>{
+  if(e.target.id==='import-file'){
+    const file=e.target.files?.[0];if(!file)return;
+    try{if(file.size>600000)throw Error('Design file is too large.');const imported=importDesign(JSON.parse(await file.text()));commit(()=>{state={...state,type:imported.type,shape:imported.shape,example:imported.example,D:imported.design,wall:imported.design.walls[0].id,step:0,view:'plan',selected:null};});}
+    catch(e){showError(e.message||'That design file could not be opened.');}return;
+  }
+  if(state.step===2&&e.target.matches('select[name]'))commit(()=>{const k=e.target.name,v=e.target.value;D().look={...L.lookOf(D()),[k]:v};if(k==='floor'){const floor=L.FLOORS.find(x=>x.key===v);D().look.floorColor=floor.colors[0].key;}});
+});
+$('controls').addEventListener('submit',e=>{
+  e.preventDefault();const values=Object.fromEntries(new FormData(e.target)),id=e.target.id;
+  commit(()=>{
+    if(id==='create-room'){create(values);return;}
+    const d=D(),w=activeWall();
+    if(id==='wall-form'){
+      const ceil=measure(values.ceiling,72,240,'Ceiling height');
+      const lens=d.walls.map(o=>measure(values['wall-'+o.id],12,600,'Wall '+o.name));
+      if(state.shape==='rect'&&(lens[0]!==lens[2]||lens[1]!==lens[3]))throw Error('Opposite walls must match in a rectangular room. Enter matching opposite measurements or use custom walls.');
+      if(state.shape==='reach'&&lens[0]!==lens[2])throw Error('Reach-in side walls must match. Use custom walls if they differ.');
+      d.ceiling=ceil;d.walls.forEach((o,i)=>o.length=lens[i]);state.example=false;
+    }
+    if(id==='angle-form'){const n=Number(values.angle);if(!Number.isFinite(n)||n<20||n>180)throw Error('Corner angle must be 20–180 degrees.');w.angle=n;w.corner=values.corner;}
+    if(id==='island-form'){w.x=measure(values.x,-600,600,'Across');w.y=measure(values.y,-600,600,'Into room');const r=Number(values.rot);if(!Number.isFinite(r)||r<0||r>360)throw Error('Rotation must be 0–360 degrees.');w.rot=r;}
+    if(id==='opening-form')w.openings.push(opening(w,values,d.ceiling));
+    if(id==='obstacle-form')w.obstacles.push(obstacle(w,values,d.ceiling));
+    if(id==='catalog-form'){const it=addUnit(d,w,values.preset);state.selected=it.id;}
+    if(id==='unit-form')editUnit(selected(),values,d);
+  });
+});
+if(localSaved)$('save-status').textContent='Restored from this device';
+render();

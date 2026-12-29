@@ -3,6 +3,13 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-29 — Homeowner design studio (review branch)
+- **Asked (Michael):** let homeowners plan cabinets, closets and pantries on National Closet Company’s site, like an online 3D closet designer.
+- Added /planner/ as a first-party branded guest planner, vendored from Cabinet Maker Pro commit 420ea472d8e8d11264b5c8f7bbe201e04ed437fc. Start with room measurements, add and edit storage, see the floor plan/elevation/3D, check fit conflicts and narrow aisle clearance, choose finishes, download/reopen the editable file and print the plan.
+- Added a secondary homepage CTA, mobile menu link and links from the core closet, cabinet, kitchen and pantry pages. Existing request-a-visit CTA, forms, routing, CRM, billing, Ads and calendar behavior unchanged. Review link returns to the existing inquiry form; it does not book or transmit the local design automatically.
+- Privacy: draft and dimensions remain in local browser storage; no guest account or design upload. Planner is a noindex utility without the chatbot; no new runtime API or tracking. No public pricing. Professional verifies field measurements before fabrication.
+- Built and tested desktop/mobile local preview using fictional measurements; production has not been deployed.
+
 ## 2026-12-29 — The unused thanks page no longer counts a lead
 - **Asked (Michael):** "Fix the over counting on all sites."
 - `/thanks/` sent `generate_lead` (and a Meta Lead, had the pixel been there) on every view, though no form leads to it: every form confirms in place and `js/main.js` counts the lead once it is saved. The event is gone from the page; nothing else changed.

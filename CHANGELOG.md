@@ -3,12 +3,12 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
-## 2026-12-29 — Homeowner design studio (review branch)
+## 2026-12-29 — Homeowner design studio (published)
 - **Asked (Michael):** let homeowners plan cabinets, closets and pantries on National Closet Company’s site, like an online 3D closet designer.
 - Added /planner/ as a first-party branded guest planner, vendored from Cabinet Maker Pro commit 420ea472d8e8d11264b5c8f7bbe201e04ed437fc. Start with room measurements, add and edit storage, see the floor plan/elevation/3D, check fit conflicts and narrow aisle clearance, choose finishes, download/reopen the editable file and print the plan.
 - Added a secondary homepage CTA, mobile menu link and links from the core closet, cabinet, kitchen and pantry pages. Existing request-a-visit CTA, forms, routing, CRM, billing, Ads and calendar behavior unchanged. Review link returns to the existing inquiry form; it does not book or transmit the local design automatically.
 - Privacy: draft and dimensions remain in local browser storage; no guest account or design upload. Planner is a noindex utility without the chatbot; no new runtime API or tracking. No public pricing. Professional verifies field measurements before fabrication.
-- Built and tested desktop/mobile local preview using fictional measurements; production has not been deployed.
+- Published on 2026-12-29 from deeb64596f53a19627ce576385dee8c3907a3c8d (Pages deployment 1c0f2a4b). Verified the live homepage CTA, byte-identical planner assets, fractional closet fit and correction on desktop/mobile, kitchen and pantry WebGL and local-only draft/review flow using fictional measurements. No live lead submitted. The guest CSP intentionally blocks Cloudflare’s injected analytics beacon. Search sitemap and IndexNow accepted.
 
 ## 2026-12-29 — The unused thanks page no longer counts a lead
 - **Asked (Michael):** "Fix the over counting on all sites."

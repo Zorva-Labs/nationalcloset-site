@@ -5,7 +5,7 @@ import * as E from './engine.js';
 const NS='http://www.w3.org/2000/svg';
 const snap=x=>Math.round(x*16)/16;
 const solid=w=>w&&!w.doorway&&w.kind!=='open';
-const fixedCorner=it=>E.isCornerCab(it)||(it.kind==='closet'&&['corner','bridge'].includes(it.style));
+const fixedCorner=it=>!!it.cornerBridge||E.isCornerCab(it)||(it.kind==='closet'&&['corner','bridge'].includes(it.style));
 const scalar=(q,axis)=>q[0]*axis[0]+q[1]*axis[1];
 const node=(tag,attrs={})=>{const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el;};
 function drawing(canvas,c){return canvas.querySelector(c.view==='plan'?'svg.cab-svg .plan-rot':'svg.cab-svg');}

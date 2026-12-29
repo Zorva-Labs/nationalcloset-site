@@ -3,6 +3,9 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-29 — Measured closet corner gap and optional bridge shelf
+- Shared CMP source 7a0039b1e417bb48aea7fbc91881782a8f48e27f. Closet runs leave at least 10″ beyond the perpendicular section's depth; optional measured top bridge shelf at supported square corners appears in 2D/3D, without closing the space below. Both interfaces tested with measured fictional designs. Existing consultation flow unchanged.
+
 ## 2026-12-29 — Reliable drag-and-drop, including 3D
 - Shared CMP source 83782b3e08793d2df64212b3d2089750d66c7bca. Drag module cards directly onto the floor plan, elevation or a visible 3D wall with actual measured targeting. Real browser pointer and click tests passed in all three views; physical fitting and existing CRM/consultation flow unchanged.
 

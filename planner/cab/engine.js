@@ -401,7 +401,7 @@ export const rowOf = (it) => {
 };
 /* Tall cabinets, closet sections and a stacked washer and dryer fill the wall floor to top, so the rows above flow around them.
    Pantry shelves 60" or lower are a counter-height unit: the rows above hang over them. */
-const fullHeight = (it) => it.kind === 'tall' || (it.kind === 'closet' && !(it.style === 'pantry' && (Number(it.h) || 0) <= 60)) || (it.kind === 'panel' && it.h > 60) || (it.kind === 'appliance' && ['stack', 'laundrycenter'].includes(it.appliance));
+const fullHeight = (it) => it.kind === 'tall' || (it.kind === 'closet' && it.style!=='bridge' && !(it.style === 'pantry' && (Number(it.h) || 0) <= 60)) || (it.kind === 'panel' && it.h > 60) || (it.kind === 'appliance' && ['stack', 'laundrycenter'].includes(it.appliance));
 export const construction = (it, D) => it.construction || D.construction || 'frameless';
 // Closet mounting is design-wide. Legacy designs retain their original elevations
 // until a mount is explicitly selected. Changing mounting clearance preserves the measured top elevation.
@@ -478,7 +478,7 @@ export function layoutWall(wall, D) {
         x = cur;
         for (const [a, b] of blockers) if (x < b - 0.01 && x + w > a + 0.01) x = b;
       } else x = Number(it.x);
-      if (!pin) cur = x + w;
+      if (!pin && !it.cornerBridge) cur = x + w;
       got.push({ it, x, w });
     }
     return got;
@@ -539,7 +539,7 @@ const pinnedCorner = (it, wall) => (wall.kind !== 'island' && ((it.kind === 'clo
    the start of that wall (a right-hand unit) or 'end' (a left-hand one) — or null. */
 export function cornerTurn(wall, p, D) {
   const it = p.it;
-  if (!(it.kind === 'closet' && ['corner', 'bridge'].includes(it.style)) && !isCornerCab(it)) return null;
+  if (it.cornerBridge || (!(it.kind === 'closet' && ['corner', 'bridge'].includes(it.style)) && !isCornerCab(it))) return null;
   if (wall.kind === 'island') return null;
   const hand = cornerHand(it), len = Number(wall.length) || 0, play = playOf(wall, D), d = Math.max(Number(p.d) || 0, 0.75);
   const leg = Number(it.leg) || Number(it.w) || 24;
@@ -622,7 +622,7 @@ export function addSupport(wall, D, id) {
   return next;
 }
 export function closetRunStarts(wall, D, lay = layoutWall(wall, D)) {
-  const cs = lay.filter((q) => q.it.kind === 'closet').sort((a, b) => a.x - b.x);
+  const cs = lay.filter((q) => q.it.kind === 'closet'&&!q.it.cornerBridge).sort((a, b) => a.x - b.x);
   if (doublePanels(D)) return new Set(cs.map((q) => q.it.id));
   const cin = cornerIn(wall, D), out = new Set();
   let prevEnd = cin && cin.p.it.kind === 'closet' && cin.p.it.style === 'corner' && !openPantry(cin.p.it) ? cin.leg : null, prev = cin?.p || null;
@@ -645,7 +645,7 @@ export function closetRunStarts(wall, D, lay = layoutWall(wall, D)) {
 /* A shared panel belongs to the previous section. If a straight same-depth
    neighbor is taller, that right panel reaches the taller section's top. */
 export function closetRightPanels(wall,D,lay=layoutWall(wall,D),starts=closetRunStarts(wall,D,lay)) {
-  const ordered=lay.filter(p=>p.it.kind==='closet').sort((a,b)=>a.x-b.x),result=new Map();
+  const ordered=lay.filter(p=>p.it.kind==='closet'&&!p.it.cornerBridge).sort((a,b)=>a.x-b.x),result=new Map();
   for(let i=0;i<ordered.length;i++){
     const p=ordered[i],n=ordered[i+1];
     if(n&&!starts.has(n.it.id)&&!['corner','bridge'].includes(p.it.style)&&!['corner','bridge'].includes(n.it.style)&&!openPantry(p.it)&&!openPantry(n.it)&&!p.top&&!n.top&&Math.abs(p.x+p.w-n.x)<0.01&&Math.abs(p.d-n.d)<0.01&&Math.abs(p.y-n.y)<0.01)result.set(p.it.id,Math.max(p.h,n.h));
@@ -666,7 +666,7 @@ export function closetSnapAvailable(wall,D,item=null){
 export function snapClosetRun(wall,D,{item=null,at=null,enable=false}={}){
   if(!closetSnapAvailable(wall,D,item)||(!enable&&D.snapClosetRuns===false))return false;
   if(D.snapClosetRuns!==true||enable){D.snapClosetRuns=true;D.shop.closetPanels='shared';}
-  const slots=wall.items.map((it,i)=>rowOf(it)==='lower'&&!cornerPiece(it)?i:-1).filter(i=>i>=0);
+  const slots=wall.items.map((it,i)=>rowOf(it)==='lower'&&!cornerPiece(it)&&!it.cornerBridge?i:-1).filter(i=>i>=0);
   const items=slots.map(i=>wall.items[i]);
   if(item&&items.includes(item)&&Number.isFinite(at)){
     const sizes=layoutWall(wall,D),others=items.filter(it=>it!==item).sort((a,b)=>(sizes.find(p=>p.it===a)?.x||0)-(sizes.find(p=>p.it===b)?.x||0));
@@ -691,7 +691,7 @@ export function snapClosetRun(wall,D,{item=null,at=null,enable=false}={}){
    turning onto the wall, and the cabinets round an inside corner with their door. */
 const typedX = (it) => !(it.x === null || it.x === undefined || it.x === '');
 const cornerPiece = (it) => (it.kind === 'closet' && it.style === 'corner') || isCornerCab(it);
-const rowRun = (wall, row, D) => layoutWall(wall, D).filter((p) => p.row === row).sort((a, b) => a.x - b.x);
+const rowRun = (wall, row, D) => layoutWall(wall, D).filter((p) => p.row === row&&!p.it.cornerBridge).sort((a, b) => a.x - b.x);
 const tallSpans = (wall, row, D) => (row === 'lower' ? [] : layoutWall(wall, D).filter((p) => p.row === 'lower' && fullHeight(p.it)).map((p) => [p.x, p.x + p.w]));
 /* Where a row can start and end. packed: where a blank From left starts; taken: another wall's run is in the left corner. d: the depth of what's being fitted. */
 function rowBounds(wall, row, D, d = 0) {
@@ -701,21 +701,22 @@ function rowBounds(wall, row, D, d = 0) {
   const tallIn = row !== 'lower' && inS.lower && fullHeight(inS.lower.p.it) ? inS.lower.leg : 0;
   const packed = row === 'lower' ? inS.lower?.leg || play : Math.max(play, tallIn, inS[row]?.leg || 0);
   let start = packed, end = inE[row] ? inE[row].turn.s0 : len - play, taken = false;
-  const solid = (w) => layoutWall(w, D).filter((q) => q.row === row && q.it.kind !== 'gap');
+  const solid = (w) => layoutWall(w, D).filter((q) => q.row === row && q.it.kind !== 'gap' && q.it.style !== 'bridge');
+  const clearance = q => projectOf(D)==='closet'&&row==='lower'&&q.it.kind==='closet'&&!cornerPiece(q.it)?CLOSET_CORNER_CLEARANCE:0;
   const faceOf = (it) => (['base', 'wall', 'tall'].includes(it.kind) && it.style !== 'open' ? door : 0);
-  const pw = roundPrev(D, wall), nw = roundNext(D, wall);
-  if (pw && !inS[row] && pw.corner !== 'left' && cornerAngle(pw) <= 150) {
+  const pw = roundPrev(D, wall), nw = roundNext(D, wall), pc=pw?cornerAfter(D,pw):null,nc=cornerAfter(D,wall);
+  if (pw && !inS[row] && pc.side !== 'left' && pc.angle <= 150) {
     const a = solid(pw).sort((x, y) => x.x + x.w - (y.x + y.w)).at(-1), L = Number(pw.length) || 0;
-    if (a && a.x + a.w > L - cornerReach(pw, Math.max(d, 1))) { start = Math.max(start, cornerReach(pw, a.d) + faceOf(a.it)); taken = true; }
+    if (a && a.x + a.w > L - reachAt(pc.angle, Math.max(d, 1)) - clearance(a)) { start = Math.max(start, reachAt(pc.angle, a.d) + faceOf(a.it) + clearance(a)); taken = true; }
   }
-  if (nw && !inE[row] && wall.corner !== 'left' && cornerAngle(wall) <= 150) {
+  if (nw && !inE[row] && nc.side !== 'left' && nc.angle <= 150) {
     const b = solid(nw).sort((x, y) => x.x - y.x)[0];
-    if (b && b.x < cornerReach(wall, Math.max(d, 1))) end = Math.min(end, len - cornerReach(wall, b.d) - faceOf(b.it));
+    if (b && b.x < reachAt(nc.angle, Math.max(d, 1)) + clearance(b)) end = Math.min(end, len - reachAt(nc.angle, b.d) - faceOf(b.it) - clearance(b));
   }
   return { start, end, packed, taken };
 }
 /* Fill works on anything cut to the space. An appliance keeps its size, an end panel its thickness, and a corner piece its box. */
-export const canFill = (it) => ['base', 'wall', 'tall', 'closet', 'filler', 'gap'].includes(it.kind) && !cornerPiece(it);
+export const canFill = (it) => ['base', 'wall', 'tall', 'closet', 'filler', 'gap'].includes(it.kind) && !cornerPiece(it)&&!it.cornerBridge;
 /* The empty space an item could take: { left, right, total, floor } in inches. The packed items after it move over as it grows. */
 export function fillRoom(wall, it, D) {
   const none = { left: 0, right: 0, total: 0, floor: 0 };
@@ -756,7 +757,7 @@ export function fillSpace(wall, it, D) {
 }
 /* Is there a gap Close the gaps would take out? An Open space is one. */
 export function rowHasGaps(wall, row, D) {
-  const run = rowRun(wall, row, D), { packed, taken } = rowBounds(wall, row, D), spans = tallSpans(wall, row, D);
+  const run = rowRun(wall, row, D), { packed, taken } = rowBounds(wall, row, D, Math.max(0,...rowRun(wall,row,D).map(p=>p.d))), spans = tallSpans(wall, row, D);
   if (run.some((q) => q.it.kind === 'gap')) return true;
   const first = run.find((q) => !cornerPiece(q.it));
   let cur = packed;
@@ -773,11 +774,11 @@ export function rowHasGaps(wall, row, D) {
    another wall's run is in the corner, and a corner piece given a From left keeps it (cleared, it
    would jump to its corner). Returns { moved, removed }, how many items moved and how many Open spaces went. */
 export function closeGaps(wall, row, D) {
-  const run = rowRun(wall, row, D), { taken } = rowBounds(wall, row, D), before = new Map(run.map((q) => [q.it, q.x]));
+  const run = rowRun(wall, row, D), { taken } = rowBounds(wall, row, D, Math.max(0,...rowRun(wall,row,D).map(p=>p.d))), before = new Map(run.map((q) => [q.it, q.x]));
   const stays = run.filter((q) => q.it.kind !== 'gap'), removed = run.length - stays.length;
   const order = stays.filter((q) => !cornerPiece(q.it));
   wall.items = wall.items.filter((it) => !(it.kind === 'gap' && rowOf(it) === row));
-  const slots = wall.items.map((it, i) => (rowOf(it) === row && !cornerPiece(it) ? i : -1)).filter((i) => i >= 0);
+  const slots = wall.items.map((it, i) => (rowOf(it) === row && !cornerPiece(it) && !it.cornerBridge ? i : -1)).filter((i) => i >= 0);
   slots.forEach((i, k) => { wall.items[i] = order[k].it; });
   order.forEach((q, k) => { if (k === 0 && taken) q.it.x = q.x; else q.it.x = null; });
   const moved = rowRun(wall, row, D).filter((q) => Math.abs(q.x - before.get(q.it)) > 0.01).length;
@@ -1892,6 +1893,62 @@ export function clearances(D) {
    advisories). Keys identify the actual pieces, so existing legacy problems can
    be repaired without permitting NEW or worse collisions. All geometry is in
    model inches; touching panels are legal, positive penetration is not. */
+export const CLOSET_CORNER_CLEARANCE=10;
+const ordinaryCloset=it=>it.kind==='closet'&&!['corner','bridge'].includes(it.style);
+// A straight bridge across the clear space between the face of one run and
+// the end of the perpendicular run. Only offer a measured, supported square
+// corner; odd angles, wide spans, and separated runs need a custom design.
+function cornerBridgeCandidates(D){
+  if(projectOf(D)!=='closet')return [];
+  const out=[];
+  for(const a of D.walls){
+    const b=roundNext(D,a),c=cornerAfter(D,a),len=Number(a.length);
+    if(!b||a.kind!=='wall'||b.kind!=='wall'||a.doorway||b.doorway||c.side==='left'||Math.abs(c.angle-90)>0.01)continue;
+    const la=layoutWall(a,D).filter(p=>ordinaryCloset(p.it)&&!p.it.slope&&!openPantry(p.it)).sort((x,y)=>x.x+x.w-y.x-y.w);
+    const lb=layoutWall(b,D).filter(p=>ordinaryCloset(p.it)&&!p.it.slope&&!openPantry(p.it)).sort((x,y)=>x.x-y.x);
+    const p=la.at(-1),q=lb[0];if(!p||!q)continue;
+    const gapA=len-p.x-p.w-q.d,gapB=q.x-p.d;
+    const top=Math.min(p.y+p.h,q.y+q.h);
+    const options=[];
+    if(gapB>=10-0.01&&gapA< -0.01)options.push({wall:b,hand:'left',x:p.d,w:gapB,d:q.d});
+    if(gapA>=10-0.01&&gapB< -0.01)options.push({wall:a,hand:'right',x:p.x+p.w,w:gapA,d:p.d});
+    for(const o of options){
+      const lift=closetMountOf(D)==='wall'?closetClearanceOf(D):0;
+      const h=r16(top-lift);
+      if(o.w>42||h<8||top>ceilingOver(o.wall,D,o.x,o.x+o.w,o.d)+0.01)continue;
+      // The entire span must be measured and not cross another storage item.
+      if(layoutWall(o.wall,D).some(v=>v.it.style!=='bridge'&&v.it.kind!=='gap'&&v.x<o.x+o.w-0.01&&v.x+v.w>o.x+0.01))continue;
+      out.push({...o,h,top,a,b,w:r16(o.w),x:r16(o.x),d:r16(o.d)});
+    }
+  }
+  return out;
+}
+export function syncCornerBridges(D){
+  const choices=cornerBridgeCandidates(D);
+  for(const w of D.walls)for(const it of w.items.filter(it=>it.cornerBridge)){
+    const c=choices.find(o=>o.wall===w&&o.hand===it.cornerBridge);
+    if(c)Object.assign(it,{w:c.w,x:c.x,d:c.d,h:c.h,shelves:1,style:'bridge',kind:'closet'});
+  }
+}
+export function cornerBridgeOptions(D){
+  return cornerBridgeCandidates(D).map(o=>{
+    const shelf=o.wall.items.find(it=>it.cornerBridge===o.hand);
+    return {...o,shelf};
+  }).filter(o=>{
+    if(o.shelf)return true;
+    const t=cloneFit(D),w=t.walls.find(w=>w.id===o.wall.id);
+    w.items.push(newItem('cl-bridge',{cornerBridge:o.hand,w:o.w,x:o.x,d:o.d,h:o.h,shelves:1},t));
+    return !closetPlacementError(D,t);
+  });
+}
+export function toggleCornerBridge(D,wallId,hand,add){
+  const w=D.walls.find(w=>w.id===wallId);if(!w)throw Error('Choose a corner first.');
+  if(!add){w.items=w.items.filter(it=>it.cornerBridge!==hand);return null;}
+  const c=cornerBridgeOptions(D).find(o=>o.wall===w&&o.hand===hand);
+  if(!c)throw Error('This corner cannot accept a bridge shelf. Check its measurements and obstructions.');
+  if(c.shelf)return c.shelf;
+  const it=newItem('cl-bridge',{cornerBridge:hand,w:c.w,x:c.x,d:c.d,h:c.h,shelves:1},D);w.items.push(it);return it;
+}
 export function closetPlacementConflicts(D){
   const out=new Map();
   if(!D||projectOf(D)!=='closet')return out;
@@ -1906,7 +1963,7 @@ export function closetPlacementConflicts(D){
       const bounds=(on,s0,s1,allowance=0)=>{const l=Number(on.length)||0;add('start:'+key+':'+on.id,allowance-s0,[w.id,on.id],`Wall ${on.name}: ${tag} extends past the available left end.`,[key]);add('end:'+key+':'+on.id,s1-(l-allowance),[w.id,on.id],`Wall ${on.name}: ${tag} extends past the available right end.`,[key]);};
       bounds(w,p.x,p.x+p.w,play);
       if(it.kind==='gap')continue;
-      const put=(on,s0,s1,d)=>{const fr=frames.get(on.id);if(!fr||s1<=s0)return;const box={w:on,home:w,it,p,s0,s1,d,r:planQuad(fr,s0,s1,0,Math.max(d,0.0625)),z0:p.y,z1:p.y+p.h};boxes.push(box);
+      const put=(on,s0,s1,d)=>{const fr=frames.get(on.id);if(!fr||s1<=s0)return;const box={w:on,home:w,it,p,s0,s1,d,r:planQuad(fr,s0,s1,0,Math.max(d,0.0625)),z0:it.style==='bridge'?p.y+Math.min(...closetParts(it,D).shelves)-1.5:p.y,z1:p.y+p.h};boxes.push(box);
         for(const o of on.openings||[]){const oy=o.type==='window'?Number(o.sill)||0:0,hit=overlap(s0,s1,Number(o.from)||0,(Number(o.from)||0)+(Number(o.width)||0));if(overlap(box.z0,box.z1,oy,oy+(Number(o.height)||0))>eps)add('opening:'+key+':'+o.id,hit,[w.id,on.id],`Wall ${on.name}: that section would cover a door or window opening.`,[key]);}
         for(const o of on.obstacles||[]){if(!(Number(o.depth)>0))continue;const oy=Number(o.elev)||0,hit=overlap(s0,s1,Number(o.from)||0,(Number(o.from)||0)+(Number(o.width)||0));if(overlap(box.z0,box.z1,oy,oy+(Number(o.height)||0))>eps)add('obstacle:'+key+':'+o.id,hit,[w.id,on.id],`Wall ${on.name}: that section would collide with an obstruction.`,[key]);}
       };
@@ -1923,6 +1980,19 @@ export function closetPlacementConflicts(D){
     const a=boxes[i],b=boxes[j];if(a.it.id===b.it.id||overlap(a.z0,a.z1,b.z0,b.z1)<=eps)continue;
     const amount=quadHit(a.r,b.r),ids=[a.it.id,b.it.id].sort();
     add('pair:'+ids.join(':'),amount,[a.home.id,b.home.id,a.w.id,b.w.id],`Wall ${a.w.name}${a.w.id===b.w.id?'':' / '+b.w.name}: sections would collide. Make one narrower or choose another spot.`,ids);
+  }
+  for(const w of D.walls){
+    const nw=roundNext(D,w),c=cornerAfter(D,w);
+    if(!nw||w.kind!=='wall'||nw.kind!=='wall'||w.doorway||nw.doorway||c.side==='left'||c.angle>150)continue;
+    const as=boxes.filter(a=>a.home===w&&a.w===w&&ordinaryCloset(a.it)),bs=boxes.filter(b=>b.home===nw&&b.w===nw&&ordinaryCloset(b.it));
+    for(const a of as)for(const b of bs){
+      const left=Number(w.length)-a.s1-reachAt(c.angle,b.d),right=b.s0-reachAt(c.angle,a.d);
+      add('corner-clear:'+a.it.id+':'+b.it.id,CLOSET_CORNER_CLEARANCE-Math.max(left,right),[w.id,nw.id],`Walls ${w.name} and ${nw.name}: leave at least 10″ clear between the perpendicular closet sections.`,[a.it.id,b.it.id]);
+    }
+  }
+  for(const w of D.walls)for(const it of w.items.filter(it=>it.cornerBridge)){
+    const match=cornerBridgeCandidates(D).find(o=>o.wall===w&&o.hand===it.cornerBridge);
+    if(!match||['x','w','d','h'].some(k=>Math.abs(Number(it[k])-Number(match[k]))>eps))add('bridge-fit:'+it.id,1,[w.id],`Wall ${w.name}: remove the corner bridge shelf before changing this corner to an unsupported layout.`,[it.id]);
   }
   // A deep section must not hit a different actual wall (including an opposing
   // wall). The face of the wall is t=0; its material lies outside the room.
@@ -1945,6 +2015,7 @@ function applyFit(w,D,tw,trial,newItem=null){
   w.items=tw.items.map(t=>{const it=old.get(t.id)||t;it.w=t.w;it.x=t.x;if(t.leg!==undefined)it.leg=t.leg;if(t.hand!==undefined)it.hand=t.hand;return it;});
   if(trial.snapClosetRuns!==undefined)D.snapClosetRuns=trial.snapClosetRuns;
   D.shop.closetPanels=trial.shop.closetPanels;
+  syncCornerBridges(D);
 }
 // Try a requested width first, then find the largest exact 1/16-inch size
 // that fits, preserving every other width and the selected insertion order.
@@ -1964,7 +2035,7 @@ export function placeClosetItem(w,D,it,{at=null}={}){
     const trial=cloneFit(D),tw=trial.walls.find(x=>x.id===w.id),ti={...cloneFit(it),w:width};
     if(ti.style==='corner'&&ti.leg==null)ti.leg=requested;
     if(Number.isFinite(at)&&!cornerPiece(ti))ti.x=r16(Math.max(playOf(tw,trial),Math.min(at,Number(tw.length)-playOf(tw,trial)-width)));
-    tw.items.push(ti);snapClosetRun(tw,trial,{item:ti,at});
+    tw.items.push(ti);snapClosetRun(tw,trial,{item:ti,at});syncCornerBridges(trial);
     if(closetPlacementError(old,trial))return null;
     return {trial,tw,ti};
   };
@@ -1976,7 +2047,7 @@ export function placeClosetItem(w,D,it,{at=null}={}){
 export function fitClosetWidth(w,D,it,width){
   if(projectOf(D)!=='closet'){it.w=width;return width;}
   const old=closetPlacementConflicts(D),requested=Number(width),min=Math.min(Number(it.w),minFitWidth(it,D));
-  const attempt=n=>{const trial=cloneFit(D),tw=trial.walls.find(x=>x.id===w.id),ti=tw.items.find(x=>x.id===it.id);ti.w=n;snapClosetRun(tw,trial,{item:ti});return closetPlacementError(old,trial)?null:{trial,tw,ti};};
+  const attempt=n=>{const trial=cloneFit(D),tw=trial.walls.find(x=>x.id===w.id),ti=tw.items.find(x=>x.id===it.id);ti.w=n;snapClosetRun(tw,trial,{item:ti});syncCornerBridges(trial);return closetPlacementError(old,trial)?null:{trial,tw,ti};};
   const result=bestFit(requested,min,attempt);
   if(!result)throw Error('That width does not fit without a collision. Keep the previous dimensions or move the section.');
   applyFit(w,D,result.tw,result.trial);return it.w;
@@ -1985,13 +2056,13 @@ export function fitClosetWidth(w,D,it,width){
 // the last ordinary section if it can clear the entire wall without new conflicts.
 export function fitPackedClosetWall(w,D){
   const old=closetPlacementConflicts(D),trial=cloneFit(D),tw=trial.walls.find(x=>x.id===w.id);
-  snapClosetRun(tw,trial,{enable:true});
+  snapClosetRun(tw,trial,{enable:true});syncCornerBridges(trial);
   const clear=t=>!closetPlacementError(old,t)&&![...closetPlacementConflicts(t).values()].some(c=>c.wallIds.includes(w.id));
   if(clear(trial)){applyFit(w,D,tw,trial);return false;}
-  const last=layoutWall(tw,trial).filter(p=>p.row==='lower'&&p.it.kind==='closet'&&!cornerPiece(p.it)).sort((a,b)=>a.x+a.w-b.x-b.w).at(-1)?.it;
+  const last=layoutWall(tw,trial).filter(p=>p.row==='lower'&&p.it.kind==='closet'&&!cornerPiece(p.it)&&p.it.style!=='bridge').sort((a,b)=>a.x+a.w-b.x-b.w).at(-1)?.it;
   if(!last)throw Error('This wall has a conflict that cannot be automatically fitted. Move or remove the blocking item.');
   const base=cloneFit(trial),requested=Number(last.w),min=Math.min(requested,minFitWidth(last,D));
-  const result=bestFit(requested,min,n=>{const t=cloneFit(base),v=t.walls.find(x=>x.id===w.id);v.items.find(x=>x.id===last.id).w=n;snapClosetRun(v,t,{enable:true});return clear(t)?{trial:t,tw:v}:null;});
+  const result=bestFit(requested,min,n=>{const t=cloneFit(base),v=t.walls.find(x=>x.id===w.id);v.items.find(x=>x.id===last.id).w=n;snapClosetRun(v,t,{enable:true});syncCornerBridges(t);return clear(t)?{trial:t,tw:v}:null;});
   if(!result)throw Error('No room remains for the last section. Remove or narrow a section before packing.');
   applyFit(w,D,result.tw,result.trial);return true;
 }
@@ -2124,7 +2195,7 @@ export function warnings(D) {
       }
       if (it.kind === 'filler') continue;
       const d = Math.max(p.d, 0.75);
-      rects.push({ wall: w, it, r: planQuad(f, p.x, p.x + p.w, 0, d), z0: p.y, z1: p.y + p.h, p });
+      rects.push({ wall: w, it, r: planQuad(f, p.x, p.x + p.w, 0, d), z0: it.style==='bridge'?p.y+Math.min(...closetParts(it,D).shelves)-1.5:p.y, z1: p.y + p.h, p });
       const tn = cornerTurn(w, p, D), leg = tn?.leg || 0;
       if (isCornerCab(it) && !tn && w.kind !== 'island') { const hd = cornerHand(it), atEnd = hd === 'right' ? Math.abs(p.x + p.w - len) <= play + 0.5 : p.x <= play + 0.5;
         out.push({ wall: w.id, level: 'err', text: atEnd ? `${name}: corner cabinet ${T(it)} is set to the ${hd} corner, but there’s no inside corner there for its leg. Set it to the ${hd === 'right' ? 'left' : 'right'} corner, add the wall around the corner, or use a straight cabinet instead.` : `${name}: corner cabinet ${T(it)} is set to the ${hd} corner but sits ${frac(hd === 'right' ? len - p.x - p.w : p.x, { mark: true })} away from it. Clear its From left so it moves into the corner.` }); }
@@ -2194,8 +2265,9 @@ export function warnings(D) {
     // an empty closet corner: offer the bridge
     const ca = la.filter((q) => q.row === 'lower' && q.it.kind !== 'gap').sort((x, y) => x.x + x.w - (y.x + y.w)).at(-1);
     const cb = lb.filter((q) => q.row === 'lower' && q.it.kind !== 'gap').sort((x, y) => x.x - y.x)[0];
-    if (ca && cb && ca.it.kind === 'closet' && cb.it.kind === 'closet' && !cornerLeg(w, ca, D) && !cornerLeg(nw, cb, D) && ca.x + ca.w < len - 2 && cb.x > 2) once(`e${w.id}`, { wall: w.id, level: 'info', text: `The closet corner of wall ${w.name} and wall ${nw.name} is empty (${frac(len - ca.x - ca.w, { mark: true })} × ${frac(cb.x, { mark: true })}). To use it, add L corner shelves or a bridge shelf across the top to either wall, and pick which corner it turns.` });
+    if (projectOf(D)!=='closet' && ca && cb && ca.it.kind === 'closet' && cb.it.kind === 'closet' && !cornerLeg(w, ca, D) && !cornerLeg(nw, cb, D) && ca.x + ca.w < len - 2 && cb.x > 2) once(`e${w.id}`, { wall: w.id, level: 'info', text: `The closet corner of wall ${w.name} and wall ${nw.name} is empty (${frac(len - ca.x - ca.w, { mark: true })} × ${frac(cb.x, { mark: true })}). To use it, add L corner shelves or a bridge shelf across the top to either wall, and pick which corner it turns.` });
   }
+  if(projectOf(D)==='closet')for(const [key,v] of closetPlacementConflicts(D))if(key.startsWith('corner-clear:')||key.startsWith('bridge-fit:'))out.push({wall:v.wallIds[0],level:'err',text:v.text});
   return out;
 }
 const sq = (a) => a.reduce((s, p) => s + (p.qty * (p.area ?? p.w * p.l * (p.tri ? 0.5 : 1))) / 144, 0);
@@ -2428,7 +2500,7 @@ export function cutList(D) {
     else if (it.kind === 'closet' && it.style === 'bridge') {
       const cp = closetParts(it, D), leg = cornerLeg(wall, p, D), n = cp.shelves.length;
       if (leg) add('L bridge shelf', n, W, leg, 'Box', `L-shaped: ${frac(W)} along wall ${wall.name}, ${frac(leg)} along the next wall, legs ${frac(Dp)} deep`);
-      else add('Bridge shelf', n, W, Dp, 'Box', 'rests on the neighbors’ shelf pins');
+      else add('Bridge shelf', n, W, Dp, 'Box', it.cornerBridge?'measured corner gap; verify end supports and wall cleat before fabrication':'rests on the neighbors’ shelf pins');
       add('Wall cleat', n * (leg ? 2 : 1), 1.5, leg ? Math.max(W, leg) : W, 'Box', 'screwed to the studs under each shelf');
     } else if (openPantry(it)) {
       // open shelving: no panels, no toe kick, nothing on the floor; an L turns the corner as one shelf

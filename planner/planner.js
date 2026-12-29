@@ -1,7 +1,7 @@
 import * as E from './cab/engine.js';
 import {plan,elevation,view3d} from './cab/draw.js';
 import * as L from './cab/looks.js';
-import {bindMeasuredInteraction} from './cab/resize.js';
+import {bindMeasuredInteraction,bindCatalogDrag} from './cab/resize.js';
 import {PROJECTS,SHAPES,catalog,itemLabel,measure,makeRoom,updateWall,opening,obstacle,addUnit,editUnit,issues,usedOnWall,importDesign} from './model.js';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -120,7 +120,7 @@ async function renderDrawing(){
       if(!scene){canvas.innerHTML='<div class="scene" id="scene"></div>';const mod=await import('./cab/scene3d.js');if(n!==drawVersion)return;scene=mod.createScene($('scene'),{onPick:id=>selectItem(id)});}
       if(n!==drawVersion)return;
       scene.build(d,{sel:state.step===1?state.selected:null});scene.setOpen({doors:openDoors,drawers:openDrawers,items:{}});
-      $('view-tools').innerHTML=btn('Reset view','fit','secondary compact')+btn(openDoors?'Close doors':'Open doors','doors','secondary compact')+btn(openDrawers?'Close drawers':'Open drawers','drawers','secondary compact')+'<span>Drag to rotate · pinch or scroll to zoom</span>';
+      $('view-tools').innerHTML=btn('Reset view','fit','secondary compact')+btn(openDoors?'Close doors':'Open doors','doors','secondary compact')+btn(openDrawers?'Close drawers':'Open drawers','drawers','secondary compact')+'<span>Drop storage on a wall · drag to rotate · pinch or scroll to zoom</span>';
     }catch(e){if(n!==drawVersion)return;scene?.dispose();scene=null;canvas.innerHTML=view3d(d,{sel:state.selected}).svg;$('view-tools').textContent='Interactive 3D is unavailable on this device. Showing the measured isometric drawing.';}
   }else{
     if(scene){scene.dispose();scene=null;}
@@ -218,8 +218,8 @@ document.addEventListener('click',e=>{
     if((a==='move-left'||a==='move-right')&&it){let i=w.items.indexOf(it),j=i+(a==='move-left'?-1:1);if(j>=0&&j<w.items.length){[w.items[i],w.items[j]]=[w.items[j],w.items[i]];it.x=null;w.items[i].x=null;E.snapClosetRun(w,d);}}
   });
 });
-const interactions=bindMeasuredInteraction($('canvas'),{context:()=>({D:D(),view:state.view,wall:activeWall(),selected:state.selected,enabled:state.step===1}),place:(wall,preset,x)=>commit(()=>{state.wall=wall.id;const it=addUnit(D(),wall,preset,{at:x});state.selected=it.id;}),edit:(wall,it,k,v)=>commit(()=>{if(k==='w'&&E.projectOf(D())==='closet'){E.fitClosetWidth(wall,D(),it,v);state.wall=wall.id;state.selected=it.id;return;}const moved=k==='x'&&E.snapClosetRun(wall,D(),{item:it,at:v});if(!moved)it[k]=v;if(k==='h'&&it.stack)it.auto=false;if(k!=='x')E.snapClosetRun(wall,D(),{item:it});state.wall=wall.id;state.selected=it.id;}),error:showError,limits:{w:[1,96],h:[1,240],d:[1,96]}});
-$('controls').addEventListener('dragstart',e=>{const b=e.target.closest('[data-add][draggable]');if(!b)return;e.dataTransfer.setData('application/x-cmp-preset',b.dataset.add);e.dataTransfer.effectAllowed='copy';});
+const interactions=bindMeasuredInteraction($('canvas'),{context:()=>({D:D(),view:state.view,wall:activeWall(),selected:state.selected,enabled:state.step===1,scene}),place:(wall,preset,x)=>commit(()=>{state.wall=wall.id;const it=addUnit(D(),wall,preset,{at:x});state.selected=it.id;}),edit:(wall,it,k,v)=>commit(()=>{if(k==='w'&&E.projectOf(D())==='closet'){E.fitClosetWidth(wall,D(),it,v);state.wall=wall.id;state.selected=it.id;return;}const moved=k==='x'&&E.snapClosetRun(wall,D(),{item:it,at:v});if(!moved)it[k]=v;if(k==='h'&&it.stack)it.auto=false;if(k!=='x')E.snapClosetRun(wall,D(),{item:it});state.wall=wall.id;state.selected=it.id;}),error:showError,limits:{w:[1,96],h:[1,240],d:[1,96]}});
+bindCatalogDrag($('controls'),$('canvas'),interactions);
 $('canvas').addEventListener('click',e=>{const el=e.target.closest('[data-id]');if(el&&state.view!=='3d')selectItem(el.dataset.id);});
 $('controls').addEventListener('change',async e=>{
   if(e.target.matches('[name="closet-top"]')){commit(()=>E.setClosetTopHeight(D(),e.target.value));return;}

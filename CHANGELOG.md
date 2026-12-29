@@ -3,6 +3,9 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-29 — Reliable drag-and-drop, including 3D
+- Shared CMP source 83782b3e08793d2df64212b3d2089750d66c7bca. Drag module cards directly onto the floor plan, elevation or a visible 3D wall with actual measured targeting. Real browser pointer and click tests passed in all three views; physical fitting and existing CRM/consultation flow unchanged.
+
 ## 2026-12-29 — Auto-fit closet sections without physical collisions
 - Shared CMP source 3faac7fa63540bf96fee0e462af9a1bccce84a42. Added exact-width fitting, occupied corner reservation, layout validation before save, and Pack & fit this wall for an existing overfilled design. New pieces shrink only to viable dimensions; no space means placement is rejected. Existing units retain their dimensions, and planning/installer warnings remain. Tested straight and L-shaped walls in the homeowner browser.
 

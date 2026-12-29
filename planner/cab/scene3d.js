@@ -125,7 +125,7 @@ export function createScene(host, { onPick } = {}) {
   scene.add(sun, sun.target);
 
   let root = new THREE.Group(); scene.add(root);
-  let pickables = [], selected = null, fitted = false, frameInfo = null;
+  let pickables = [], wallPickables=[],dropDesign=null,dropFrames=null,frameIds=new Map(),selected = null, fitted = false, frameInfo = null;
   const matCache = new Map();
   const mat = (color, { rough = 0.6, metal = 0, side = THREE.FrontSide, opacity = 1 } = {}) => {
     const key = `${color}|${rough}|${metal}|${side}|${opacity}`;
@@ -233,7 +233,7 @@ export function createScene(host, { onPick } = {}) {
     m.position.copy(P(f, (s0 + s1) / 2, (t0 + t1) / 2, z0 + h / 2));
     m.quaternion.copy(wallQuat(f));
     m.castShadow = true; m.receiveShadow = true;
-    if (id) { m.userData.id = id; pickables.push(m); }
+    if (id) { m.userData.id = id; m.userData.wallId=frameIds.get(f); pickables.push(m); }
     root.add(m);
     return m;
   }
@@ -858,8 +858,9 @@ export function createScene(host, { onPick } = {}) {
   function build(D, { sel } = {}) {
     if (!fixedSize) resize();
     scene.remove(root); root.traverse((o) => o.geometry?.dispose()); root = new THREE.Group(); scene.add(root);
-    pickables = []; movers = []; rnd = rng(7);
+    pickables = []; wallPickables=[];movers = []; rnd = rng(7);
     const S = D.shop, frames = wallFrames(D), L = resolveLook(D), toeRuns = cornerToes(D);
+    dropDesign=D;dropFrames=frames;frameIds=new Map([...frames].map(([id,f])=>[f,id]));
     const carc = mat('#ece6db', { rough: 0.8 });
     const boxM = mat('#dcc8a6', { rough: 0.7 }); // drawer boxes: birch
     /* A cabinet box, hollow so it shows inside with its doors open, built as the cut list has it: sides,
@@ -938,7 +939,7 @@ export function createScene(host, { onPick } = {}) {
         const c = at(f, (s0 + s1) / 2, 0);
         mesh.position.set(c[0], (z0 + z1) / 2, c[1]);
         mesh.lookAt(c[0] + f.n[0], (z0 + z1) / 2, c[1] + f.n[1]);
-        mesh.receiveShadow = true; root.add(mesh);
+        mesh.receiveShadow = true;mesh.userData.wallId=w.id;wallPickables.push(mesh);root.add(mesh);
       };
       // split the wall face around its openings: columns between opening edges
       const csp = ceilingSpec(w, D);
@@ -950,7 +951,7 @@ export function createScene(host, { onPick } = {}) {
         const sh = new THREE.Shape(); sh.moveTo(s0, z); sh.lineTo(s1, z); for (const [x, hh] of [...q].reverse()) sh.lineTo(x, Math.max(z, hh)); sh.closePath();
         const mesh = new THREE.Mesh(new THREE.ShapeGeometry(sh), wallM);
         mesh.quaternion.copy(wallQuat(f)); const o = at(f, 0, 0); mesh.position.set(o[0], 0, o[1]);
-        mesh.receiveShadow = true; root.add(mesh);
+        mesh.receiveShadow = true;mesh.userData.wallId=w.id;wallPickables.push(mesh);root.add(mesh);
       };
       for (let i = 0; i < xs.length - 1; i++) {
         const s0 = xs[i], s1 = xs[i + 1], mid = (s0 + s1) / 2;
@@ -1369,8 +1370,23 @@ export function createScene(host, { onPick } = {}) {
     paint();
   }
 
+  function dropTarget(clientX,clientY){
+    if(!dropDesign||!dropFrames)return null;
+    const r=renderer.domElement.getBoundingClientRect();if(!r.width||!r.height||clientX<r.left||clientX>r.right||clientY<r.top||clientY>r.bottom)return null;
+    scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+    const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((clientX-r.left)/r.width*2-1,1-(clientY-r.top)/r.height*2),camera);
+    const valid=w=>w&&!w.doorway&&w.kind!=='open';
+    const project=(w,p)=>{const f=dropFrames.get(w.id);if(!f)return null;const dx=p.x-f.p[0],dz=p.z-f.p[1];return {wallId:w.id,x:Math.max(0,Math.min(Number(w.length),dx*f.u[0]+dz*f.u[1])),raw:dx*f.u[0]+dz*f.u[1],dist:Math.abs(dx*f.n[0]+dz*f.n[1])};};
+    for(const hit of ray.intersectObjects([...pickables,...wallPickables],false)){
+      const ud=hit.object.userData,w=dropDesign.walls.find(x=>x.id===ud.wallId)||dropDesign.walls.find(x=>x.items.some(it=>it.id===ud.id));
+      if(valid(w)){const t=project(w,hit.point);if(t)return t;}
+    }
+    const floor=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),new THREE.Vector3());
+    if(!floor)return null;
+    return dropDesign.walls.filter(valid).map(w=>project(w,floor)).filter(t=>t&&Math.abs(t.raw-t.x)<0.05&&t.dist<=42).sort((a,b)=>a.dist-b.dist)[0]||null;
+  }
   return {
-    build, fit: (look) => { fit(look); }, setOpen, frontsOf,
+    dropTarget, build, fit: (look) => { fit(look); }, setOpen, frontsOf,
     png: () => { paint(); return renderer.domElement.toDataURL('image/png'); },
     size: (w, h) => { fixedSize = true; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); },
     dispose: () => { ro.disconnect(); controls.dispose(); for (const t of texCache.values()) t.dispose(); for (const m of matCache.values()) m.dispose(); renderer.dispose(); host.innerHTML = ''; },

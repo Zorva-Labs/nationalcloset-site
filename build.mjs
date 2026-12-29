@@ -29,7 +29,7 @@ const FILES = [
   /* The IndexNow key — a 32-hex .txt whose content is its name — served from the root. */
   ...fs.readdirSync(ROOT).filter((f) => /^[0-9a-f]{32}\.txt$/.test(f)),
 ];
-const DIRS = ['assets', 'blog', 'book', 'contract', 'crm', 'css', 'estimate', 'fonts', 'img', 'invoice', 'js', 'proposal', 'thanks'];
+const DIRS = ['assets', 'blog', 'book', 'contract', 'crm', 'css', 'estimate', 'fonts', 'img', 'invoice', 'js', 'proposal', 'thanks', 'planner'];
 const PRIVATE = (rel) => /(^|\/)\.|(^|\/)migrations\/|\.(md|sql|py|sh|log|toml|bak|orig)$/i.test(rel) || rel === 'crm/setup-admin.mjs'
   /* Originals no page, stylesheet or script references (2026-10-09 scan: 1.2 MB the build should not ship); they stay in the repo. */
   || ORIGINALS.has(rel);
@@ -177,7 +177,7 @@ console.log(`  FAQPage: written from the page's FAQ on ${faqPages} page(s), ${fa
    pages, the CRM, /book, /thanks, the thank-you page, the 404, the internal
    calculator or the paid landing page /free-design (one job: the form). The
    index step at the end of this file renames it to its content hash. */
-const NO_WIDGET = /^(crm|book|contract|estimate|invoice|proposal|thanks)\/|^(404|thank-you|calc|free-design)\.html$/;
+const NO_WIDGET = /^(crm|book|contract|estimate|invoice|proposal|thanks|planner)\/|^(404|thank-you|calc|free-design)\.html$/;
 const WIDGET = '<script src="/assets/js/assistant.js" defer></script>';
 let widgetPages = 0;
 for (const file of walk(OUT).filter((f) => f.endsWith('.html'))) {

@@ -3,6 +3,9 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-29 — Show both L corner shelf legs
+- Shared CMP source 7e0014032761c11fb63004cfb9420994772362cd. Main and returned leg overall and exposed dimensions appear in the measured plan, wall elevation, 3D and the adjoining wall's measurement list. Tested left- and right-hand unequal legs.
+
 ## 2026-12-29 — Quick uppers, molding and dimension-only preview
 - Shared CMP source 78bc18d55ced2ca496006777f38256368c635bb3. Add measured uppers over selected closet units or entire wall, crown and exposed-wall or cabinet base molding. A dimension-only toggle removes background grid lines, adds complete measurement details beneath the preview, and distinguishes actual open space from floor/ceiling offsets. Both measured homeowner and professional flows tested.
 

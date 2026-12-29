@@ -4,6 +4,16 @@ import { layoutWall, wallFrames, at, legsOn, ceilingOver, ceilingAt, ceilingTop,
 const EPS=0.01;
 const num=v=>Number(v)||0;
 export const inchLabel=n=>frac(n,{mark:true});
+// Overall return is measured from the actual inside corner to the end of
+// the adjoining leg. Exposed length starts where the two shelf legs meet.
+export function cornerReturnMeasurements(w,D){
+  const length=num(w.length);
+  return legsOn(w,D).map(({p,wall,turn})=>{
+    const from=turn.into==='start'?0:length-turn.leg,to=turn.into==='start'?turn.leg:length;
+    const top=p.y+p.h,bridge=p.it.style==='bridge',bottom=bridge?top-num(D.shop.t):p.y,ceiling=ceilingOver(w,D,from,to,p.d);
+    return {it:p.it,source:wall,wall:w,hand:turn.hand,from,to,width:turn.leg,exposedFrom:turn.s0,exposedTo:turn.s1,exposedWidth:turn.s1-turn.s0,d:p.d,h:bridge?num(D.shop.t):p.h,y:p.y,bottom,top,ceiling,above:ceiling-top,left:from,right:length-to,row:p.row,bridge};
+  });
+}
 export function wallMeasurements(w,D){
   const length=num(w.length), lay=layoutWall(w,D), units=lay.filter(p=>p.it.kind!=='gap'&&p.w>EPS).map(p=>{
     const top=p.y+p.h, clg=w.kind==='island'?num(D.ceiling):ceilingOver(w,D,p.x,p.x+p.w,p.d), bridge=p.it.style==='bridge';
@@ -15,17 +25,17 @@ export function wallMeasurements(w,D){
     const prev=Math.max(0,...horizontallyOverlapping.filter(q=>q.top<=p.bottom+EPS).map(q=>q.top));
     p.clearAbove=Math.max(0,next-p.top);p.aboveBoundary=next;p.clearBelow=Math.max(0,p.bottom-prev);p.belowBoundary=prev;
   }
-  const rowGaps=[];
+  const returns=cornerReturnMeasurements(w,D),rowGaps=[];
   for(const row of ['lower','upper','stack']){
     const spans=units.filter(p=>p.row===row&&!p.bridge).map(p=>[p.x,p.x+p.w]);
-    for(const leg of legsOn(w,D))if(leg.p.row===row&&leg.p.it.style!=='bridge')spans.push([leg.turn.s0,leg.turn.s1]);
+    for(const leg of returns)if(leg.row===row&&!leg.bridge)spans.push([leg.from,leg.to]);
     if(!spans.length&&row!=='lower')continue;
     spans.sort((a,b)=>a[0]-b[0]);let end=0;
     for(const [lo,hi] of spans){if(lo>end+EPS)rowGaps.push({row,from:end,to:Math.min(length,lo),width:Math.min(length,lo)-end});end=Math.max(end,hi);}
     if(length>end+EPS)rowGaps.push({row,from:end,to:length,width:length-end});
   }
   const allGaps=rowGaps.filter(g=>g.width>EPS).map(g=>({...g,wallEnd:g.from<=EPS||g.to>=length-EPS}));
-  return {units,gaps:allGaps.filter(g=>g.row==='lower'),allGaps,length};
+  return {units,returns,gaps:allGaps.filter(g=>g.row==='lower'),allGaps,length};
 }
 export function planBounds(D){
   const frames=wallFrames(D), pts=[];
@@ -94,8 +104,8 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 export function measurementDetails(D){
   const tags=numberItems(D), fmt=v=>esc(inchLabel(v)),names={lower:'Floor',upper:'Wall',stack:'Upper'};
   const rows=D.walls.filter(w=>w.kind!=='open'&&!w.doorway).map(w=>{
-    const {units,allGaps,length}=wallMeasurements(w,D);
-    return `<details class="measurement-wall" open><summary>${esc(w.kind==='island'?'Island':'Wall '+w.name)} · ${fmt(length)} long · ${fmt(ceilingTop(w,D))} ceiling</summary><div class="measurement-table-wrap"><table><thead><tr><th>Unit</th><th>W × H × D</th><th>Left wall</th><th>Right wall</th><th>Bottom from floor</th><th>Top from floor</th><th>To ceiling</th><th>Open above</th><th>Open below</th></tr></thead><tbody>${units.map(p=>`<tr><th>#${tags.get(p.it.id)||'—'} ${esc(describe(p.it))}</th><td>${fmt(p.w)} × ${fmt(p.height)} × ${fmt(p.d)}${p.turn?` · return ${fmt(p.turn.leg)}`:''}</td><td>${fmt(p.left)}</td><td>${fmt(p.right)}</td><td>${fmt(p.bottom)}</td><td>${fmt(p.top)}</td><td>${fmt(p.above)}</td><td>${fmt(p.clearAbove)}</td><td>${fmt(p.clearBelow)}</td></tr>`).join('')||'<tr><td colspan="9">No storage on this wall.</td></tr>'}</tbody></table></div>${allGaps.length?`<p><b>Open spans:</b> ${allGaps.map(g=>`${names[g.row]} ${fmt(g.width)} ${g.wallEnd?'to wall':'between units'} (from ${fmt(g.from)} to ${fmt(g.to)})`).join(' · ')}</p>`:''}${(w.openings||[]).map(o=>`<p><b>${esc(o.type)}:</b> ${fmt(o.width)} W × ${fmt(o.height)} H · ${fmt(o.from)} from left${o.type==='window'?' · sill '+fmt(o.sill):''}</p>`).join('')}${(w.obstacles||[]).map(o=>`<p><b>${esc(o.type)}:</b> ${fmt(o.width)} W × ${fmt(o.height)} H × ${fmt(o.depth||0)} D · ${fmt(o.from)} from left · ${fmt(o.elev||0)} above floor</p>`).join('')}</details>`;
+    const {units,returns,allGaps,length}=wallMeasurements(w,D);
+    return `<details class="measurement-wall" open><summary>${esc(w.kind==='island'?'Island':'Wall '+w.name)} · ${fmt(length)} long · ${fmt(ceilingTop(w,D))} ceiling</summary><div class="measurement-table-wrap"><table><thead><tr><th>Unit</th><th>W × H × D</th><th>Left wall</th><th>Right wall</th><th>Bottom from floor</th><th>Top from floor</th><th>To ceiling</th><th>Open above</th><th>Open below</th></tr></thead><tbody>${units.map(p=>`<tr><th>#${tags.get(p.it.id)||'—'} ${esc(describe(p.it))}</th><td>${fmt(p.w)} × ${fmt(p.height)} × ${fmt(p.d)}${p.turn?` · main leg; return ${fmt(p.turn.leg)} on Wall ${esc(p.turn.to.name)}`:''}</td><td>${fmt(p.left)}</td><td>${fmt(p.right)}</td><td>${fmt(p.bottom)}</td><td>${fmt(p.top)}</td><td>${fmt(p.above)}</td><td>${fmt(p.clearAbove)}</td><td>${fmt(p.clearBelow)}</td></tr>`).join('')}${returns.map(r=>`<tr><th>#${tags.get(r.it.id)||'—'} Return from Wall ${esc(r.source.name)}</th><td>${fmt(r.width)} overall × ${fmt(r.h)} H × ${fmt(r.d)} D · ${fmt(r.exposedWidth)} exposed</td><td>${fmt(r.left)}</td><td>${fmt(r.right)}</td><td>${fmt(r.bottom)}</td><td>${fmt(r.top)}</td><td>${fmt(r.above)}</td><td>See adjoining section</td><td>See adjoining section</td></tr>`).join('')}${!units.length&&!returns.length?'<tr><td colspan="9">No storage on this wall.</td></tr>':''}</tbody></table></div>${allGaps.length?`<p><b>Open spans:</b> ${allGaps.map(g=>`${names[g.row]} ${fmt(g.width)} ${g.wallEnd?'to wall':'between units'} (from ${fmt(g.from)} to ${fmt(g.to)})`).join(' · ')}</p>`:''}${(w.openings||[]).map(o=>`<p><b>${esc(o.type)}:</b> ${fmt(o.width)} W × ${fmt(o.height)} H · ${fmt(o.from)} from left${o.type==='window'?' · sill '+fmt(o.sill):''}</p>`).join('')}${(w.obstacles||[]).map(o=>`<p><b>${esc(o.type)}:</b> ${fmt(o.width)} W × ${fmt(o.height)} H × ${fmt(o.depth||0)} D · ${fmt(o.from)} from left · ${fmt(o.elev||0)} above floor</p>`).join('')}</details>`;
   }).join('');
   const corners=cornerClearances(D).map(c=>`Wall ${esc(c.wall.name)} corner clear: ${fmt(c.width)}`),aisles=opposingClearances(D).map(c=>`Walls ${esc(c.a.name)} / ${esc(c.b.name)} narrowest modeled clear aisle: ${fmt(c.width)}`);
   return `<h3>All measurements</h3><p>In inches, to the nearest 1/16″. A negative clearance indicates an overlap. Aisles are measured between the modeled cabinet faces; verify clothing, doors and installation clearances separately.</p>${[...corners,...aisles].length?`<p><b>Corner and aisle clearance:</b> ${[...corners,...aisles].join(' · ')}</p>`:''}${rows}`;
@@ -104,13 +114,13 @@ export function measurementDetails(D){
 // live orbit view and the fallback axonometric drawing.
 export function dimensions3d(D,selected=null){
   const frames=wallFrames(D),dims=[];
-  for(const w of D.walls){if(w.kind==='open'||w.doorway)continue;const f=frames.get(w.id);if(!f)continue;const {units,gaps,allGaps,length}=wallMeasurements(w,D);
+  for(const w of D.walls){if(w.kind==='open'||w.doorway)continue;const f=frames.get(w.id);if(!f)continue;const {units,returns,gaps,allGaps,length}=wallMeasurements(w,D);
     const P=(s,t,y)=>{const [x,z]=at(f,s,t);return [x,y,z];};
     const add=(a,b,label,type,id=null)=>dims.push({a,b,label,type,id,wall:w.id,normal:f.n});
-    const maxD=Math.max(3,...units.filter(p=>!p.bridge).map(p=>p.d));
+    const maxD=Math.max(3,...units.filter(p=>!p.bridge).map(p=>p.d),...returns.map(p=>p.d));
     for(const p of units){
       const t=p.d+0.25,mid=p.x+p.w/2, detail=true;
-      add(P(p.x,t,p.top+0.45),P(p.x+p.w,t,p.top+0.45),`${inchLabel(p.w)} W × ${inchLabel(p.d)} D`,'width',p.it.id);
+      add(P(p.x,t,p.top+0.45),P(p.x+p.w,t,p.top+0.45),`${inchLabel(p.w)} ${p.turn?'main':'W'} × ${inchLabel(p.d)} D`,p.turn?'return':'width',p.it.id);if(p.turn)dims.at(-1).always=true;
       if(p.bridge){add(P(mid,t,p.top),P(mid,t,p.top+.1),'Top '+inchLabel(p.top),'height',p.it.id);}
       if(detail&&!p.bridge){
         add(P(p.x+p.w,t,p.y),P(p.x+p.w,t,p.top),`${inchLabel(p.h)} H`,'height',p.it.id);
@@ -118,13 +128,20 @@ export function dimensions3d(D,selected=null){
         if(p.clearBelow>EPS)add(P(mid,t,p.belowBoundary),P(mid,t,p.bottom),`${inchLabel(p.clearBelow)} ${p.belowBoundary<EPS?'from floor':'below'}`,'clearance',p.it.id);
       }
     }
-    if(units.length)for(const g of gaps)add(P(g.from,maxD+2,0.45),P(g.to,maxD+2,0.45),`${inchLabel(g.width)} ${g.wallEnd?'to wall':'gap'}`,'gap');
+    for(const r of returns){
+      add(P(r.from,r.d+.5,r.top+.6),P(r.to,r.d+.5,r.top+.6),inchLabel(r.width)+' return × '+inchLabel(r.d)+' D','return',r.it.id);
+      dims.at(-1).always=true;
+      if(r.exposedWidth>EPS&&r.exposedWidth<r.width-EPS){
+        add(P(r.exposedFrom,r.d+1.25,r.top-1.5),P(r.exposedTo,r.d+1.25,r.top-1.5),inchLabel(r.exposedWidth)+' exposed run','return',r.it.id);dims.at(-1).always=true;
+      }
+    }
+    if(units.length||returns.length)for(const g of gaps)add(P(g.from,maxD+2,0.45),P(g.to,maxD+2,0.45),`${inchLabel(g.width)} ${g.wallEnd?'to wall':'gap'}`,'gap');
     for(const g of allGaps.filter(g=>g.row!=='lower'&&!gaps.some(l=>Math.abs(l.from-g.from)<EPS&&Math.abs(l.to-g.to)<EPS))){
       const z=Math.max(1,...units.filter(p=>p.row===g.row).map(p=>p.top))+1;
       add(P(g.from,maxD+2,z),P(g.to,maxD+2,z),inchLabel(g.width)+(g.wallEnd?' to wall':' gap'),'gap');
     }
     for(const o of w.openings||[]){const x=num(o.from),y=o.type==='window'?num(o.sill):0;add(P(x,.2,y+num(o.height)),P(x+num(o.width),.2,y+num(o.height)),inchLabel(o.width)+' '+o.type+' W','width');add(P(x,.2,y),P(x,.2,y+num(o.height)),inchLabel(o.height)+' H','height');}
-    if(!units.length&&length>0)add(P(0,0.35,1),P(length,0.35,1),`${inchLabel(length)} wall`,'gap');
+    if(!units.length&&!returns.length&&length>0)add(P(0,0.35,1),P(length,0.35,1),`${inchLabel(length)} wall`,'gap');
   }
   for(const c of cornerClearances(D)){
     const f=frames.get(c.wall.id),P=s=>{const [x,z]=at(f,s,c.depth);return [x,1.2,z];};

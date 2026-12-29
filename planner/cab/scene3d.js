@@ -215,7 +215,7 @@ export function createScene(host, { onPick } = {}) {
     const f=n=>Math.round(n*10)/10;
     // The camera-facing wall runs are dimensioned; hidden backs do not create
     // misleading labels. Prioritize the selected unit, then other widths.
-    const priority=d=>(d.id===selected?10:0)+(d.type==='gap'||d.type==='clearance'?3:d.type==='width'?2:1);const sorted=[...measuredDims].sort((a,b)=>priority(b)-priority(a));
+    const priority=d=>(d.id===selected?10:0)+(d.type==='return'?5:d.type==='gap'||d.type==='clearance'?3:d.type==='width'?2:1);const sorted=[...measuredDims].sort((a,b)=>priority(b)-priority(a));
     for(const d of sorted){
       const center=d.a.map((v,i)=>(v+d.b[i])/2);
       if(!d.always&&(camera.position.x-center[0])*d.normal[0]+(camera.position.z-center[2])*d.normal[1]<=0)continue;

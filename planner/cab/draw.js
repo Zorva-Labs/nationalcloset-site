@@ -122,19 +122,20 @@ function mgDim(a,b,label,k,offset=0){
 }
 const mgWrap=(lines,labels)=>`<g class="measurement-grid" aria-label="Measured dimensions in inches">${lines}${labels}</g>`;
 function gridElevation(D,w,C,k,sel){
-  const Y=z=>C-z,f=wallFrames(D).get(w.id),{units,gaps,length}=wallMeasurements(w,D);
+  const Y=z=>C-z,f=wallFrames(D).get(w.id),{units,returns,gaps,length}=wallMeasurements(w,D);
   if(!f)return '';
   const project=v=>[(v[0]-f.p[0])*f.u[0]+(v[2]-f.p[1])*f.u[1],Y(v[1])];
   let lines='',labels='';
   for(const p of units){
     const mid=p.x+p.w/2,y=Y(p.top),bottom=Y(p.bottom);
-    labels+=mgDim([p.x,y+1.3],[p.x+p.w,y+1.3],inchLabel(p.w)+' W × '+inchLabel(p.d)+' D',k,2);
+    labels+=mgDim([p.x,y+1.3],[p.x+p.w,y+1.3],inchLabel(p.w)+(p.turn?' main':' W')+' × '+inchLabel(p.d)+' D',k,2);
     if(p.bridge){labels+=`<text class="mg-txt" x="${n(mid)}" y="${n(y-2)}" font-size="${n(.105*k)}">Top ${e(inchLabel(p.top))}</text>`;continue;}
     labels+=mgDim([p.x+Math.min(2,p.w/4),y],[p.x+Math.min(2,p.w/4),bottom],inchLabel(p.h)+' H',k,4);
     if(p.clearAbove>0.01&&w.kind!=='island')labels+=mgDim([mid,Y(p.aboveBoundary)],[mid,y],inchLabel(p.clearAbove)+(Math.abs(p.aboveBoundary-p.ceiling)<.01?' to ceiling':' above'),k,0);
     if(p.clearBelow>0.01)labels+=mgDim([mid,bottom],[mid,Y(p.belowBoundary)],inchLabel(p.clearBelow)+(p.belowBoundary<.01?' from floor':' below'),k,0);
   }
-  if(units.length)for(const g of gaps)labels+=mgDim([g.from,C-2],[g.to,C-2],inchLabel(g.width)+(g.wallEnd?' to wall':' gap'),k,g.width<3?-4:-2);
+  for(const r of returns){const y=Y(r.top);labels+=mgDim([r.from,y-2],[r.to,y-2],inchLabel(r.width)+' return × '+inchLabel(r.d)+' D',k,-2);if(r.exposedWidth>0.01&&r.exposedWidth<r.width-.01)labels+=mgDim([r.exposedFrom,y+2],[r.exposedTo,y+2],inchLabel(r.exposedWidth)+' exposed',k,2);}
+  if(units.length||returns.length)for(const g of gaps)labels+=mgDim([g.from,C-2],[g.to,C-2],inchLabel(g.width)+(g.wallEnd?' to wall':' gap'),k,g.width<3?-4:-2);
   return mgWrap(lines,labels);
 }
 function gridPlan(D,k,sel){
@@ -142,12 +143,13 @@ function gridPlan(D,k,sel){
   let lines='',labels='';
   for(const w of D.walls){
     if(w.kind==='open'||w.doorway)continue;const f=frames.get(w.id);if(!f)continue;
-    const {units,gaps}=wallMeasurements(w,D),depth=Math.max(4,...units.filter(p=>!p.bridge).map(p=>p.d)), q=(x,t)=>at(f,x,t);
+    const {units,returns,gaps}=wallMeasurements(w,D),depth=Math.max(4,...units.filter(p=>!p.bridge).map(p=>p.d),...returns.map(p=>p.d)), q=(x,t)=>at(f,x,t);
     for(const p of units){const mid=p.x+p.w/2;
-      labels+=mgDim(q(p.x,p.d+.6),q(p.x+p.w,p.d+.6),inchLabel(p.w)+' W',k,2);
+      labels+=mgDim(q(p.x,p.d+.6),q(p.x+p.w,p.d+.6),inchLabel(p.w)+(p.turn?' main':' W'),k,2);
       if(!p.bridge)labels+=mgDim(q(mid,0),q(mid,p.d),inchLabel(p.d)+' D',k,-3);
     }
-    if(units.length)for(const g of gaps)labels+=mgDim(q(g.from,depth+4),q(g.to,depth+4),inchLabel(g.width)+(g.wallEnd?' to wall':' gap'),k,2);
+    for(const r of returns){labels+=mgDim(q(r.from,r.d+.6),q(r.to,r.d+.6),inchLabel(r.width)+' return',k,2);if(r.exposedWidth>0.01&&r.exposedWidth<r.width-.01)labels+=mgDim(q(r.exposedFrom,r.d+3.5),q(r.exposedTo,r.d+3.5),inchLabel(r.exposedWidth)+' exposed',k,2);}
+    if(units.length||returns.length)for(const g of gaps)labels+=mgDim(q(g.from,depth+4),q(g.to,depth+4),inchLabel(g.width)+(g.wallEnd?' to wall':' gap'),k,2);
   }
   for(const c of cornerClearances(D)){const f=frames.get(c.wall.id);labels+=mgDim(at(f,c.from,c.depth),at(f,c.to,c.depth),inchLabel(c.width)+' clear',k,2);}
   for(const c of opposingClearances(D))labels+=mgDim(c.from,c.to,inchLabel(c.width)+' aisle',k,2);

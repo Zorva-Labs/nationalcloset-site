@@ -3,12 +3,84 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-29 — Adjustable top shelf at 84 inches above finished floor
+- Shared CMP source 7cc7205c05785b78247f8ea4a27ceae9c80c2b02. New standard closet sections default to an absolute 84-inch top shelf under either mount style. Adjust all sections or individually. Mount and clearance changes retain measured top heights; cut lengths account for clearance. Verified guest browser and mobile UI, 3D, and saved file geometry.
+
+## 2026-12-29 — Floor or wall-mounted floating closet planner
+- Shared CMP engine and guest planner from 1f9917f6e5d05b91d2dfae637a94b2e1e18d27be: choose system type in Storage, adjust exact floor clearance, preserve measured sizes and shared panels, remove toe kicks from floating panel sections, and check ceiling clearance. Saved designs and PDFs include mount geometry; no CRM or routing change. Verified mobile and 3D flows.
+
+## 2026-12-29 — Snap closet sections and share panels
+- Shared engine source a48c1f40ad183182918609c8e3079a1973800d57: closet-style runs pack left automatically, retain configured wall allowance, and join compatible depths with one vertical panel. Different depths use two separate touching panels. Manual placement and Pack this wall remain available; no CRM or inquiry changes.
+
+## 2026-12-29 — Floor-plan orientation
+- Added rotation left/right and reset to the guest designer from CMP b5aaa3f576540b9c94cda4b7cb65841046833b81. Quarter turns save orientation only, retain the measured wall coordinates and door hinge, and keep drawing labels readable.
+
+## 2026-12-29 — Homeowner designer drag and drop (published)
+- **Asked (Michael):** make the design experience more drag and drop, with adjustable dimensions. Updated the shared guest planner to place or move pieces on the floor plan/elevation, drag width/height/depth handles, and enter exact 1/16-inch dimensions. Source Cabinet Maker Pro commit afc9676bcea6227310d99caf55fcb57af38bfbb9. Existing local-only design storage, download/share and consultation routing remain the same.
+- Published 920a19a36291f77676754e992f2a92c999430737 to Pages deployment c93b579e. Live homeowner planner assets match the tested build; actual live guest resize, local save, plan depth handle and mobile input verified using fictional measurements. No real lead or CRM record created.
+
+## 2026-12-29 — Homeowner design studio (published)
+- **Asked (Michael):** let homeowners plan cabinets, closets and pantries on National Closet Company’s site, like an online 3D closet designer.
+- Added /planner/ as a first-party branded guest planner, vendored from Cabinet Maker Pro commit 420ea472d8e8d11264b5c8f7bbe201e04ed437fc. Start with room measurements, add and edit storage, see the floor plan/elevation/3D, check fit conflicts and narrow aisle clearance, choose finishes, download/reopen the editable file and print the plan.
+- Added a secondary homepage CTA, mobile menu link and links from the core closet, cabinet, kitchen and pantry pages. Existing request-a-visit CTA, forms, routing, CRM, billing, Ads and calendar behavior unchanged. Review link returns to the existing inquiry form; it does not book or transmit the local design automatically.
+- Privacy: draft and dimensions remain in local browser storage; no guest account or design upload. Planner is a noindex utility without the chatbot; no new runtime API or tracking. No public pricing. Professional verifies field measurements before fabrication.
+- Published on 2026-12-29 from deeb64596f53a19627ce576385dee8c3907a3c8d (Pages deployment 1c0f2a4b). Verified the live homepage CTA, byte-identical planner assets, fractional closet fit and correction on desktop/mobile, kitchen and pantry WebGL and local-only draft/review flow using fictional measurements. No live lead submitted. The guest CSP intentionally blocks Cloudflare’s injected analytics beacon. Search sitemap and IndexNow accepted.
+
+## 2026-12-29 — The unused thanks page no longer counts a lead
+- **Asked (Michael):** "Fix the over counting on all sites."
+- `/thanks/` sent `generate_lead` (and a Meta Lead, had the pixel been there) on every view, though no form leads to it: every form confirms in place and `js/main.js` counts the lead once it is saved. The event is gone from the page; nothing else changed.
+- **Owed:** nothing.
+
+## 2026-12-28 — Riley Woodhouse's $80 reimbursement; automated payments can't be Instant
+- **Asked (Michael):** pay Riley Woodhouse $80 back for the Closet Pro software and record it in the CRM; then make the automated payments to Mike Cornwell and Michael Blair instant.
+- **Riley, paid:** $80 in Gusto to RAWDAWGS LLC dated 12-28, entered as a reimbursement (wages $0), submitted by Michael. CRM bill #39, category Reimbursement, no job, marked paid with the Gusto payment's id and its `gusto_payments` row linked.
+- **Automated payments, not changed to Instant:** Gusto doesn't allow it (`docs/crm.md` → Crew pay and Gusto). Michael Blair's is $6,250 monthly only, not the 1st and 15th; Mike's is $1,000 twice per month. Both next withdraw 12-30, payday 12-31.
+- **Our mistake:** looking for a speed option by paging through the editor of Mike's automated payment left it "Incomplete, Finish setup" in Gusto, where it had been active. Its amount, dates and memo are unchanged.
+- **Settled (Michael: "Keep them automated"):** no Instant. He submitted Mike's schedule again the same day; both automated payments read active in Gusto, next withdrawal 12-30.
+- **Still owed:** nothing.
+
+## 2026-12-28 — Crew pay on Steve Studzinski's install: $690 to Mike Cornwell, $450 to Jeremy Hale, paid Instant
+- **Asked (Michael):** pay Mike Cornwell $690 for today's install, in Gusto and the CRM; then Jeremy Hale $350 for the same install, changed to $450 before it was submitted. He picked Instant for Mike; Jeremy's was set the same way.
+- **Paid (Gusto, Instant, direct deposit, Firstbank …8451, no fee shown), $1,140 in all:** two separate payments dated 12-28, each with the note "Installation - Steve Studzinski 12/28/2026". Set up on gusto.com in Michael's Chrome (the connector has no speed setting); checked afterwards, one payment each.
+- **CRM:** bills #37 (Mike) and #38 (Jeremy), category Crew pay, on job #82, marked paid 12-28 with each Gusto payment's id in `gusto_ref` and the matching `gusto_payments` rows linked, the way the 12-23 instant payments were closed. Gusto's API still read Unfunded for both; the daily sync updates the status and adds no second bill.
+- **Mike's commission (Michael: "$690 covers it"):** his pay note gives him 10% of the job total on completion ($894.90 on $8,948.97). The $690 covers it on this job, so no commission is owed and none was entered; bill #37's note says so. His pay note is unchanged.
+- **Still owed:** nothing.
+
+## 2026-12-28 — the ad click id on every lead
+- **Asked (Michael):** "patch the live sites and deploy them", the live half of rulebook 59–60.
+- **The ad click:** the visit cookie (`functions/_middleware.js`) carries the campaign name and the click id as they arrived, and `functions/_lib/lead-visit.js` puts them on the lead’s row in the CRM: `click_gclid`, `click_gbraid`, `click_wbraid`, `click_fbclid`, `click_msclkid` (`crm/migrations/0104_lead_click_ids.sql`, applied to the live database). `utm_campaign` and `gclid` keep what the form sent; the cookie only fills an empty campaign. `/api/lead` stores no row, so there the campaign shows in the mail and nothing else changes.
+- **The phone tap** was already counted (Analytics, Ads and the Meta Pixel), so no second event was added.
+- **The privacy page** already says the ad click id and campaign tags are kept with a request, so it is unchanged.
+- **Checked:** the repo's check passes, and after the deploy the live site was read back for each piece.
+- **Owed:** nothing.
+
+## 2026-12-23 — Michael Blair: 10% commission on four jobs, paid Instant through Gusto
+- **Asked (Michael):** an instant payment in Gusto to Michael Blair, recorded in the CRM, of 10% of the total job as a commission on Scott Schroeder, Kevin Gapst, Steve Studzinski and Cate Costanza, each paid individually. He approved the four amounts before anything was set up.
+- **Paid (Gusto, Instant, direct deposit, Firstbank …8451, no fee shown on the review pages), $2,512.48 in all:** Schroeder #77 $265.68 (of $2,656.77, the total after his $558.23 discount), Gapst #76 $578.06 (of $5,780.62), Studzinski #82 $894.90 (of $8,948.97), Costanza #87 $773.84 (of $7,738.43). Set up on gusto.com in Michael's Chrome, because the connector has no speed setting.
+- **Studzinski went through twice, paid once:** the first $894.90 was submitted at Next day speed before Instant was selected, either by Michael or by the click that opened the review page (not known which). On Michael's word it was canceled, Gusto's record of it was confirmed gone, and it was set up again as Instant.
+- **CRM:** bills #33–#36, category Commission, on their jobs, marked paid 12-23 with each Gusto payment's id in `gusto_ref` and the matching `gusto_payments` rows linked, the way the 12-02 instant payments were closed. Gusto's API still read Unfunded for all four; the daily sync updates the status and adds no second bill.
+- **Paid ahead of the work:** none of the four is installed yet (12-28 to 01-09), and Schroeder's and Gapst's second payments were still open. This is a one-off instruction, not a standing rule.
+- **Still owed:** nothing.
+
+## 2026-12-23 — Follow-up emails to Riley's open leads
+- **Asked (Michael):** a follow-up email to all of Riley's leads: where they are in their decision, and whether they are waiting on anything from us.
+- **Sent** from hello@ with `tools/crm/mail.mjs new`, signed by Michael, one written for each and logged on the lead: #2919 (lead 110), #2920 (116) and #2921 (118), whose proposals have expired; #2922 (114), #2923 (119) and #2924 (123), who have no proposal in the CRM.
+- **Not sent:** signed customers, lost or cancelled leads, and the three whose consult hasn't happened yet (leads 126, 128, 130).
+- **Still owed:** answers to the replies. An expired proposal needs a new date or a resend before the customer can accept it; leads 114, 119 and 123 need a proposal or a note saying why not.
+
+## 2026-12-23 — Kevin Gapstur: paint January 4 to Nashville Paint Co, both dates to Kevin
+- **Asked (Michael):** email Johnny Bowling at Nashville Paint Co confirming the January 4 paint job with the client's details, and email Kevin that the painter arrives by 9 am on January 4 and the install is January 5.
+- **Sent** from hello@ with `tools/crm/mail.mjs new`, logged on job #76 (install date 2027-01-05): CRM message #2909 to Kevin and #2910 to Nashville Paint Co (nashpaintco@gmail.com). Johnny's names the three spaces in the contract (C-2026-0038, `wallprep`): the pantry and the his and hers closets, wall repair and paint.
+- **Name:** he signs his mail Kevin Gapstur, so both emails' records use that; the CRM still says "Gapst".
+- **Then (Michael: "yes"):** #2911 asks Johnny to take out the old shelving on the 4th before the wall repair and paint; #2912 asks Kevin to have the pantry and both closets emptied before 9 am that day.
+- **Still owed:** Johnny's yes to the 4th and the shelving. The job's `painter_booked_at` is still empty.
+
 ## 2026-12-22 — Conversion tracking, mobile call CTAs, SERP titles and LocalBusiness schema
 - **Asked:** roll out conversion tracking, SEO/CTR and AEO/GEO improvements after an audit of nationalclosetco.com (Search Console ~0.43% CTR; Google Ads website click-to-call at 0).
 - **Tracking:** last 30 days Ads "Phone call lead (website click-to-call)" = 0; "Submit lead form" = 4. GA4 `contact` fired on organic/direct/AI sessions and never on Paid Search. `tel:` taps now start gtag.js on pointerdown, fire GA4 `contact` and each Ads call label as its own beacon hit with a string `send_to`. Form conversions still fire only on `success:true`. Phone taps stay observation-only for bidding.
 - **Header / mobile CRO:** `.nav__call` beside the hamburger below 1100px (the top-bar number was hidden). Sticky Call / Free design bar visible from first paint.
 - **SEO / CTR:** sharper titles and descriptions on the homepage, closet/pantry/garage/luxury/cabinets/cost pages, Franklin, Murfreesboro, and `/blog/custom-closet-cost` (31k impressions, 0.04% CTR). No prices added.
-- **Schema:** homepage `LocalBusiness` now carries `sameAs`, `logo` and `parentOrganization`. `geo`, hours, `priceRange`, `areaServed` and `telephone` were already present. `AggregateRating` not added: badge says 5.0/7, `chrome.py` has `REVIEW_COUNT = 6`. Optional `site.json → google.aggregateRating` left null for Michael to plug in verified Google stats.
+- **Schema:** homepage `LocalBusiness` now carries `sameAs` and `logo`. `geo`, hours, `priceRange`, `areaServed` and `telephone` were already present. `AggregateRating` not added: badge says 5.0/7, `chrome.py` has `REVIEW_COUNT = 6`. Optional `site.json → google.aggregateRating` left null for Michael to plug in verified Google stats.
 - **Owed:** confirm live Google rating/count before AggregateRating goes into JSON-LD; after deploy, watch Ads click-to-call and Search Console CTR.
 
 ## 2026-12-22 — Paid search funnel, offline outcome safeguards and local targeting

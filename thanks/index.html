@@ -212,35 +212,8 @@
     } catch (_) { /* never break the page */ }
   })();
 
-  // Conversion tracking hook — fires once on landing so any of these analytics
-  // tags will record the lead conversion if/when the site adds them:
-  //   • Google Ads (gtag config + send_to AW-XXXXXXX/XXXX)
-  //   • GA4 (gtag config G-XXXXXXX)
-  //   • GTM dataLayer push
-  //   • Facebook Pixel (window.fbq('track', 'Lead'))
-  // None of these need to be installed for the page to work — every block is
-  // guarded so missing tags are silent no-ops.
-  (function () {
-    const params = new URLSearchParams(window.location.search);
-    const source = (params.get("source") || "unknown").slice(0, 48);
-    try {
-      if (typeof window.gtag === "function") {
-        window.gtag("event", "generate_lead", {
-          event_category: "engagement",
-          event_label: source,
-          source_form: source,
-          page_path: "/thanks/",
-        });
-      }
-    } catch (_) {}
-    try {
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({ event: "generate_lead", source_form: source, page_path: "/thanks/" });
-    } catch (_) {}
-    try {
-      if (typeof window.fbq === "function") window.fbq("track", "Lead", { source_form: source });
-    } catch (_) {}
-  })();
+  // No lead event here: js/main.js counts each lead as it is saved, and no form
+  // sends anyone to this page. Until 2026-12-29 every view of it counted one.
 </script>
 
 </body>

@@ -2,13 +2,13 @@
   "host": "nationalclosetco.com",
   "endpoint": "https://www.bing.com/indexnow",
   "version": 2,
-  "submitted": "2026-12-22T18:53:48.719Z",
+  "submitted": "2026-12-29T19:39:42.473Z",
   "google": {
     "property": "sc-domain:nationalclosetco.com",
     "sitemaps": [
       "https://nationalclosetco.com/sitemap.xml"
     ],
-    "submitted": "2026-12-22T18:53:49.650Z"
+    "submitted": "2026-12-29T19:39:43.120Z"
   },
   "bing": {
     "site": "https://nationalclosetco.com/",
@@ -19,16 +19,16 @@
   },
   "urls": {
     "https://nationalclosetco.com/": {
-      "hash": "4f0ccbe3e2f39901",
-      "changed": "2026-12-21"
+      "hash": "fbb0c76ddfc00080",
+      "changed": "2026-12-29"
     },
     "https://nationalclosetco.com/custom-cabinets-nashville": {
-      "hash": "132a740b69b36c73",
-      "changed": "2026-12-21"
+      "hash": "251e954d29e8e3fb",
+      "changed": "2026-12-29"
     },
     "https://nationalclosetco.com/custom-pantry-nashville": {
-      "hash": "4d4cab966d7af656",
-      "changed": "2026-12-22"
+      "hash": "393ff943dbd1a337",
+      "changed": "2026-12-29"
     },
     "https://nationalclosetco.com/closetmaid-alternative": {
       "hash": "cbe971c2677ef6f8",
@@ -159,8 +159,8 @@
       "changed": "2026-12-21"
     },
     "https://nationalclosetco.com/custom-closets-nashville": {
-      "hash": "79fd5f7721c2e3da",
-      "changed": "2026-12-21"
+      "hash": "b19a5eae6783662c",
+      "changed": "2026-12-29"
     },
     "https://nationalclosetco.com/custom-closets-franklin": {
       "hash": "e6fde3d73c12a688",
@@ -295,8 +295,8 @@
       "changed": "2026-11-18"
     },
     "https://nationalclosetco.com/privacy": {
-      "hash": "4c12cea9b9ff87fa",
-      "changed": "2026-12-22"
+      "hash": "07c9d8915124d469",
+      "changed": "2026-12-29"
     },
     "https://nationalclosetco.com/custom-garage-storage-nashville": {
       "hash": "fb63bdd15e06ad6a",
@@ -307,8 +307,8 @@
       "changed": "2026-12-21"
     },
     "https://nationalclosetco.com/custom-kitchen-cabinets-nashville": {
-      "hash": "d2541309ad002cbb",
-      "changed": "2026-12-21"
+      "hash": "ef927babcdbb9a82",
+      "changed": "2026-12-29"
     },
     "https://nationalclosetco.com/custom-bathroom-vanities-nashville": {
       "hash": "a9468ffefaebdd6b",

@@ -3,6 +3,9 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-29 — Floor-plan orientation
+- Added rotation left/right and reset to the guest designer from CMP b5aaa3f576540b9c94cda4b7cb65841046833b81. Quarter turns save orientation only, retain the measured wall coordinates and door hinge, and keep drawing labels readable.
+
 ## 2026-12-29 — Homeowner designer drag and drop (published)
 - **Asked (Michael):** make the design experience more drag and drop, with adjustable dimensions. Updated the shared guest planner to place or move pieces on the floor plan/elevation, drag width/height/depth handles, and enter exact 1/16-inch dimensions. Source Cabinet Maker Pro commit afc9676bcea6227310d99caf55fcb57af38bfbb9. Existing local-only design storage, download/share and consultation routing remain the same.
 - Published 920a19a36291f77676754e992f2a92c999430737 to Pages deployment c93b579e. Live homeowner planner assets match the tested build; actual live guest resize, local save, plan depth handle and mobile input verified using fictional measurements. No real lead or CRM record created.

@@ -633,6 +633,16 @@ export function plan(D, { k = 24, sel = null, corners = false, corner = null, pr
     ang += corners ? `<g data-corner="${w.id}"><title>Corner of ${w.doorway ? 'the doorway' : `wall ${e(w.name)}`} and ${nx.doorway ? 'the doorway' : `wall ${e(nx.name)}`}. Click to change the angle.</title>${g}</g>` : g;
   });
   s = pieces.filter((q) => q.z === 0).map((q) => q.s).join('') + s + clr + pieces.filter((q) => q.z === 1).map((q) => q.s).join('') + pieces.filter((q) => q.z === 2).map((q) => q.s).join('') + ang;
+  // Preserve legible labels after rotating the plan. Dimension numbers stay
+  // parallel to their wall and never upside down; names/tags stay upright.
+  if (Math.abs(rotD) > 0.001) s=s.replace(/<text\b([^>]*)>/g,(whole,attrs)=>{
+    const px=attrs.match(/\bx="([^"]+)"/),py=attrs.match(/\by="([^"]+)"/);if(!px||!py)return whole;
+    const rotation=attrs.match(/\btransform="rotate\(([-+\d.]+)[^)]*\)"/);if(attrs.includes('transform=')&&!rotation)return whole;
+    const isDimension=/class="dt"/.test(attrs);let absolute=isDimension?rotD+Number(rotation?.[1]||0):0;
+    if(isDimension){while(absolute>=90)absolute-=180;while(absolute< -90)absolute+=180;}
+    const local=absolute-rotD,clean=attrs.replace(/\s+transform="rotate\([^)]*\)"/,'');
+    return `<text${clean}${Math.abs(local)>0.001?` transform="rotate(${+local.toFixed(4)} ${px[1]} ${py[1]})"`:''}>`;
+  });
   s = `<g class="plan-rot"${rotD ? ` transform="rotate(${+rotD.toFixed(4)})"` : ''}><g${pre ? ` transform="${pre}"` : ''}>${s}</g></g>`;
   if (!Number.isFinite(bb.x0)) { bb.x0 = 0; bb.y0 = 0; bb.x1 = 120; bb.y1 = 120; }
   const m = 0.95 * k;

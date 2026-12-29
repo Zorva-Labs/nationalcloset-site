@@ -175,5 +175,6 @@ export function importDesign(doc){
     look.floorColor=fl.colors.some(c=>c.key===src.look.floorColor)?src.look.floorColor:fl.colors[0].key;
     D.look=look;
   }
+  if(typeof src.planRot==='number'&&Number.isFinite(src.planRot))D.planRot=((src.planRot%360)+360)%360;
   return {type:doc.type,shape:doc.shape,example:doc.example===true,design:D};
 }

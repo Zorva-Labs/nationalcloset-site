@@ -123,7 +123,7 @@ async function renderDrawing(){
   }else{
     if(scene){scene.dispose();scene=null;}
     canvas.innerHTML=(state.view==='elev'?elevation(d,activeWall(),{sel:state.selected}):plan(d,{sel:state.selected})).svg;
-    $('view-tools').innerHTML=state.view==='elev'?wallTabs()+'<span>Drag to move · green handles resize width and height</span>':'<span>Drop on a wall · green handles change width and depth</span>';if(state.step===1)interactions.decorate();
+    $('view-tools').innerHTML=state.view==='elev'?wallTabs()+'<span>Drag to move · green handles resize width and height</span>':'<div class="plan-orientation"><button type="button" data-plan-rotate="-90" class="secondary compact" aria-label="Rotate plan left 90 degrees">↶ Rotate left</button><button type="button" data-plan-rotate="90" class="secondary compact" aria-label="Rotate plan right 90 degrees">Rotate right ↷</button><button type="button" data-plan-rotate="reset" class="secondary compact">Reset</button><span role="status">'+((Number(d.planRot)||0)%360+360)%360+'°</span></div><span>'+ (state.step===1?'Drop on a wall · green handles change width and depth':'Rotate the view without changing measurements.')+'</span>';if(state.step===1)interactions.decorate();
   }
   if(n!==drawVersion)return;
   const all=issues(d,state.shape),bad=all.filter(x=>x.level==='err'),info=all.filter(x=>x.level!=='err');
@@ -156,6 +156,7 @@ function download(){
 $('studio')?.addEventListener('click',()=>{});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.planRotate!==undefined&&D()){commit(()=>{const r=b.dataset.planRotate;D().planRot=r==='reset'?0:((Number(D().planRot)||0)+Number(r)+360)%360;});return;}
   if(b.dataset.project){pendingType=b.dataset.project;pendingShape=null;err='';renderControls();return;}
   if(b.dataset.shape){pendingShape=b.dataset.shape;err='';renderControls();return;}
   if(b.dataset.step!==undefined){if(D())go(Number(b.dataset.step));return;}

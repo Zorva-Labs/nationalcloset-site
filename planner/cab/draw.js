@@ -199,7 +199,7 @@ export function elevation(D, wall, { k = 24, sel = null, dims = 'full' } = {}) {
   if (base) { if (lowers.some((q) => q.it.kind === 'base' && toeHeight(q.it, D))) levels.add(S.toeH); levels.add(base.h); }
   for (const c of counters) levels.add(c.top + c.t);
   for (const p of [...uppers, ...stacks].filter((q) => q.it.kind === 'wall')) { levels.add(p.y); levels.add(p.y + p.h); }
-  for (const p of lowers.filter((q) => q.it.kind === 'tall' || q.it.kind === 'closet')) { levels.add(p.y + p.h); }
+  for (const p of lowers.filter((q) => q.it.kind === 'tall' || q.it.kind === 'closet')) { if(p.y>0)levels.add(p.y); levels.add(p.y + p.h); }
   if (wall.kind !== 'island') levels.add(cR);
   const lv = [...levels].filter((v) => v <= cR + 0.01).sort((a, b) => a - b).filter((v, i, a) => !i || v - a[i - 1] > 0.05);
   for (let i = 1; i < lv.length; i++) s += dimV(Y(lv[i - 1]), Y(lv[i]), xr, len, k, frac(lv[i] - lv[i - 1], { mark: true }));
@@ -241,7 +241,7 @@ function legElevation({ p, leg, turn }, D, { Y, sel }) {
     if (noPosts(it)) for (const sh of cp.shelves) s += R('ff', X(leg - 0.75, 0.75), y + sh - 1.5, 0.75, 1.5); // the end cleat at the leg's free end
     else for (const c of [d - POST / 2, ...ps.leg.map(gc)]) s += R('ff', X(c - POST / 2, POST), y, POST, top);
   } else {
-    s += R('open ob', X(0, leg), y, leg, h) + R('toe', X(0, leg), y, leg, S.toeH) + R('ff', X(leg - t, t), y, t, h);
+    s += R('open ob', X(0, leg), y, leg, h) + (closetToe(it,D)?R('toe', X(0, leg), y, leg, S.toeH):'') + R('ff', X(leg - t, t), y, t, h);
     // the corner vertical, flat to this wall in the back corner: the shelves wrap round it, so their ends show across it
     s += R('ff', X(0, d), y, d, h);
     for (const sh of cp.shelves) s += R('ff', X(d, leg - t - d), y + sh, leg - t - d, t) + `<line class="thin" x1="${n(X(0, d))}" y1="${n(Y(y + sh + t))}" x2="${n(X(0, d) + d)}" y2="${n(Y(y + sh + t))}"/>`;
@@ -334,7 +334,7 @@ function itemElevation(p, D, { Y, k, num, sel, look, turn = null, ownLeft = true
       // an L corner unit: the corner vertical at its corner end (seen on edge), its side at the other,
       // and the shelves between, turning along the wall round the corner
       const left = turn.hand === 'left';
-      s += R('open ob', x, y, w, h) + R('toe', x, y, w, S.toeH) + R('ff', x + w - t, y, t, h);
+      s += R('open ob', x, y, w, h) + (closetToe(it,D)?R('toe', x, y, w, S.toeH):'') + R('ff', x + w - t, y, t, h);
       if (left || ownLeft) s += R('ff', x, y, t, h);
       for (const sh of cp.shelves) s += R('ff', x + t, y + sh, w - 2 * t, t);
       return `<g data-id="${it.id}"${sel ? ' class="sel"' : ''}>${s}</g>`;
@@ -344,9 +344,9 @@ function itemElevation(p, D, { Y, k, num, sel, look, turn = null, ownLeft = true
     // with shared panels, a section that carries on a run uses the panel of the one before it
     s += (ownLeft ? R('ff', x, y, t, h) : '') + R('ff', x + w - t, y, t, rightPanelH||h);
     for (const sh of cp.shelves) s += cp.slanted && sh > S.toeH + 1 && sh < h - t - 1
-      ? `<polygon class="ff" points="${pts([[x + (ownLeft?t:0), Y(sh + 2.5)], [x + w - t, Y(sh + 2.5)], [x + w - t, Y(sh)], [x + (ownLeft?t:0), Y(sh)]])}"/>` + `<line class="thin" x1="${n(x + (ownLeft?t:0))}" y1="${n(Y(sh + 2.5))}" x2="${n(x + w - t)}" y2="${n(Y(sh + 2.5))}"/>`
-      : R('ff', x + (ownLeft ? t : 0), sh, w - (ownLeft ? 2 * t : t), t);
-    for (const r of cp.rods) s += `<line class="rod" x1="${n(x + (ownLeft?t:0) + 0.5)}" y1="${n(Y(r))}" x2="${n(x + w - t - 0.5)}" y2="${n(Y(r))}"/>` + hangers(x + (ownLeft?t:0), x + w - t, r, Math.min(r - S.toeH - 2, it.style === 'long-hang' ? 50 : 36), Y);
+      ? `<polygon class="ff" points="${pts([[x + (ownLeft?t:0), Y(y + sh + 2.5)], [x + w - t, Y(y + sh + 2.5)], [x + w - t, Y(y + sh)], [x + (ownLeft?t:0), Y(y + sh)]])}"/>` + `<line class="thin" x1="${n(x + (ownLeft?t:0))}" y1="${n(Y(y + sh + 2.5))}" x2="${n(x + w - t)}" y2="${n(Y(y + sh + 2.5))}"/>`
+      : R('ff', x + (ownLeft ? t : 0), y + sh, w - (ownLeft ? 2 * t : t), t);
+    for (const r of cp.rods) s += `<line class="rod" x1="${n(x + (ownLeft?t:0) + 0.5)}" y1="${n(Y(y + r))}" x2="${n(x + w - t - 0.5)}" y2="${n(Y(y + r))}"/>` + hangers(x + (ownLeft?t:0), x + w - t, y+r, Math.max(0,Math.min(r - closetToe(it,D) - 2, it.style === 'long-hang' ? 50 : 36)), Y);
     for (const d of cp.drawers) s += R('fr', x + d.x, y + d.y, d.w, d.h) + frontStyle(look.drawer, x + d.x, y + d.y, d.w, d.h, R, Y) + pullsSvg(pullSpots(look.pullDrawer, x + d.x, x + d.x + d.w, y + d.y, y + d.y + d.h), Y);
     if (slides(it)) {
       // sliding doors between the panels, in their track on the shelf under them and under the one over them

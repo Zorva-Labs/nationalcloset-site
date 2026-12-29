@@ -1086,7 +1086,7 @@ export function createScene(host, { onPick } = {}) {
             box(fn, left ? tn.s0 : tn.s1 - t, left ? tn.s0 + t : tn.s1, 0, d, y, y + h, F, id); // end of the leg
             box(fn, left ? Lt - d : 0, left ? Lt : d, 0, t, y, y + h, F, id); // the corner vertical
             if (S.nailer > 0) { const nz = y + h - t; box(f, a0, a1, 0, t, nz - S.nailer, nz, carc, id); box(fn, left ? b0 : b0 + d, left ? b1 - d : b1, 0, t, nz - S.nailer, nz, carc, id); } // nailers, the leg's clear of the corner vertical; no back
-            box(f, a0, a1, 1, d - 0.2, y, y + S.toeH, F, id); box(fn, b0, b1, 1, d - 0.2, y, y + S.toeH, F, id);
+            if(closetToe(it,D)){box(f, a0, a1, 1, d - 0.2, y, y + S.toeH, F, id); box(fn, b0, b1, 1, d - 0.2, y, y + S.toeH, F, id);}
             for (const sh of cp.shelves) { box(f, a0, a1, 0, d, y + sh, y + sh + t, F, id); box(fn, b0, b1, 0, d, y + sh, y + sh + t, F, id); }
             continue;
           }

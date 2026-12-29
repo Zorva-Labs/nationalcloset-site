@@ -176,6 +176,7 @@ export function importDesign(doc){
     look.floorColor=fl.colors.some(c=>c.key===src.look.floorColor)?src.look.floorColor:fl.colors[0].key;
     D.look=look;
   }
+  if(doc.type==='closet'&&src.closetMount!==undefined)E.setClosetMount(D,src.closetMount,src.closetClearance??12);
   if(typeof src.snapClosetRuns==='boolean')D.snapClosetRuns=src.snapClosetRuns;
   if(D.snapClosetRuns===true)D.shop.closetPanels='shared';
   if(typeof src.planRot==='number'&&Number.isFinite(src.planRot))D.planRot=((src.planRot%360)+360)%360;

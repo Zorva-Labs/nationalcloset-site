@@ -401,7 +401,21 @@ export const rowOf = (it) => {
    Pantry shelves 60" or lower are a counter-height unit: the rows above hang over them. */
 const fullHeight = (it) => it.kind === 'tall' || (it.kind === 'closet' && !(it.style === 'pantry' && (Number(it.h) || 0) <= 60)) || (it.kind === 'panel' && it.h > 60) || (it.kind === 'appliance' && ['stack', 'laundrycenter'].includes(it.appliance));
 export const construction = (it, D) => it.construction || D.construction || 'frameless';
+// Closet mounting is design-wide. Legacy designs retain their original elevations
+// until a mount is explicitly selected. Width, depth and panel height never change.
+export const closetMountOf = D => D?.closetMount === 'wall' && projectOf(D)==='closet' ? 'wall' : 'floor';
+export const closetClearanceOf = D => Number.isFinite(Number(D?.closetClearance)) && Number(D.closetClearance)>=1 && Number(D.closetClearance)<=48 ? r16(Number(D.closetClearance)) : 12;
+export const mountedCloset = (it,D) => !!it && it.kind==='closet' && !openPantry(it) && projectOf(D)==='closet' && closetMountOf(D)==='wall';
+export function setClosetMount(D,mount,clearance=closetClearanceOf(D)){
+  if(projectOf(D)!=='closet'||!['floor','wall'].includes(mount))throw Error('Choose floor mount or wall mount for a closet.');
+  const c=typeof clearance==='number'?clearance:parseDim(clearance);
+  if(mount==='wall'&&(!Number.isFinite(c)||c<1||c>48||Math.abs(c*16-Math.round(c*16))>1e-8))throw Error('Enter floor clearance between 1 and 48 inches, in 1/16-inch increments.');
+  D.closetMount=mount;
+  if(mount==='wall')D.closetClearance=c;
+}
 export function elevOf(it, D) {
+  if(mountedCloset(it,D))return closetClearanceOf(D);
+  if(D?.closetMount==='floor' && projectOf(D)==='closet' && it.kind==='closet' && !openPantry(it))return 0;
   if (it.elev !== null && it.elev !== undefined && it.elev !== '') return Number(it.elev);
   if (rowOf(it) === 'upper') return it.kind === 'wall' ? D.shop.wallElev : 54;
   if (rowOf(it) === 'stack') return D.shop.wallElev + 36;
@@ -1669,11 +1683,12 @@ function layFronts(it, D) {
 /* A closet section's toe kick: a kick board between its panels, the shop's height, unless it has none
    (toe 'none'; pantry shelves have none unless toe is 'kick'): then it is open under its bottom shelf, whose top is
    bottomAt from the floor. */
-export const noToe = (it) => it.kind === 'closet' && (it.toe === 'none' || openPantry(it) || (it.style === 'pantry' && it.toe !== 'kick'));
-export const closetToe = (it, D) => (noToe(it) ? 0 : Number(D.shop.toeH) || 0);
+export const noToe = (it,D) => it.kind === 'closet' && (mountedCloset(it,D) || it.toe === 'none' || openPantry(it) || (it.style === 'pantry' && it.toe !== 'kick'));
+export const closetToe = (it, D) => (noToe(it,D) ? 0 : Number(D.shop.toeH) || 0);
 export function closetBottom(it, D) {
   const S = D.shop, t = Number(S.t) || 0.75;
-  if (!noToe(it)) return Number(S.toeH) || 0;
+  if(mountedCloset(it,D))return 0;
+  if (!noToe(it,D)) return Number(S.toeH) || 0;
   const v = it.bottomAt === null || it.bottomAt === undefined || it.bottomAt === '' ? NaN : Number(it.bottomAt);
   return Number.isFinite(v) ? Math.max(0, v - t) : Number(S.toeH) || 0;
 }
@@ -1686,7 +1701,7 @@ export function shelfHeights(it) {
 /* Closet section internals, in elevation coordinates (x 0..w, y from the floor). */
 export function closetParts(it, D) {
   const S = D.shop, w = Number(it.w) || 0, h = Number(it.h) || 0, t = S.t;
-  const base = closetBottom(it, D), top = h;
+  const base = closetBottom(it, D), top = h, lift = elevOf(it,D);
   const shelves = [], rods = [], drawers = [];
   if (openPantry(it)) {
     // open shelving (standards or cleats): only the shelves; none on the floor (a height under 4" is left out)
@@ -1709,14 +1724,14 @@ export function closetParts(it, D) {
   switch (it.style) {
     case 'double-hang': {
       // the upper rod at the shop's height (80") and the lower at its (40"), each under a fixed shelf; a short section brings them down
-      const hi = Math.min(Number(S.rodHi) || 80, top - t - 2.5), lo = Math.min(Number(S.rodLo) || 40, hi - 34);
+      const hi = Math.max(0,Math.min((Number(S.rodHi) || 80)-lift, top - t - 2.5)), lo = Math.max(0,Math.min((Number(S.rodLo) || 40)-lift, hi - 34));
       const mid = lo + 2.5;
       shelves.push(mid); fixed.push(mid); rods.push(hi, lo);
       break;
     }
     case 'long-hang': {
       // a single rod at the shop's long-hang height (68" by default), with a fixed shelf 2 1/2" above it
-      const rod = Math.min(Number(S.rodLong) || 68, top - t - 2.5);
+      const rod = Math.max(0,Math.min((Number(S.rodLong) || 68)-lift, top - t - 2.5));
       const sh = rod + 2.5;
       shelves.push(sh); fixed.push(sh); rods.push(rod);
       break;
@@ -1734,7 +1749,7 @@ export function closetParts(it, D) {
     default: {
       // heights typed in: each shelf's top from the floor; ones that miss the space between the bottom and the top are left out
       const at = ['shelves', 'shoes', 'pantry'].includes(it.style) ? shelfHeights(it) : null;
-      if (at) { for (const v of at) if (v - t > base + t + 0.5 && v < top - t - 0.5) shelves.push(r16(v - t)); break; }
+      if (at) { for (const abs of at) { const v=abs-lift; if (v - t > base + t + 0.5 && v < top - t - 0.5) shelves.push(r16(v - t)); } break; }
       const ask = it.shelves === undefined || it.shelves === null || it.shelves === '' ? NaN : Number(it.shelves);
       const n = Number.isFinite(ask) ? clamp(Math.round(ask) + 1, 1, 15) : it.style === 'shoes' ? 7 : 5; // n spaces, n - 1 adjustable shelves
       const room = top - t - base;
@@ -1834,6 +1849,7 @@ export function clearances(D) {
 export function warnings(D) {
   const out = [];
   const tags = numberItems(D);
+  if(closetMountOf(D)==='wall'&&D.walls.some(w=>w.items.some(it=>mountedCloset(it,D))))out.push({wall:D.walls[0]?.id,level:'info',text:'Floating closet: verify wall construction, studs/blocking, rated suspension hardware and the loaded weight with the installer before fabrication. Mounting hardware is not specified by this drawing.'});
   const T = (it) => (tags.get(it.id) ? `#${tags.get(it.id)}` : kindLabel(it) || 'item');
   const frames = wallFrames(D);
   const wname = (w) => (w.kind === 'island' ? (w.name || 'the island') : `wall ${w.name}`);
@@ -1877,16 +1893,19 @@ export function warnings(D) {
         }
         else if (it.kind === 'closet') {
           const cp = closetParts(it, D);
+          if(mountedCloset(it,D)&&w.kind!=='wall')out.push({wall:w.id,level:'err',text:`${name}: ${tag} is wall-mounted and needs a solid supporting wall.`});
+          if(mountedCloset(it,D)&&it.style==='long-hang'&&cp.rods[0]<closetBottom(it,D)+12)out.push({wall:w.id,level:'err',text:`${name}: ${tag} has too little hanging space. Lower the clearance or adjust the rod height.`});
+          if(closetMountOf(D)==='wall'&&openPantry(it))out.push({wall:w.id,level:'info',text:`${name}: ${tag} uses separate floor-reaching standards or cleats; it is not a floating panel system.`});
           if (it.style === 'double-hang' && cp.rods.length >= 2 && Math.min(...cp.rods) < Math.min(...cp.shelves) + 12) out.push({ wall: w.id, level: 'err', text: `${name}: ${tag} is ${frac(Hd, { mark: true })} tall, too short for two rods one above the other. Make it taller or choose a long hang or shelves.` });
           if (it.style === 'drawers' && Math.max(...cp.fixed) > Hd - t + 0.01) out.push({ wall: w.id, level: 'err', text: `${name}: the drawers of ${tag} add up to more than its ${frac(Hd, { mark: true })} height. Use fewer drawers or shorter fronts.` });
           if (['double-hang', 'long-hang'].includes(it.style) && Dd + 0.01 < 12) out.push({ wall: w.id, level: 'err', text: `${name}: ${tag} is ${frac(Dd, { mark: true })} deep. Clothes on a rod need about 24" from the wall, and the section itself should be at least 12" deep.` });
           else if (['double-hang', 'long-hang'].includes(it.style) && Dd + 0.01 < 14) out.push({ wall: w.id, level: 'info', text: `${name}: ${tag} is ${frac(Dd, { mark: true })} deep. Closet sections are usually 14" deep, and hanging clothes still need 24" of floor in front of the wall.` });
           if (it.style === 'long-hang' && cp.rods.length) {
-            const rod = cp.rods[0];
+            const rod = cp.rods[0]+elevOf(it,D);
             if (rod < 60 || rod > 78) out.push({ wall: w.id, level: 'info', text: `${name}: the rod on ${tag} is ${frac(rod, { mark: true })} from the floor. A long-hang rod is usually 66" to 72".` });
           }
           if (it.style === 'double-hang' && cp.rods.length >= 2) {
-            const [hi, lo] = [Math.max(...cp.rods), Math.min(...cp.rods)];
+            const [hi, lo] = [Math.max(...cp.rods)+elevOf(it,D), Math.min(...cp.rods)+elevOf(it,D)];
             if (hi < 72 || hi > 86) out.push({ wall: w.id, level: 'info', text: `${name}: the upper rod on ${tag} is ${frac(hi, { mark: true })} from the floor. Double hang usually puts it at 80" to 84".` });
             if (lo < 36 || lo > 48) out.push({ wall: w.id, level: 'info', text: `${name}: the lower rod on ${tag} is ${frac(lo, { mark: true })} from the floor. Double hang usually puts it at 40" to 42".` });
           }
@@ -2299,12 +2318,12 @@ export function cutList(D) {
       const adj = cp.shelves.length - nFixL; if (adj > 0) add('L shelf', adj, run - 0.0625, leg - t - 0.0625, 'Box', `L-shaped, legs ${frac(Dp - 0.5)} deep, ${notch(Dp - 0.5)}`);
       if (Number(S.nailer) > 0) { add('Nailer', 1, S.nailer, run - t, 'Box', `under the top shelf on wall ${wall.name}, to the corner vertical — screw through it to the studs`); add('Nailer', 1, S.nailer, leg - t - Dp, 'Box', `under the top shelf on wall ${on}, from the corner vertical to the end of the leg`); }
       // the toe kicks meet at the inside corner of the L: this wall's runs through, the leg's butts it
-      add('Toe kick', 1, S.toeH, run - Dp + t, 'Box', `along wall ${wall.name}, to the inside corner`); add('Toe kick', 1, S.toeH, leg - t - Dp, 'Box', `along wall ${on}, butting the first`);
+      if(closetToe(it,D)){add('Toe kick', 1, S.toeH, run - Dp + t, 'Box', `along wall ${wall.name}, to the inside corner`); add('Toe kick', 1, S.toeH, leg - t - Dp, 'Box', `along wall ${on}, butting the first`);}
     } else if (it.kind === 'closet') {
       const cp = closetParts(it, D), own = runStart.has(it.id); // with double panels every section starts a run
       const inW = W - (own ? 2 * t : t), toeless = !closetToe(it, D), bot = cp.shelves[0];
       // no toe kick: the panels stand on the floor and the bottom shelf is fixed between them, open below
-      const floorNote = toeless ? `; to the floor, no toe kick, open under the bottom shelf (its top ${frac(bot + t)}" up)` : '';
+      const floorNote = mountedCloset(it,D) ? `; wall-mounted, bottom ${frac(p.y)}" above finished floor; verify rated wall support and mounting hardware` : toeless ? `; to the floor, no toe kick, open under the bottom shelf (its top ${frac(bot + t)}" up)` : '';
       const rightH=rightPanels.get(it.id)||H;
       if(Math.abs(rightH-H)>0.01){if(own)add('Panel',1,Dp,H,'Box','left panel; drill for shelf pins'+floorNote);add('Panel',1,Dp,rightH,'Box','shared right panel, to the taller adjacent section; drill for shelf pins'+floorNote);}
       else add('Panel', own ? 2 : 1, Dp, H, 'Box', (dbl ? 'left and right, its own (double panels); drill for shelf pins' : own ? 'left and right; drill for shelf pins' : rightPanels.has(it.id)?'right side, shared with the next section; drill for shelf pins':'right end panel; drill for shelf pins') + floorNote);
@@ -2317,12 +2336,12 @@ export function cutList(D) {
       add('Shelf (fixed)', nFix - fixIn, inW, Dp, 'Box', `top, bottom${more}${trackNote}${under}`);
       if (fixIn) add('Shelf (fixed)', fixIn, inW, shortD, 'Box', 'behind the sliding doors, short of the track');
       // the adjustable shelves' heights, when they were typed in, so the pins go in the right holes first time
-      const adj = cp.shelves.filter((y) => !cp.fixed.some((f) => Math.abs(f - y) < 0.01)), atNote = shelfHeights(it) && adj.length ? `; tops at ${adj.map((y) => frac(y + t)).join('", ')}" from the floor` : '';
+      const adj = cp.shelves.filter((y) => !cp.fixed.some((f) => Math.abs(f - y) < 0.01)), atNote = shelfHeights(it) && adj.length ? `; tops at ${adj.map((y) => frac(p.y + y + t)).join('", ')}" from the floor` : '';
       const adjIn = adj.filter(inS).length;
       if (it.style === 'shoes') { add('Shoe shelf', adj.length - adjIn, inW - 0.0625, Dp - 0.5, 'Box', 'slanted, with shoe fence'); add('Shoe shelf', adjIn, inW - 0.0625, Math.min(Dp - 0.5, shortD), 'Box', 'slanted, with shoe fence; short of the sliding door track'); }
       else { add('Shelf', adj.length - adjIn, inW - 0.0625, Dp - 0.5, 'Box', `adjustable${atNote}`); add('Shelf', adjIn, inW - 0.0625, Math.min(Dp - 0.5, shortD), 'Box', `adjustable; short of the sliding door track${atNote}`); }
       if (sl) tracks.push(sl.track);
-      if (cp.rods.length) parts.push({ name: 'Closet rod', qty: cp.rods.length, w: 0, l: r16(inW - 0.125), mat: 'Rod', note: `opening less 1/8"; at ${cp.rods.map((r) => frac(r)).join('" and ')}" from the floor` });
+      if (cp.rods.length) parts.push({ name: 'Closet rod', qty: cp.rods.length, w: 0, l: r16(inW - 0.125), mat: 'Rod', note: `opening less 1/8"; at ${cp.rods.map((r) => frac(p.y+r)).join('" and ')}" from the floor` });
       if (Number(S.nailer) > 0) add('Nailer', it.style === 'double-hang' ? 2 : 1, S.nailer, inW, 'Box', it.style === 'double-hang' ? 'under the top shelf and the middle one' : 'under the top shelf');
       if (!toeless) add('Toe kick', 1, S.toeH, inW, 'Box', 'between the panels');
       for (const d of cp.drawers) { fr.push({ type: 'drawer', w: r16(d.w), h: r16(d.h) }); boxes.push({ w: r16(inW - S.slideClear), h: r16(boxHigh(S, d.h, false)), d: drawerDepth(it, Dp), front: { w: r16(d.w), h: r16(d.h) } }); }

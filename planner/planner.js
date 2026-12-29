@@ -1,6 +1,7 @@
 import * as E from './cab/engine.js';
 import {plan,elevation,view3d} from './cab/draw.js';
 import * as L from './cab/looks.js';
+import {bindMeasuredInteraction} from './cab/resize.js';
 import {PROJECTS,SHAPES,catalog,itemLabel,measure,makeRoom,updateWall,opening,obstacle,addUnit,editUnit,issues,usedOnWall,importDesign} from './model.js';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -79,11 +80,11 @@ function storageControls(){
   const d=D(),w=activeWall(),it=selected(),list=PROJECTS[state.type].keys;
   const unitCount=d.walls.reduce((n,w)=>n+w.items.length,0);
   let palette=list.map(k=>catalog.get(k)).filter(Boolean);
-  return '<h2>Add your storage</h2><p class="help">Choose a wall, then add modules. Each new piece uses its actual default size, not a scaled drawing. Select a piece to customize exact dimensions.</p>'+error()+wallTabs()+(w.kind==='open'?'<p class="notice">This is an open side. Choose a solid wall.</p>':'<div class="notice"><strong>'+esc(w.kind==='island'?'Island':'Wall '+w.name)+' · '+inch(w.length)+'</strong><br>'+(state.type==='closet'?['lower']:['lower','upper']).map((r,i)=>{const a=usedOnWall(w,d,r);return (i?'Upper':'Floor')+' row: '+(a.remaining<0?inch(-a.remaining)+' over':inch(a.remaining)+' unoccupied at right')}).join(' · ')+'</div>'+
-  '<div class="actions catalog-actions">'+(!w.items.length&&w.kind==='wall'&&!w.openings.length&&!w.obstacles.length?btn('Suggested layout','starter','secondary wide'):'')+'</div><div class="module-grid">'+palette.map(p=>'<button class="module" type="button" data-add="'+esc(p.key)+'">'+icon(p.key)+'<span><strong>'+esc(p.label)+'</strong><small>'+inch(p.w)+' wide</small></span></button>').join('')+'</div>'+
+  return '<h2>Add your storage</h2><p class="help">Drag pieces onto a wall or tap to add. Select a piece and drag the green resize handles, or enter exact dimensions below. The drawing uses real measurements.</p>'+error()+wallTabs()+(w.kind==='open'?'<p class="notice">This is an open side. Choose a solid wall.</p>':'<div class="notice"><strong>'+esc(w.kind==='island'?'Island':'Wall '+w.name)+' · '+inch(w.length)+'</strong><br>'+(state.type==='closet'?['lower']:['lower','upper']).map((r,i)=>{const a=usedOnWall(w,d,r);return (i?'Upper':'Floor')+' row: '+(a.remaining<0?inch(-a.remaining)+' over':inch(a.remaining)+' unoccupied at right')}).join(' · ')+'</div>'+
+  '<div class="actions catalog-actions">'+(!w.items.length&&w.kind==='wall'&&!w.openings.length&&!w.obstacles.length?btn('Suggested layout','starter','secondary wide'):'')+'</div><div class="module-grid">'+palette.map(p=>'<button class="module" type="button" draggable="true" data-add="'+esc(p.key)+'">'+icon(p.key)+'<span><strong>'+esc(p.label)+'</strong><small>'+inch(p.w)+' wide</small></span></button>').join('')+'</div>'+
   '<details class="option"><summary>More storage, appliances & fillers</summary><form id="catalog-form">'+selectField('Search the full catalog','preset',E.presetsFor(d).flatMap(g=>g.items.map(p=>[p.key,g.group+' — '+p.label])),palette[0]?.key)+'<button class="secondary wide" type="submit">Add selected piece</button></form></details>')+
   '<h3>On this wall · '+w.items.length+'</h3>'+(w.items.length?w.items.map(v=>'<div class="item '+(it?.id===v.id?'pick':'')+'"><button data-item="'+esc(v.id)+'" type="button"><strong>'+esc(itemLabel(v))+'</strong><small>'+inch(v.w)+' W × '+inch(v.h)+' H × '+inch(v.d)+' D</small></button><button type="button" class="x" data-remove="'+esc(v.id)+'" aria-label="Remove '+esc(itemLabel(v))+'">×</button></div>').join(''):'<p class="help">Add a storage piece from above.</p>')+
-  (it?'<section class="notice unit-editor"><h3 style="margin:0 0 5px">Edit '+esc(itemLabel(it))+'</h3><form id="unit-form"><div class="grid3">'+field('Width','w',f(it.w),{num:true,required:true})+field('Height','h',f(it.h),{num:true,required:true})+field('Depth','d',f(it.d),{num:true,required:true})+'</div><div class="grid2">'+field('From left','x',it.x==null?'':f(it.x),{num:true,placeholder:'Auto-fit in row',help:'Blank = pack in row'})+(E.rowOf(it)!=='lower'?field('Bottom above floor','elev',it.elev==null?'':f(it.elev),{num:true,placeholder:'Automatic'}):'')+((E.isCornerCab(it)||it.style==='corner')?field('Corner return','leg',f(it.leg??it.w),{num:true,required:true}):'')+(it.kind==='closet'&&!['double-hang','long-hang','bridge'].includes(it.style)||it.style==='open'?field('Shelves','shelves',it.shelves??5,{num:true,required:true}):'')+(it.style==='drawers'?field('Drawers','drawers',it.drawers??4,{num:true,required:true}):'')+'</div><button type="submit" class="primary wide">Apply exact dimensions</button></form><div class="actions">'+btn('Duplicate','duplicate','secondary')+btn('Move left','move-left','secondary')+btn('Move right','move-right','secondary')+'</div></section>':'')+
+  (it?'<section class="notice unit-editor"><h3 style="margin:0 0 5px">Edit '+esc(itemLabel(it))+'</h3><form id="unit-form"><div class="grid3">'+field('Width','w',f(it.w),{num:true,required:true})+field('Height','h',f(it.h),{num:true,required:true})+field('Depth','d',f(it.d),{num:true,required:true})+'</div><div class="grid2">'+field('From left','x',it.x==null?'':f(it.x),{num:true,placeholder:'Auto-pack in row',help:'Blank = pack in row'})+(E.rowOf(it)!=='lower'?field('Bottom above floor','elev',it.elev==null?'':f(it.elev),{num:true,placeholder:'Automatic'}):'')+((E.isCornerCab(it)||it.style==='corner')?field('Corner return','leg',f(it.leg??it.w),{num:true,required:true}):'')+(it.kind==='closet'&&!['double-hang','long-hang','bridge'].includes(it.style)||it.style==='open'?field('Shelves','shelves',it.shelves??5,{num:true,required:true}):'')+(it.style==='drawers'?field('Drawers','drawers',it.drawers??4,{num:true,required:true}):'')+'</div><button type="submit" class="primary wide">Apply exact dimensions</button></form><div class="actions">'+btn('Duplicate','duplicate','secondary')+btn('Move left','move-left','secondary')+btn('Move right','move-right','secondary')+'</div></section>':'')+
   '<div class="actions">'+next('Choose finishes',2)+btn('Back to measurements','back-room','link-btn')+'</div><p class="help">'+unitCount+' total pieces in the design.</p>';
 }
 function finishControls(){
@@ -116,13 +117,13 @@ async function renderDrawing(){
     try{
       if(!scene){canvas.innerHTML='<div class="scene" id="scene"></div>';const mod=await import('./cab/scene3d.js');if(n!==drawVersion)return;scene=mod.createScene($('scene'),{onPick:id=>selectItem(id)});}
       if(n!==drawVersion)return;
-      scene.build(d,{sel:state.selected});scene.setOpen({doors:openDoors,drawers:openDrawers,items:{}});
+      scene.build(d,{sel:state.step===1?state.selected:null});scene.setOpen({doors:openDoors,drawers:openDrawers,items:{}});
       $('view-tools').innerHTML=btn('Reset view','fit','secondary compact')+btn(openDoors?'Close doors':'Open doors','doors','secondary compact')+btn(openDrawers?'Close drawers':'Open drawers','drawers','secondary compact')+'<span>Drag to rotate · pinch or scroll to zoom</span>';
     }catch(e){if(n!==drawVersion)return;scene?.dispose();scene=null;canvas.innerHTML=view3d(d,{sel:state.selected}).svg;$('view-tools').textContent='Interactive 3D is unavailable on this device. Showing the measured isometric drawing.';}
   }else{
     if(scene){scene.dispose();scene=null;}
     canvas.innerHTML=(state.view==='elev'?elevation(d,activeWall(),{sel:state.selected}):plan(d,{sel:state.selected})).svg;
-    $('view-tools').innerHTML=state.view==='elev'?wallTabs():'Tap a storage piece in the drawing to edit it.';
+    $('view-tools').innerHTML=state.view==='elev'?wallTabs()+'<span>Drag to move · green handles resize width and height</span>':'<span>Drop on a wall · green handles change width and depth</span>';if(state.step===1)interactions.decorate();
   }
   if(n!==drawVersion)return;
   const all=issues(d,state.shape),bad=all.filter(x=>x.level==='err'),info=all.filter(x=>x.level!=='err');
@@ -212,6 +213,8 @@ document.addEventListener('click',e=>{
     if((a==='move-left'||a==='move-right')&&it){let i=w.items.indexOf(it),j=i+(a==='move-left'?-1:1);if(j>=0&&j<w.items.length){[w.items[i],w.items[j]]=[w.items[j],w.items[i]];it.x=null;w.items[i].x=null;}}
   });
 });
+const interactions=bindMeasuredInteraction($('canvas'),{context:()=>({D:D(),view:state.view,wall:activeWall(),selected:state.selected,enabled:state.step===1}),place:(wall,preset,x)=>commit(()=>{state.wall=wall.id;const it=addUnit(D(),wall,preset);if(!E.isCornerCab(it)&&!(it.kind==='closet'&&['corner','bridge'].includes(it.style)))it.x=x;state.selected=it.id;}),edit:(wall,it,k,v)=>commit(()=>{it[k]=v;if(k==='h'&&it.stack)it.auto=false;state.wall=wall.id;state.selected=it.id;}),error:showError,limits:{w:[1,96],h:[1,240],d:[1,96]}});
+$('controls').addEventListener('dragstart',e=>{const b=e.target.closest('[data-add][draggable]');if(!b)return;e.dataTransfer.setData('application/x-cmp-preset',b.dataset.add);e.dataTransfer.effectAllowed='copy';});
 $('canvas').addEventListener('click',e=>{const el=e.target.closest('[data-id]');if(el&&state.view!=='3d')selectItem(el.dataset.id);});
 $('controls').addEventListener('change',async e=>{
   if(e.target.id==='import-file'){

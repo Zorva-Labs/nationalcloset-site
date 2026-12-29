@@ -3,6 +3,9 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-29 — Homeowner designer drag and drop (preview)
+- **Asked (Michael):** make the design experience more drag and drop, with adjustable dimensions. Updated the shared guest planner to place or move pieces on the floor plan/elevation, drag width/height/depth handles, and enter exact 1/16-inch dimensions. Source Cabinet Maker Pro commit afc9676bcea6227310d99caf55fcb57af38bfbb9. Existing local-only design storage, download/share and consultation routing remain the same.
+
 ## 2026-12-29 — Homeowner design studio (published)
 - **Asked (Michael):** let homeowners plan cabinets, closets and pantries on National Closet Company’s site, like an online 3D closet designer.
 - Added /planner/ as a first-party branded guest planner, vendored from Cabinet Maker Pro commit 420ea472d8e8d11264b5c8f7bbe201e04ed437fc. Start with room measurements, add and edit storage, see the floor plan/elevation/3D, check fit conflicts and narrow aisle clearance, choose finishes, download/reopen the editable file and print the plan.

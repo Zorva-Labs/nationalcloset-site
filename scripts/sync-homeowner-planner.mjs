@@ -8,7 +8,7 @@ const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const cmp=process.argv[2];if(!cmp)throw Error('Supply the reviewed Cabinet Maker Pro checkout path.');
 const dir=path.join(root,'planner'),src=path.join(cmp,'public/planner'),cab=path.join(cmp,'public/app/cab');
 for(const name of ['planner.js','model.js','planner.css'])fs.copyFileSync(path.join(src,name),path.join(dir,name));
-for(const rel of ['engine.js','draw.js','looks.js','scene3d.js','wood.js','resize.js','vendor/three.module.min.js','vendor/OrbitControls.js','vendor/THREE-LICENSE.txt']){
+for(const rel of ['engine.js','measure-grid.js','draw.js','looks.js','scene3d.js','wood.js','resize.js','vendor/three.module.min.js','vendor/OrbitControls.js','vendor/THREE-LICENSE.txt']){
   const out=path.join(dir,'cab',rel);fs.mkdirSync(path.dirname(out),{recursive:true});fs.copyFileSync(path.join(cab,rel),out);
 }
 let html=fs.readFileSync(path.join(src,'index.html'),'utf8').replaceAll('Cabinet Maker Pro','National Closet Company').replace('<body>','<body data-brand="National Closet Company" data-review="/#consult">').replace('<img src="/app/wordmark.png" alt="National Closet Company"><span>Design Studio</span>','<img class="ncc-logo" src="/img/ncc-logo-nc.webp" alt="National Closet Company"><span>National Closet Co. <small>Design Studio</small></span>').replace('href="/favicon.svg"','href="/favicon.ico"');

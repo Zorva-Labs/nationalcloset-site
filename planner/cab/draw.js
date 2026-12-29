@@ -3,6 +3,7 @@
    1/2" = 1'-0"), so text and tags come out the same size on paper at any
    scale. Line weights don't scale (vector-effect), so they print crisp. */
 import { openPantry, noPosts, standardXs, pantryPosts, POST, closetSlide, slides, spiceRails, cornerToes, hasSink, sinkWidth, layoutWall, numberItems, wallFrames, at, planRect, fronts, closetParts, closetDoors, counterRuns, rowOf, frac, feet, code, APPLIANCES, cornerLeg, cornerIn, cornerInEnd, cornerTurn, closetRunStarts, closetRightPanels, nextWall, BUILT_IN, supportParts, trimRuns, planQuad, cornerAngle, cornerReach, closingCorner, clearances, ceilingAt, ceilingLine, ceilingSpec, ceilingTop, isCornerCab, cornerGeom, cornerFaces, legsOn, takesCounter, closetToe, toeHeight } from './engine.js';
+import { wallMeasurements, floorGrid, wallGrid, dimensions3d, cornerClearances, inchLabel } from './measure-grid.js';
 import { resolveLook, pullSpots, counterOf } from './looks.js';
 /* A countertop of its own in wood (butcher block): drawn in a wood tone, its strips along the run in plan. */
 const woodTop = (mat) => !!(mat && counterOf(mat).wood);
@@ -66,6 +67,11 @@ export const SVG_STYLE = `
   .cab-svg .trim{fill:#f1ece3;stroke:#1f1a16;stroke-width:.7}
   .cab-svg .brk{fill:#1f1a16;stroke:none}
   .cab-svg [data-id]{cursor:pointer}
+  .cab-svg .measurement-grid{pointer-events:none}
+  .cab-svg .mg-line{stroke:#628e83;stroke-width:.65;opacity:.27;fill:none}
+  .cab-svg .mg-dim{stroke:#176b60;stroke-width:1.15;fill:none}
+  .cab-svg .mg-txt{fill:#13594f;font-weight:700;text-anchor:middle;dominant-baseline:central;stroke:#fff;stroke-width:3px;paint-order:stroke;stroke-linejoin:round}
+
   .cab-svg .f-top{fill:#f3efe8;stroke:#3b342d;stroke-width:.8;stroke-linejoin:round}
   .cab-svg .f-a{fill:#e3dccf;stroke:#3b342d;stroke-width:.8;stroke-linejoin:round}
   .cab-svg .f-b{fill:#cfc5b4;stroke:#3b342d;stroke-width:.8;stroke-linejoin:round}
@@ -107,9 +113,48 @@ function dimV(y1, y2, x, ex, k, label, { fs = 0.085 } = {}) {
 }
 const tag = (x, y, num, k) => (num ? `<circle class="tagc" cx="${n(x)}" cy="${n(y)}" r="${n(0.075 * k)}"/><text class="tagt" x="${n(x)}" y="${n(y)}" font-size="${n(0.085 * k)}">${num}</text>` : '');
 
+// Overlay is kept outside the cabinet hit targets. Text is exact to 1/16 inch.
+const mgLine=(a,b,cl='mg-line')=>`<line class="${cl}" x1="${n(a[0])}" y1="${n(a[1])}" x2="${n(b[0])}" y2="${n(b[1])}"/>`;
+function mgDim(a,b,label,k,offset=0){
+  const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<.01)return '';
+  const nx=-dy/len,ny=dx/len;const c=[(a[0]+b[0])/2+nx*offset,(a[1]+b[1])/2+ny*offset],tk=.035*k;
+  return mgLine(a,b,'mg-dim')+mgLine([a[0]-nx*tk,a[1]-ny*tk],[a[0]+nx*tk,a[1]+ny*tk],'mg-dim')+mgLine([b[0]-nx*tk,b[1]-ny*tk],[b[0]+nx*tk,b[1]+ny*tk],'mg-dim')+`<text class="mg-txt" x="${n(c[0])}" y="${n(c[1])}" font-size="${n(.105*k)}">${e(label)}</text>`;
+}
+const mgWrap=(lines,labels)=>`<g class="measurement-grid" aria-label="Measured grid in inches">${lines}${labels}</g>`;
+function gridElevation(D,w,C,k,sel){
+  const Y=z=>C-z,f=wallFrames(D).get(w.id),{units,gaps,length}=wallMeasurements(w,D);
+  if(!f)return '';
+  const project=v=>[(v[0]-f.p[0])*f.u[0]+(v[2]-f.p[1])*f.u[1],Y(v[1])];
+  let lines=wallGrid(w,D,f).map(([a,b])=>mgLine(project(a),project(b))).join(''),labels='';
+  for(const p of units){
+    const mid=p.x+p.w/2,y=Y(p.top),bottom=Y(p.bottom);
+    labels+=mgDim([p.x,y+1.3],[p.x+p.w,y+1.3],inchLabel(p.w)+' W',k,2);
+    if(p.bridge){labels+=`<text class="mg-txt" x="${n(mid)}" y="${n(y-2)}" font-size="${n(.105*k)}">Top ${e(inchLabel(p.top))}</text>`;continue;}
+    labels+=mgDim([p.x+Math.min(2,p.w/4),y],[p.x+Math.min(2,p.w/4),bottom],inchLabel(p.h)+' H',k,4);
+    if(p.above>0.01&&w.kind!=='island')labels+=mgDim([mid,Y(p.ceiling)],[mid,y],inchLabel(p.above)+' ceiling',k,0);
+    if(p.y>0.01)labels+=mgDim([mid,bottom],[mid,Y(0)],inchLabel(p.y)+' floor',k,0);
+  }
+  if(units.length)for(const g of gaps)labels+=mgDim([g.from,C-2],[g.to,C-2],inchLabel(g.width)+(g.wallEnd?' to wall':' gap'),k,g.width<3?-4:-2);
+  return mgWrap(lines,labels);
+}
+function gridPlan(D,k,sel){
+  const project=v=>[v[0],v[2]],floor=floorGrid(D),frames=wallFrames(D);
+  let lines=floor.lines.map(([a,b])=>mgLine(project(a),project(b))).join(''),labels='';
+  for(const w of D.walls){
+    if(w.kind==='open'||w.doorway)continue;const f=frames.get(w.id);if(!f)continue;
+    const {units,gaps}=wallMeasurements(w,D),depth=Math.max(4,...units.filter(p=>!p.bridge).map(p=>p.d)), q=(x,t)=>at(f,x,t);
+    for(const p of units){const mid=p.x+p.w/2;
+      labels+=mgDim(q(p.x,p.d+.6),q(p.x+p.w,p.d+.6),inchLabel(p.w)+' W',k,2);
+      if(!p.bridge)labels+=mgDim(q(mid,0),q(mid,p.d),inchLabel(p.d)+' D',k,-3);
+    }
+    if(units.length)for(const g of gaps)labels+=mgDim(q(g.from,depth+4),q(g.to,depth+4),inchLabel(g.width)+(g.wallEnd?' to wall':' gap'),k,2);
+  }
+  for(const c of cornerClearances(D)){const f=frames.get(c.wall.id);labels+=mgDim(at(f,c.from,c.depth),at(f,c.to,c.depth),inchLabel(c.width)+' clear',k,2);}
+  return mgWrap(lines,labels);
+}
 /* ---- elevation ----------------------------------------------------------------- */
 /* One wall, facing it. opts: { k, sel, dims: 'full'|'client' }. Returns { svg, w, h } in model inches. */
-export function elevation(D, wall, { k = 24, sel = null, dims = 'full' } = {}) {
+export function elevation(D, wall, { k = 24, sel = null, dims = 'full', grid = false } = {}) {
   const lay = layoutWall(wall, D), tags = numberItems(D), S = D.shop;
   const len = Number(wall.length) || Math.max(24, ...lay.map((p) => p.x + p.w));
   const C = wall.kind === 'island' ? Math.max(40, ...lay.map((p) => p.y + p.h)) + 6 : ceilingTop(wall, D);
@@ -215,6 +260,7 @@ export function elevation(D, wall, { k = 24, sel = null, dims = 'full' } = {}) {
       s += dimH(x0, x0 + w, yo, null, k, `${o.type === 'window' ? 'window' : o.type} ${frac(w, { mark: true })}`);
     }
   }
+  if(grid)s+=gridElevation(D,wall,C,k,sel);
   return { svg: wrap(vb, s, k), w: vb[2], h: vb[3] };
 }
 
@@ -482,7 +528,7 @@ function hangers(x0, x1, rod, drop, Y) {
 /* The plan is drawn from wall A; D.planRot turns the whole drawing on the page (so a
    room keeps its look after wall A itself is turned). pre is an extra transform inside
    that turn (the editor holds the view still with it while a wall is dragged). */
-export function plan(D, { k = 24, sel = null, corners = false, corner = null, pre = '', clear = true } = {}) {
+export function plan(D, { k = 24, sel = null, corners = false, corner = null, pre = '', clear = true, grid = false } = {}) {
   const rotD = Number(D.planRot) || 0, rc = Math.cos((rotD * Math.PI) / 180), rs = Math.sin((rotD * Math.PI) / 180);
   const frames = wallFrames(D), tags = numberItems(D);
   const pieces = []; let s = '';
@@ -633,6 +679,7 @@ export function plan(D, { k = 24, sel = null, corners = false, corner = null, pr
     ang += corners ? `<g data-corner="${w.id}"><title>Corner of ${w.doorway ? 'the doorway' : `wall ${e(w.name)}`} and ${nx.doorway ? 'the doorway' : `wall ${e(nx.name)}`}. Click to change the angle.</title>${g}</g>` : g;
   });
   s = pieces.filter((q) => q.z === 0).map((q) => q.s).join('') + s + clr + pieces.filter((q) => q.z === 1).map((q) => q.s).join('') + pieces.filter((q) => q.z === 2).map((q) => q.s).join('') + ang;
+  if(grid)s+=gridPlan(D,k,sel);
   // Preserve legible labels after rotating the plan. Dimension numbers stay
   // parallel to their wall and never upside down; names/tags stay upright.
   if (Math.abs(rotD) > 0.001) s=s.replace(/<text\b([^>]*)>/g,(whole,attrs)=>{
@@ -677,7 +724,7 @@ function dimLine(f, s0, s1, t, et, k, label) {
 /* ---- 3D ---------------------------------------------------------------------------- */
 /* An axonometric view from above one of the room's four diagonals — the one
    that shows the most cabinet fronts. Boxes are painted far to near. */
-export function view3d(D, { k = 24, sel = null, turn = null } = {}) {
+export function view3d(D, { k = 24, sel = null, turn = null, grid = false } = {}) {
   const frames = wallFrames(D), S = D.shop;
   const boxes = [], walls = [];
   // each box keeps its outline (q) and its bounds (the rest of r)
@@ -851,6 +898,12 @@ export function view3d(D, { k = 24, sel = null, turn = null } = {}) {
       }
     }
     s += b.id ? `<g data-id="${b.id}"${sel === b.id ? ' class="sel"' : ''}>${g}</g>` : g;
+  }
+  if(grid){
+    const project=v=>P(v[0],v[2],v[1]);
+    const lines=floorGrid(D).lines.map(([a,b])=>mgLine(project(a),project(b))).join('');
+    const labels=dimensions3d(D,sel).map(d=>mgDim(project(d.a),project(d.b),d.label,k,1.5)).join('');
+    s+=mgWrap(lines,labels);
   }
   if (!allPts.length) allPts.push([0, 0], [100, 100]);
   const xs = allPts.map((p) => p[0]), ys = allPts.map((p) => p[1]);

@@ -5,6 +5,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { openPantry, noPosts, standardXs, pantryPosts, POST, layoutWall, wallFrames, at, fronts, closetParts, closetDoors, counterRuns, counterThick, construction, cornerLeg, cornerTurn, closetRunStarts, closetRightPanels, nextWall, supportParts, trimRuns, cornerReach, shelfCount, slideLen, drawerDepth, ceilingAt, ceilingLine, ceilingSpec, hasSink, sinkWidth, takesCounter, isCornerCab, cornerGeom, cornerFaces, cornerShape, legsOn, cornerToes, closetToe, floorBottom, openSides, slides, trackDepth, closetSlide, spiceRails, isSpice } from './engine.js';
+import { floorGrid, wallGrid, dimensions3d } from './measure-grid.js';
 import { resolveLook, finishOf, counterOf, pullSpots, SINKS } from './looks.js';
 import { paintWood } from './wood.js';
 export { FINISHES, COUNTERS } from './looks.js';
@@ -97,6 +98,14 @@ export function createScene(host, { onPick } = {}) {
   renderer.domElement.style.width = '100%';
   renderer.domElement.style.height = '100%';
   renderer.domElement.style.touchAction = 'none';
+  host.style.position='relative';
+  const measureOverlay=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  measureOverlay.setAttribute('data-measure-3d','');measureOverlay.setAttribute('aria-label','Model measurements in inches');
+  Object.assign(measureOverlay.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',display:'none',overflow:'hidden'});
+  host.appendChild(measureOverlay);
+  const gridMaterial=new THREE.LineBasicMaterial({color:0x438377,transparent:true,opacity:.42,depthWrite:false});
+  let measuredDims=[];
+
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#f4efe6');
@@ -197,7 +206,34 @@ export function createScene(host, { onPick } = {}) {
   // a hidden tab never runs animation frames, so render straight away there
   // controls.update() fires 'change' while it damps, which asks for another draw: the flag stops that recursion
   let drawing = false;
-  const paint = () => { if (drawing) return; drawing = true; try { controls.update(); renderer.render(scene, camera); } finally { drawing = false; } };
+  function renderMeasurements(){
+    if(!measuredDims.length){measureOverlay.style.display='none';measureOverlay.innerHTML='';return;}
+    const w=host.clientWidth||600,h=host.clientHeight||400;
+    measureOverlay.style.display='block';measureOverlay.setAttribute('viewBox',`0 0 ${w} ${h}`);
+    const project=a=>{const p=new THREE.Vector3(...a).project(camera);return [(p.x+.999999)*w/2,(1-p.y)*h/2,p.z];};
+    const valid=p=>p[2]>-1&&p[2]<1&&p[0]>=-30&&p[0]<=w+30&&p[1]>=-30&&p[1]<=h+30;
+    const used=[],html=[];
+    const f=n=>Math.round(n*10)/10;
+    // The camera-facing wall runs are dimensioned; hidden backs do not create
+    // misleading labels. Prioritize the selected unit, then other widths.
+    const priority=d=>(d.id===selected?10:0)+(d.type==='gap'||d.type==='clearance'?3:d.type==='width'?2:1);const sorted=[...measuredDims].sort((a,b)=>priority(b)-priority(a));
+    for(const d of sorted){
+      const center=d.a.map((v,i)=>(v+d.b[i])/2);
+      if((camera.position.x-center[0])*d.normal[0]+(camera.position.z-center[2])*d.normal[1]<=0)continue;
+      const a=project(d.a),b=project(d.b);if(!valid(a)||!valid(b))continue;
+      const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(l<2)continue;
+      const nx=-dy/l,ny=dx/l,x=(a[0]+b[0])/2+nx*12,y=(a[1]+b[1])/2+ny*12;
+      let ly=y;const width=Math.max(28,d.label.length*6.7),overlaps=(xx,yy)=>used.some(q=>Math.abs(q.x-xx)<(q.w+width)/2+3&&Math.abs(q.y-yy)<15);
+      if(overlaps(x,ly))ly+=17;
+      if(overlaps(x,ly))ly-=34;
+      if(overlaps(x,ly)||ly<8||ly>h-8)continue;
+      used.push({x,y:ly,w:width});
+      const tick=p=>`<line x1="${f(p[0]-nx*4)}" y1="${f(p[1]-ny*4)}" x2="${f(p[0]+nx*4)}" y2="${f(p[1]+ny*4)}"/>`;
+      html.push(`<g fill="none" stroke="#176b60" stroke-width="1.3"><line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>${tick(a)}${tick(b)}</g><text x="${f(x)}" y="${f(ly)}" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="Arial,sans-serif" font-weight="700" fill="#12594f" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${d.label}</text>`);
+    }
+    measureOverlay.innerHTML=html.join('');
+  }
+  const paint = () => { if (drawing) return; drawing = true; try { controls.update(); renderer.render(scene, camera);renderMeasurements(); } finally { drawing = false; } };
   const draw = () => { if (document.hidden) return paint(); if (raf) return; raf = requestAnimationFrame(() => { raf = 0; paint(); }); };
   controls.addEventListener('change', draw);
   // ResizeObserver waits for a rendered frame, which a background tab never gets
@@ -855,7 +891,7 @@ export function createScene(host, { onPick } = {}) {
     }
   }
 
-  function build(D, { sel } = {}) {
+  function build(D, { sel, grid=false } = {}) {
     if (!fixedSize) resize();
     scene.remove(root); root.traverse((o) => o.geometry?.dispose()); root = new THREE.Group(); scene.add(root);
     pickables = []; wallPickables=[];movers = []; rnd = rng(7);
@@ -1346,6 +1382,13 @@ export function createScene(host, { onPick } = {}) {
       if (!fitted) { fit(); fitted = true; }
     }
     selected = sel;
+    measuredDims=grid?dimensions3d(D,sel):[];
+    if(grid){
+      const segs=[...floorGrid(D).lines];
+      for(const w of D.walls)if(w.kind==='wall'&&!w.doorway)segs.push(...wallGrid(w,D,frames.get(w.id)));
+      const geom=new THREE.BufferGeometry().setFromPoints(segs.flatMap(([a,b])=>[new THREE.Vector3(...a),new THREE.Vector3(...b)]));
+      const lines=new THREE.LineSegments(geom,gridMaterial);lines.name='Measured 12-inch grid';root.add(lines);
+    }
     doorT = Number(S.doorT) || 0.75;
     doorStops(D, frames);
     settleDoors();
@@ -1389,7 +1432,7 @@ export function createScene(host, { onPick } = {}) {
     dropTarget, build, fit: (look) => { fit(look); }, setOpen, frontsOf,
     png: () => { paint(); return renderer.domElement.toDataURL('image/png'); },
     size: (w, h) => { fixedSize = true; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); },
-    dispose: () => { ro.disconnect(); controls.dispose(); for (const t of texCache.values()) t.dispose(); for (const m of matCache.values()) m.dispose(); renderer.dispose(); host.innerHTML = ''; },
+    dispose: () => { ro.disconnect(); controls.dispose(); for (const t of texCache.values()) t.dispose(); for (const m of matCache.values()) m.dispose(); gridMaterial.dispose();renderer.dispose(); host.innerHTML = '';  },
     get selected() { return selected; },
   };
 }

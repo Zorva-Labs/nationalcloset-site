@@ -160,7 +160,7 @@ export function importDesign(doc){
       const it=E.newItem(item.preset,{},D);
       editUnit(it,Object.fromEntries(['w','h','d','x','elev','leg','shelves','drawers'].filter(k=>item[k]!==undefined&&item[k]!==null).map(k=>[k,item[k]])),D);
       if(item.hand==='left'||item.hand==='right')it.hand=item.hand;
-      if(doc.type==='closet'&&it.style==='bridge'&&['left','right'].includes(item.cornerBridge))it.cornerBridge=item.cornerBridge;
+      if(doc.type==='closet'&&it.style==='bridge'&&['left','right'].includes(item.cornerBridge)){it.cornerBridge=item.cornerBridge;if(item.cornerBridgePair===true)it.cornerBridgePair=true;}
       w.items.push(it);
     }
     return w;

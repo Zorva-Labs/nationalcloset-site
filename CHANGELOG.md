@@ -3,6 +3,9 @@
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 
+## 2026-12-29 — Visible corner bridge prompt and measurement grid
+- Shared CMP source 2fada21fbcb8f89f31607a65aba1a22f31b3a982. The visible bridge question above the drawing lets homeowners add a measured shelf or leave it open; legacy corners can be packed/fitted first. Toggle the 12″ grid in the floor plan, elevation or 3D for exact unit sizes, corner gaps and wall/ceiling clearances. Both browser flows tested, including toggle off and bridge removal; existing consultation flow unchanged.
+
 ## 2026-12-29 — Measured closet corner gap and optional bridge shelf
 - Shared CMP source 7a0039b1e417bb48aea7fbc91881782a8f48e27f. Closet runs leave at least 10″ beyond the perpendicular section's depth; optional measured top bridge shelf at supported square corners appears in 2D/3D, without closing the space below. Both interfaces tested with measured fictional designs. Existing consultation flow unchanged.
 

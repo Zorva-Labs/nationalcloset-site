@@ -11,7 +11,7 @@ const key='homeowner-planner-v1';
 const brand=document.body.dataset.brand||'Cabinet Maker Pro';
 const review=document.body.dataset.review||'/contact/';
 const labels=['Measure room','Add storage','Choose finishes','Review & share'];
-let state={type:null,shape:null,D:null,wall:null,selected:null,step:0,view:'plan'};
+let state={type:null,shape:null,D:null,wall:null,selected:null,step:0,view:'plan',grid:false,bridgeDismissed:[]};
 let history=[],future=[],scene=null,drawVersion=0,openDoors=false,openDrawers=false,err='',localSaved=false,search='';
 let pendingType=null,pendingShape=null;
 try{
@@ -81,7 +81,7 @@ function storageControls(){
   const unitCount=d.walls.reduce((n,w)=>n+w.items.length,0);
   let palette=list.map(k=>catalog.get(k)).filter(Boolean);
   return '<h2>Add your storage</h2><p class="help">Drag pieces onto a wall or tap to add. Select a piece and drag the green resize handles, or enter exact dimensions below. The drawing uses real measurements.</p>'+error()+wallTabs()+(w.kind==='open'?'<p class="notice">This is an open side. Choose a solid wall.</p>':'<div class="notice"><strong>'+esc(w.kind==='island'?'Island':'Wall '+w.name)+' · '+inch(w.length)+'</strong><br>'+(state.type==='closet'?['lower']:['lower','upper']).map((r,i)=>{const a=usedOnWall(w,d,r);return (i?'Upper':state.type==='closet'?'Closet':'Floor')+' row: '+(a.remaining<0?inch(-a.remaining)+' over':inch(a.remaining)+' unoccupied at right')}).join(' · ')+'</div>'+
-  (state.type==='closet'?E.cornerBridgeOptions(d).filter(o=>o.a===w||o.b===w).map(o=>'<section class="notice"><h3>Corner '+esc(o.a.name)+' / '+esc(o.b.name)+'</h3><p class="help">10″ minimum clearance between the units. '+(o.shelf?'Top bridge shelf added.':'Add a bridge shelf across the open space at the top?')+'</p><p class="help">'+inch(o.w)+' wide × '+inch(o.d)+' deep · '+inch(o.top)+' above floor. Verify shelf support with your installer.</p><label><input type="checkbox" data-corner-bridge="'+esc(o.wall.id)+'" data-hand="'+o.hand+'" '+(o.shelf?'checked':'')+'> Add top bridge shelf (optional)</label></section>').join(''):'')+
+  (state.type==='closet'?E.cornerBridgeOptions(d).filter(o=>o.a===w||o.b===w).map(o=>'<section class="notice"><h3>Corner '+esc(o.a.name)+' / '+esc(o.b.name)+'</h3><p class="help">10″ minimum clearance between the units. '+(o.shelf?'Top bridge shelf added.':'Add a bridge shelf across the open space at the top?')+'</p><p class="help">'+(o.paired?'Two measured shelf pieces':inch(o.w)+' wide × '+inch(o.d)+' deep')+' · '+inch(o.top)+' above floor. Verify shelf support with your installer.</p><label><input type="checkbox" data-corner-bridge="'+esc(o.wall.id)+'" data-hand="'+o.hand+'" '+(o.shelf?'checked':'')+'> Add top bridge shelf (optional)</label></section>').join(''):'')+
   (state.type==='closet'?'<div class="notice closet-mount"><h3>Closet mounting</h3>'+selectField('System type','closet-mount',[['floor','Floor mount'],['wall','Wall mount (floating)']],E.closetMountOf(d))+(E.closetMountOf(d)==='wall'?field('Clearance above finished floor (inches)','closet-clearance',f(E.closetClearanceOf(d)),{num:true,required:true,help:'Panel sections float at this clearance with no toe kick. Their top shelf stays at its finished-floor height. Verify the supporting wall with your installer.'}):'<p class="help">Panels sit on the floor.</p>')+field('Top shelf above finished floor (inches)','closet-top',f(E.closetTopHeightOf(d)),{num:true,required:true,help:'Default 84 inches. Applies to standard closet sections; edit each section individually if needed.'})+btn('Set all top shelves to this height','set-closet-top','secondary wide')+'</div>':'')+
   (E.closetSnapAvailable(w,d)?'<div class="snap-closet-bar"><label><input type="checkbox" data-snap-closet '+(d.snapClosetRuns!==false?'checked':'')+'> Snap sections left</label>'+btn('Pack & fit this wall','pack-closet','secondary compact')+'<small>'+(d.snapClosetRuns!==false?'Matching depths share a panel; different depths touch with separate panels.':'Manual positioning enabled.')+'</small></div>':'')+
   '<div class="actions catalog-actions">'+(!w.items.length&&w.kind==='wall'&&!w.openings.length&&!w.obstacles.length?btn('Suggested layout','starter','secondary wide'):'')+'</div><div class="module-grid">'+palette.map(p=>'<button class="module" type="button" draggable="true" data-add="'+esc(p.key)+'">'+icon(p.key)+'<span><strong>'+esc(p.label)+'</strong><small>'+inch(p.w)+' wide</small></span></button>').join('')+'</div>'+
@@ -110,8 +110,21 @@ function renderControls(){
   if(edit&&catalog)catalog.before(edit);
   if(D())$('mobile-tools').hidden=false;else $('mobile-tools').hidden=true;
 }
+const measureToggle=$('measure-toggle'),measureTools=$('measure-tools'),cornerPrompt=$('corner-prompt');
+measureToggle.addEventListener('click',()=>{state.grid=!state.grid;persist();renderDrawing();});
+function renderCornerPrompt(){
+  const questions=state.step===1&&D()?E.cornerBridgeQuestions(D()).filter(q=>!q.shelf&&!(state.bridgeDismissed||[]).includes(q.key)):[];
+  cornerPrompt.hidden=!questions.length;
+  cornerPrompt.innerHTML=questions.map(q=>'<section class="corner-question"><div><b>Add a top bridge shelf at corner '+esc(q.a.name)+' / '+esc(q.b.name)+'?</b><small>'+(q.option?(q.option.paired?'A measured two-piece L shelf bridges the corner.':inch(q.option.w)+' wide × '+inch(q.option.d)+' deep')+' · top '+inch(q.option.top)+' above floor. The opening below stays clear.':esc(q.reason))+'</small></div><div class="corner-actions">'+(q.option?'<button type="button" class="primary compact" data-bridge-yes="'+esc(q.option.wall.id)+'" data-hand="'+q.option.hand+'">Yes, add shelf</button>':q.needsFit?'<button class="primary compact" type="button" data-bridge-fit="'+esc(q.b.id)+'">Pack &amp; fit corner</button>':'')+'<button type="button" class="secondary compact" data-bridge-no="'+esc(q.key)+'">Leave open</button></div></section>').join('');
+}
+cornerPrompt.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.bridgeNo){state.bridgeDismissed=[...(state.bridgeDismissed||[]),b.dataset.bridgeNo];persist();renderCornerPrompt();return;}
+  commit(()=>{if(b.dataset.bridgeYes){const it=E.toggleCornerBridge(D(),b.dataset.bridgeYes,b.dataset.hand,true);state.wall=b.dataset.bridgeYes;state.selected=it?.id||null;}
+  if(b.dataset.bridgeFit){state.wall=b.dataset.bridgeFit;E.fitPackedClosetWall(activeWall(),D());}});
+});
 async function renderDrawing(){
-  const n=++drawVersion,canvas=$('canvas'),d=D();
+  const n=++drawVersion,canvas=$('canvas'),d=D();renderCornerPrompt();measureTools.hidden=!d;measureToggle.setAttribute('aria-pressed',String(!!state.grid));measureToggle.textContent='▦ Measurement grid: '+(state.grid?'on':'off');measureTools.querySelector('.measure-legend').hidden=!state.grid;
   $('views').innerHTML=d?[['plan','Floor plan'],['elev','Wall view'],['3d','3D view']].map(([k,l])=>'<button type="button" data-view="'+k+'" aria-pressed="'+(state.view===k)+'">'+l+'</button>').join(''):'';
   $('view-title').textContent=d?(state.view==='elev'?'Wall '+activeWall().name:state.view==='3d'?'Walk around your design':'Floor plan'):'Your room';
   $('view-tools').innerHTML='';
@@ -120,12 +133,12 @@ async function renderDrawing(){
     try{
       if(!scene){canvas.innerHTML='<div class="scene" id="scene"></div>';const mod=await import('./cab/scene3d.js');if(n!==drawVersion)return;scene=mod.createScene($('scene'),{onPick:id=>selectItem(id)});}
       if(n!==drawVersion)return;
-      scene.build(d,{sel:state.step===1?state.selected:null});scene.setOpen({doors:openDoors,drawers:openDrawers,items:{}});
+      scene.build(d,{sel:state.step===1?state.selected:null,grid:!!state.grid});scene.setOpen({doors:openDoors,drawers:openDrawers,items:{}});
       $('view-tools').innerHTML=btn('Reset view','fit','secondary compact')+btn(openDoors?'Close doors':'Open doors','doors','secondary compact')+btn(openDrawers?'Close drawers':'Open drawers','drawers','secondary compact')+'<span>Drop storage on a wall · drag to rotate · pinch or scroll to zoom</span>';
-    }catch(e){if(n!==drawVersion)return;scene?.dispose();scene=null;canvas.innerHTML=view3d(d,{sel:state.selected}).svg;$('view-tools').textContent='Interactive 3D is unavailable on this device. Showing the measured isometric drawing.';}
+    }catch(e){if(n!==drawVersion)return;scene?.dispose();scene=null;canvas.innerHTML=view3d(d,{sel:state.selected,grid:!!state.grid}).svg;$('view-tools').textContent='Interactive 3D is unavailable on this device. Showing the measured isometric drawing.';}
   }else{
     if(scene){scene.dispose();scene=null;}
-    canvas.innerHTML=(state.view==='elev'?elevation(d,activeWall(),{sel:state.selected}):plan(d,{sel:state.selected})).svg;
+    canvas.innerHTML=(state.view==='elev'?elevation(d,activeWall(),{sel:state.selected,grid:!!state.grid}):plan(d,{sel:state.selected,grid:!!state.grid})).svg;
     $('view-tools').innerHTML=state.view==='elev'?wallTabs()+'<span>Drag to move · green handles resize width and height</span>':'<div class="plan-orientation"><button type="button" data-plan-rotate="-90" class="secondary compact" aria-label="Rotate plan left 90 degrees">↶ Rotate left</button><button type="button" data-plan-rotate="90" class="secondary compact" aria-label="Rotate plan right 90 degrees">Rotate right ↷</button><button type="button" data-plan-rotate="reset" class="secondary compact">Reset</button><span role="status">'+((Number(d.planRot)||0)%360+360)%360+'°</span></div><span>'+ (state.step===1?'Drop on a wall · green handles change width and depth':'Rotate the view without changing measurements.')+'</span>';if(state.step===1)interactions.decorate();
   }
   if(n!==drawVersion)return;
@@ -167,7 +180,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.view){state.view=b.dataset.view;renderDrawing();return;}
   if(b.dataset.item){selectItem(b.dataset.item);return;}
   if(b.dataset.add){commit(()=>{const it=addUnit(D(),activeWall(),b.dataset.add);state.selected=it.id;});return;}
-  if(b.dataset.remove){commit(()=>{const w=activeWall();w.items=w.items.filter(x=>x.id!==b.dataset.remove);E.snapClosetRun(w,D());state.selected=null;});return;}
+  if(b.dataset.remove){commit(()=>{const w=activeWall();const it=w.items.find(x=>x.id===b.dataset.remove);if(it?.cornerBridge)E.removeCornerBridge(D(),w.id,it.cornerBridge);else w.items=w.items.filter(x=>x.id!==b.dataset.remove);E.snapClosetRun(w,D());state.selected=null;});return;}
   if(b.dataset.look){commit(()=>{D().look={...L.lookOf(D()),[b.dataset.look]:b.dataset.value};});return;}
   const a=b.dataset.act;if(!a)return;
   if(a==='example'){

@@ -1907,19 +1907,20 @@ function cornerBridgeCandidates(D){
     const la=layoutWall(a,D).filter(p=>ordinaryCloset(p.it)&&!p.it.slope&&!openPantry(p.it)).sort((x,y)=>x.x+x.w-y.x-y.w);
     const lb=layoutWall(b,D).filter(p=>ordinaryCloset(p.it)&&!p.it.slope&&!openPantry(p.it)).sort((x,y)=>x.x-y.x);
     const p=la.at(-1),q=lb[0];if(!p||!q)continue;
-    const gapA=len-p.x-p.w-q.d,gapB=q.x-p.d;
-    const top=Math.min(p.y+p.h,q.y+q.h);
+    const gapA=len-p.x-p.w-q.d,gapB=q.x-p.d,top=Math.min(p.y+p.h,q.y+q.h);
     const options=[];
-    if(gapB>=10-0.01&&gapA< -0.01)options.push({wall:b,hand:'left',x:p.d,w:gapB,d:q.d});
-    if(gapA>=10-0.01&&gapB< -0.01)options.push({wall:a,hand:'right',x:p.x+p.w,w:gapA,d:p.d});
-    for(const o of options){
-      const lift=closetMountOf(D)==='wall'?closetClearanceOf(D):0;
-      const h=r16(top-lift);
-      if(o.w>42||h<8||top>ceilingOver(o.wall,D,o.x,o.x+o.w,o.d)+0.01)continue;
-      // The entire span must be measured and not cross another storage item.
-      if(layoutWall(o.wall,D).some(v=>v.it.style!=='bridge'&&v.it.kind!=='gap'&&v.x<o.x+o.w-0.01&&v.x+v.w>o.x+0.01))continue;
-      out.push({...o,h,top,a,b,w:r16(o.w),x:r16(o.x),d:r16(o.d)});
+    if(gapB>=10-0.01&&gapA<=0.01)options.push({wall:b,hand:'left',x:p.d,w:gapB,d:q.d});
+    else if(gapA>=10-0.01&&gapB<=0.01)options.push({wall:a,hand:'right',x:p.x+p.w,w:gapA,d:p.d});
+    // Both ends can be short of the actual corner. Two measured shelves meet
+    // at the front of the first run to form the top-only L, never a lower unit.
+    else if(gapA>0.01&&gapB>0.01&&Math.max(gapA,gapB)>=10-0.01){
+      options.push({wall:a,hand:'right',x:p.x+p.w,w:len-playOf(a,D)-p.x-p.w,d:p.d},
+                   {wall:b,hand:'left',x:p.d,w:gapB,d:q.d});
     }
+    const h=r16(top-(closetMountOf(D)==='wall'?closetClearanceOf(D):0));
+    if(!options.length||options.some(o=>o.w<3||o.w>42||h<8||top>ceilingOver(o.wall,D,o.x,o.x+o.w,o.d)+0.01||
+      layoutWall(o.wall,D).some(v=>v.it.style!=='bridge'&&v.it.kind!=='gap'&&v.x<o.x+o.w-0.01&&v.x+v.w>o.x+0.01)))continue;
+    for(const o of options)out.push({...o,h,top,a,b,paired:options.length===2,w:r16(o.w),x:r16(o.x),d:r16(o.d)});
   }
   return out;
 }
@@ -1927,27 +1928,59 @@ export function syncCornerBridges(D){
   const choices=cornerBridgeCandidates(D);
   for(const w of D.walls)for(const it of w.items.filter(it=>it.cornerBridge)){
     const c=choices.find(o=>o.wall===w&&o.hand===it.cornerBridge);
-    if(c)Object.assign(it,{w:c.w,x:c.x,d:c.d,h:c.h,shelves:1,style:'bridge',kind:'closet'});
+    if(c&&!!it.cornerBridgePair===c.paired)Object.assign(it,{w:c.w,x:c.x,d:c.d,h:c.h,shelves:1,style:'bridge',kind:'closet'});
   }
 }
+function bridgeItem(o,D){return newItem('cl-bridge',{cornerBridge:o.hand,cornerBridgePair:o.paired||undefined,w:o.w,x:o.x,d:o.d,h:o.h,shelves:1},D);}
 export function cornerBridgeOptions(D){
-  return cornerBridgeCandidates(D).map(o=>{
-    const shelf=o.wall.items.find(it=>it.cornerBridge===o.hand);
-    return {...o,shelf};
+  const groups=new Map();
+  for(const o of cornerBridgeCandidates(D)){
+    const key=o.a.id+':'+o.b.id;
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(o);
+  }
+  return [...groups.values()].map(pieces=>{
+    const o=pieces[0],shelf=pieces.map(p=>p.wall.items.find(it=>it.cornerBridge===p.hand)).find(Boolean);
+    return {...o,pieces,shelf};
   }).filter(o=>{
     if(o.shelf)return true;
-    const t=cloneFit(D),w=t.walls.find(w=>w.id===o.wall.id);
-    w.items.push(newItem('cl-bridge',{cornerBridge:o.hand,w:o.w,x:o.x,d:o.d,h:o.h,shelves:1},t));
+    const t=cloneFit(D);
+    for(const p of o.pieces)t.walls.find(w=>w.id===p.wall.id).items.push(bridgeItem(p,t));
     return !closetPlacementError(D,t);
   });
 }
+export function removeCornerBridge(D,wallId,hand){
+  const w=D.walls.find(w=>w.id===wallId);if(!w)return;
+  const paired=w.items.some(it=>it.cornerBridge===hand&&it.cornerBridgePair);
+  w.items=w.items.filter(it=>it.cornerBridge!==hand);
+  if(paired){const other=hand==='right'?roundNext(D,w):roundPrev(D,w),opposite=hand==='right'?'left':'right';if(other)other.items=other.items.filter(it=>!(it.cornerBridge===opposite&&it.cornerBridgePair));}
+}
 export function toggleCornerBridge(D,wallId,hand,add){
   const w=D.walls.find(w=>w.id===wallId);if(!w)throw Error('Choose a corner first.');
-  if(!add){w.items=w.items.filter(it=>it.cornerBridge!==hand);return null;}
+  if(!add){removeCornerBridge(D,wallId,hand);return null;}
   const c=cornerBridgeOptions(D).find(o=>o.wall===w&&o.hand===hand);
   if(!c)throw Error('This corner cannot accept a bridge shelf. Check its measurements and obstructions.');
   if(c.shelf)return c.shelf;
-  const it=newItem('cl-bridge',{cornerBridge:hand,w:c.w,x:c.x,d:c.d,h:c.h,shelves:1},D);w.items.push(it);return it;
+  let it=null;for(const p of c.pieces){const shelf=bridgeItem(p,D);p.wall.items.push(shelf);if(!it)it=shelf;}return it;
+}
+// Every occupied inside closet corner gets an explicit question. If the
+// geometry isn't suitable for a standard bridge, explain rather than silently
+// hiding the question or creating a shelf that cannot be supported.
+export function cornerBridgeQuestions(D){
+  if(projectOf(D)!=='closet')return [];
+  const options=cornerBridgeOptions(D),conflicts=closetPlacementConflicts(D),out=[];
+  for(const a of D.walls){
+    const b=roundNext(D,a),c=cornerAfter(D,a);
+    if(!b||a.kind!=='wall'||b.kind!=='wall'||a.doorway||b.doorway||c.side==='left'||c.angle>150)continue;
+    const nearA=layoutWall(a,D).filter(p=>ordinaryCloset(p.it)).sort((x,y)=>x.x+x.w-y.x-y.w).at(-1);
+    const nearB=layoutWall(b,D).filter(p=>ordinaryCloset(p.it)).sort((x,y)=>x.x-y.x)[0];
+    if(!nearA||!nearB)continue;
+    const option=options.find(o=>o.a===a&&o.b===b);
+    const shelf=option?.shelf||a.items.find(it=>it.cornerBridge==='right')||b.items.find(it=>it.cornerBridge==='left');
+    const needsFit=[...conflicts].some(([k,v])=>k.startsWith('corner-clear:')&&v.wallIds.includes(a.id)&&v.wallIds.includes(b.id));
+    out.push({key:a.id+':'+b.id,a,b,option,shelf,needsFit,reason:needsFit?'The saved layout needs 10″ clear first. Pack and fit the second wall to create the opening.':Math.abs(c.angle-90)>0.01?'This angled corner needs a custom measured bridge shelf.':'This gap has no verified standard bridge span. Check the adjacent sections, shelf heights and obstructions.'});
+  }
+  return out;
 }
 export function closetPlacementConflicts(D){
   const out=new Map();
@@ -1992,7 +2025,7 @@ export function closetPlacementConflicts(D){
   }
   for(const w of D.walls)for(const it of w.items.filter(it=>it.cornerBridge)){
     const match=cornerBridgeCandidates(D).find(o=>o.wall===w&&o.hand===it.cornerBridge);
-    if(!match||['x','w','d','h'].some(k=>Math.abs(Number(it[k])-Number(match[k]))>eps))add('bridge-fit:'+it.id,1,[w.id],`Wall ${w.name}: remove the corner bridge shelf before changing this corner to an unsupported layout.`,[it.id]);
+    if(!match||!!it.cornerBridgePair!==match.paired||(match.paired&&!((it.cornerBridge==='right'?match.b:match.a).items.some(q=>q.cornerBridgePair&&q.cornerBridge===(it.cornerBridge==='right'?'left':'right'))))||['x','w','d','h'].some(k=>Math.abs(Number(it[k])-Number(match[k]))>eps))add('bridge-fit:'+it.id,1,[w.id],`Wall ${w.name}: remove the corner bridge shelf before changing this corner to an unsupported layout.`,[it.id]);
   }
   // A deep section must not hit a different actual wall (including an opposing
   // wall). The face of the wall is t=0; its material lies outside the room.

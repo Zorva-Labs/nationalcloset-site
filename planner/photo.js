@@ -1,6 +1,16 @@
 import * as E from './cab/engine.js';
 import * as L from './cab/looks.js';
 import {addUnit,issues} from './model.js';
+// Private test links use a URL fragment (not sent in request URLs). Keep the
+// code in session storage, never in a saved design, and strip it from the URL.
+const testKey='cmp-photo-private-test';
+let testToken='';
+try{
+  const m=location.hash.match(/^#photo-test=([a-f0-9]{48})$/);
+  if(m){sessionStorage.setItem(testKey,m[1]);history.replaceState(null,'',location.pathname+location.search);}
+  testToken=sessionStorage.getItem(testKey)||'';
+}catch{}
+export const isPhotoTest=()=>/^[a-f0-9]{48}$/.test(testToken);
 export const PRIORITIES={balanced:'Balanced storage',hanging:'More hanging space',shelves:'More shelving and shoe space',drawers:'More drawers'};
 export const PHOTO_FEATURES={door:'Doors / doorway',window:'Windows',obstacle:'Vents, outlets, pipes or other obstacles'};
 const SHAPES=['single','reach','l','u','galley','rect','custom'];
@@ -23,9 +33,10 @@ export async function preparePhoto(file){
   }catch(e){throw Error('Could not open this photo. If using HEIC, export it as JPEG first.');}finally{URL.revokeObjectURL(url);}
 }
 export async function scanPhotos(rooms,inspiration){
-  const r=await fetch('/api/public/closet-photo',{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',body:JSON.stringify({rooms,inspiration,consent:true})});
+  const r=await fetch('/api/public/closet-photo',{method:'POST',headers:{'content-type':'application/json',...(isPhotoTest()?{'x-closet-test':testToken}:{})},credentials:'same-origin',body:JSON.stringify({rooms,inspiration,consent:true})});
   let data;try{data=await r.json();}catch{throw Error('Photo analysis unavailable. Continue manually or try again later.');}
   if(!r.ok)throw Error(data.error||'Photo analysis unavailable.');
+  if(isPhotoTest()&&data.privateTest!==true){try{sessionStorage.removeItem(testKey);}catch{}testToken='';}
   return cleanPhotoResult(data);
 }
 const MIX={

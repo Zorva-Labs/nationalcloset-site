@@ -4,7 +4,7 @@ import {measurementDetails} from './cab/measure-grid.js';
 import * as L from './cab/looks.js';
 import {bindMeasuredInteraction,bindCatalogDrag} from './cab/resize.js';
 import {PROJECTS,SHAPES,catalog,itemLabel,measure,makeRoom,updateWall,opening,obstacle,addUnit,editUnit,issues,usedOnWall,importDesign} from './model.js';
-import {PRIORITIES,PHOTO_FEATURES,preparePhoto,scanPhotos,generatePhotoLayout} from './photo.js';
+import {PRIORITIES,PHOTO_FEATURES,preparePhoto,scanPhotos,generatePhotoLayout,isPhotoTest} from './photo.js';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f=v=>E.frac(Number(v));
@@ -68,7 +68,7 @@ function shapeIcon(shape){
 }
 function choiceCards(){return Object.entries(PROJECTS).map(([k,t])=>'<button class="choice '+(pendingType===k?'selected':'')+'" type="button" data-project="'+k+'" aria-pressed="'+(pendingType===k)+'">'+icon(k==='closet'?'cl-double':k==='pantry'?'pan-tall':'base-doors')+'<span><strong>'+esc(t.label)+'</strong><small>'+esc(t.description)+'</small></span></button>').join('');}
 function photoStart(){
-  return '<section class="photo-card"><div class="photo-title"><span class="eyebrow">PHOTO-ASSISTED DESIGN</span><h3>Start with photos of your closet</h3><p class="help">AI suggests a layout and storage mix. You confirm the real measurements first.</p></div>'+(!photoOpen?btn('Design from photos','photo-open','primary wide'):
+  return '<section class="photo-card"><div class="photo-title"><span class="eyebrow">PHOTO-ASSISTED DESIGN</span>'+(isPhotoTest()?'<p class="notice"><strong>Private test mode</strong> · No daily scan limit until the test window ends.</p>':'')+'<h3>Start with photos of your closet</h3><p class="help">AI suggests a layout and storage mix. You confirm the real measurements first.</p></div>'+(!photoOpen?btn('Design from photos','photo-open','primary wide'):
     '<label class="field">Existing closet (1–3 photos)<input id="photo-rooms" type="file" accept="image/*" multiple '+(photoBusy?'disabled':'')+'><small>Photograph the walls, corners and entrance. JPEG works best.</small></label>'+
     (photoRooms.length?'<div class="photo-previews">'+photoRooms.map((url,i)=>'<figure><img src="'+esc(url)+'" alt="Existing closet photo '+(i+1)+'"><figcaption>Room '+(i+1)+'</figcaption></figure>').join('')+'</div>':'')+
     '<label class="field">Optional inspiration photo<input id="photo-inspo" type="file" accept="image/*" '+(photoBusy?'disabled':'')+'><small>For preferred finishes and storage, not room measurements.</small></label>'+

@@ -2179,3 +2179,6 @@ _Only the 80 most recent commits are listed; `git log` has the rest._
 
 ## 2026-12-29 — Temporary private photo testing
 - Shared unlimited owner test credential through Dec 30, 8:30 PM Central; public quota unchanged. Fix visual obstacle signals.
+
+## 2026-12-29 — Improved photo design
+- Two-step photo workflow, immediate visual storage concept, ordered AI recommendations from photos, verified measurements then direct editable 3D, wall mapping and fit checks. Private test links continue to work.

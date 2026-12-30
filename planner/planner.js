@@ -4,7 +4,7 @@ import {measurementDetails} from './cab/measure-grid.js';
 import * as L from './cab/looks.js';
 import {bindMeasuredInteraction,bindCatalogDrag} from './cab/resize.js';
 import {PROJECTS,SHAPES,catalog,itemLabel,measure,makeRoom,updateWall,opening,obstacle,addUnit,editUnit,issues,usedOnWall,importDesign} from './model.js';
-import {PRIORITIES,PHOTO_FEATURES,preparePhoto,scanPhotos,generatePhotoLayout,isPhotoTest} from './photo.js';
+import {PRIORITIES,PHOTO_FEATURES,preparePhoto,scanPhotos,generatePhotoLayout,isPhotoTest,PHOTO_SECTIONS,photoPlans,planLabel} from './photo.js';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f=v=>E.frac(Number(v));
@@ -68,40 +68,66 @@ function shapeIcon(shape){
 }
 function choiceCards(){return Object.entries(PROJECTS).map(([k,t])=>'<button class="choice '+(pendingType===k?'selected':'')+'" type="button" data-project="'+k+'" aria-pressed="'+(pendingType===k)+'">'+icon(k==='closet'?'cl-double':k==='pantry'?'pan-tall':'base-doors')+'<span><strong>'+esc(t.label)+'</strong><small>'+esc(t.description)+'</small></span></button>').join('');}
 function photoStart(){
-  return '<section class="photo-card"><div class="photo-title"><span class="eyebrow">PHOTO-ASSISTED DESIGN</span>'+(isPhotoTest()?'<p class="notice"><strong>Private test mode</strong> · No daily scan limit until the test window ends.</p>':'')+'<h3>Start with photos of your closet</h3><p class="help">AI suggests a layout and storage mix. You confirm the real measurements first.</p></div>'+(!photoOpen?btn('Design from photos','photo-open','primary wide'):
-    '<label class="field">Existing closet (1–3 photos)<input id="photo-rooms" type="file" accept="image/*" multiple '+(photoBusy?'disabled':'')+'><small>Photograph the walls, corners and entrance. JPEG works best.</small></label>'+
-    (photoRooms.length?'<div class="photo-previews">'+photoRooms.map((url,i)=>'<figure><img src="'+esc(url)+'" alt="Existing closet photo '+(i+1)+'"><figcaption>Room '+(i+1)+'</figcaption></figure>').join('')+'</div>':'')+
-    '<label class="field">Optional inspiration photo<input id="photo-inspo" type="file" accept="image/*" '+(photoBusy?'disabled':'')+'><small>For preferred finishes and storage, not room measurements.</small></label>'+
-    (photoInspo?'<div class="photo-previews"><figure><img src="'+esc(photoInspo)+'" alt="Inspiration photo"><figcaption>Inspiration</figcaption></figure></div>':'')+
-    '<label class="photo-confirm"><input id="photo-consent" type="checkbox" '+(photoConsent?'checked':'')+' '+(photoBusy?'disabled':'')+'><span>I have permission to use these images and agree to send resized photos to Cloudflare AI for analysis. Remove people and personal information first. Photos are not saved by the planner.</span></label>'+
-    '<div class="actions">'+btn(photoBusy?'Analyzing photos…':'Analyze photos','photo-scan','primary wide',photoRooms.length&&photoConsent&&!photoBusy?'':'disabled')+btn('Clear photos / start manually','photo-clear','link-btn',photoBusy?'disabled':'')+'</div>'+
-    (photoMessage?'<p class="notice" role="status">'+esc(photoMessage)+'</p>':'')+
-    (photoResult?'<div class="photo-result"><strong>AI suggestions — confirm below</strong><p>Room: '+esc(photoResult.shape?SHAPES[photoResult.shape].label:'Not clear — choose the correct layout')+' · '+esc(PRIORITIES[photoResult.priority])+'</p>'+Object.entries(PHOTO_FEATURES).map(([k,label])=>'<p>'+esc(label)+': '+(photoResult.features[k]==='seen'?'visible in photo':photoResult.features[k]==='uncertain'?'possibly present':'not clear')+'</p>').join('')+'<p class="help">An image can miss hidden features. Choose the correct shape, then enter measurements and add every opening and obstruction.</p></div>':''))+'</section>';
+  if(!photoOpen)return '<section class="photo-card"><div class="photo-title"><span class="eyebrow">PHOTO-ASSISTED DESIGN</span><h3>Start with a photo</h3><p class="help">See a suggested layout from your closet photo, then fit it to your room.</p></div>'+btn('Design from photos','photo-open','primary wide')+'</section>';
+  const previews=(urls,label)=>urls.length?'<div class="photo-previews">'+urls.map((url,i)=>'<figure><img src="'+esc(url)+'" alt="'+esc(label)+' '+(i+1)+'"><figcaption>'+esc(label)+' '+(i+1)+'</figcaption></figure>').join('')+'</div>':'';
+  if(!photoResult)return '<section class="photo-card photo-flow"><div class="photo-title"><span class="eyebrow">STEP 1 OF 2 · PHOTOS</span>'+(isPhotoTest()?'<p class="notice"><strong>Private testing: unlimited scans</strong></p>':'')+'<h3>Show us your closet</h3><p class="help">Take pictures from the doorway and each side. We’ll suggest actual storage bays and a finish.</p></div>'+
+    '<label class="photo-drop"><strong>📷 '+(photoRooms.length?'Replace closet photos':'Choose closet photos')+'</strong><small>1–3 pictures · JPEG, PNG or WebP</small><input aria-label="Choose closet photos" id="photo-rooms" type="file" accept="image/*" multiple '+(photoBusy?'disabled':'')+'></label>'+previews(photoRooms,'Room')+
+    '<details class="option"><summary>Optional: add an inspiration photo</summary><label class="field">Preferred style<input id="photo-inspo" type="file" accept="image/*" '+(photoBusy?'disabled':'')+'></label>'+previews(photoInspo?[photoInspo]:[],'Inspiration')+'</details>'+
+    '<label class="photo-confirm"><input id="photo-consent" type="checkbox" '+(photoConsent?'checked':'')+' '+(photoBusy?'disabled':'')+'><span>I agree to send resized photos to Cloudflare AI for this analysis. I have permission to use them and removed sensitive details. Photos are not stored.</span></label>'+
+    '<button data-act="photo-scan" class="primary wide photo-main" type="button" '+(photoRooms.length&&photoConsent&&!photoBusy?'':'disabled')+'>'+(photoBusy?'Analyzing photos…':'Analyze photos &amp; preview design →')+'</button>'+
+    (photoMessage?'<p class="notice" role="status">'+esc(photoMessage)+'</p>':'')+btn('Back to manual design','photo-clear','link-btn',photoBusy?'disabled':'')+'</section>';
+  const p=photoResult,sh=SHAPES[pendingShape],shapeChoices=[['','Choose a room shape'],...Object.entries(SHAPES).map(([k,v])=>[k,v.label])];
+  return '<section class="photo-card photo-flow"><span class="eyebrow">STEP 2 OF 2 · VERIFY MEASUREMENTS</span><h3>Fit this design to your closet</h3><p class="notice" role="status"><strong>✓ Photos analyzed.</strong> The suggested storage is shown in the preview. Select the correct room shape and confirm real measurements.</p>'+(p.plans?.length?'<p class="photo-inline-result"><strong>Suggested storage:</strong> '+esc(p.plans[0].sections.map(x=>PHOTO_SECTIONS[x.kind]).join(' → '))+'</p>':'')+
+    '<form id="photo-create-room">'+selectField('Room layout (AI suggests '+(p.shape?SHAPES[p.shape].label:'unknown')+')','photo-shape',shapeChoices,pendingShape||'')+(sh?'<div class="grid2">'+sh.fields.map(([k,l])=>field(l,k,'',{num:true,required:true,placeholder:'e.g. 96'})).join('')+field('Ceiling height','ceiling','',{num:true,required:true,placeholder:'e.g. 96'})+'</div>':'')+
+    selectField('Finish', 'finish', [['','Keep default'],...L.FINISHES.map(x=>[x.key,x.label])],p.finish||'')+
+    selectField('Room openings or obstacles', 'opening-status', [['','Choose…'],['clear','No wall openings or obstructions to add'],['review','Add measured door, window or other obstruction']], '')+
+    '<p class="help">Photo hints: '+Object.entries(PHOTO_FEATURES).map(([k,label])=>esc(label)+': '+(p.features[k]==='seen'?'possibly visible':'check')).join(' · ')+'. Verify every wall and entrance.</p>'+
+    '<label class="photo-confirm"><input name="confirmed" type="checkbox" required><span>These are real measured dimensions. I will verify all openings and obstructions before building.</span></label><button class="primary wide photo-main" type="submit" '+(sh?'':'disabled')+'>Create my editable design →</button></form><div class="actions">'+btn('Try different photos','photo-retry','secondary')+btn('Back to manual design','photo-clear','link-btn')+'</div></section>';
+}
+function photoConcept(){
+  if(!photoResult)return '<div class="placeholder photo-placeholder">'+(photoRooms.length?'<img src="'+esc(photoRooms[0])+'" alt="Selected closet photo"><h3>Photo selected</h3><p class="help">Give permission and select Analyze photos to see the suggested layout.</p>':shapeIcon('rect')+'<h3>Upload a closet photo.</h3><p class="help">We’ll show the storage arrangement recognized or suggested from your pictures here.</p>')+'</div>';
+  const plans=photoPlans(photoResult.plans);
+  return '<div class="photo-concept"><span class="eyebrow">AI DESIGN CONCEPT · NOT TO SCALE</span><h3>Suggested storage from your photos</h3><p class="help">These are photo-based layout ideas, not measured dimensions. Your 3D design will use actual measurements.</p>'+
+    (plans.length?plans.map(p=>'<section class="concept-run"><h4>'+esc(planLabel(p))+'</h4><div class="concept-bays">'+p.sections.map(x=>'<div class="concept-bay" style="flex:'+x.weight+'">'+icon(x.kind)+'<strong>'+esc(PHOTO_SECTIONS[x.kind])+'</strong></div>').join('')+'</div></section>').join(''):'<p class="notice">The photo did not show enough detail for a specific storage layout. A measured starter design is available, or try a clearer photo.</p>')+'</div>';
+}
+function defaultPhotoAssignments(d,shape,p){
+  const plans=photoPlans(p?.plans),preferred=plans.find(x=>x.inspiration)||plans[0];
+  const primary=shape==='reach'?d.walls[1]:d.walls.filter(w=>w.kind==='wall'&&!w.openings.length&&!w.obstacles.length).sort((a,b)=>b.length-a.length)[0];
+  return Object.fromEntries(d.walls.map(w=>[w.id,preferred&&primary===w?String(preferred.source):'auto']));
+}
+function applyPhotoDesign(values,assignments=null){
+  if(!state.photo||state.example||values.confirmed!=='on')throw Error('Confirm actual room measurements first.');
+  const p=state.photo,r=generatePhotoLayout(D(),state.shape,{priority:values.priority||p.priority,finish:values.finish??p.finish,plans:p.plans,assignments:assignments||defaultPhotoAssignments(D(),state.shape,p)});
+  state.D=r.design;state.photoGenerated=true;state.photoSummary={photoCount:r.photoCount,skipped:r.skipped,skippedSections:r.skippedSections};state.step=1;state.view='3d';state.selected=null;
 }
 function photoReview(){
   if(!state.photo||state.type!=='closet'||D().walls.some(w=>w.items.length))return '';
-  const p=state.photo;
+  const p=state.photo,plans=photoPlans(p.plans),primary=state.shape==='reach'?D().walls[1]:D().walls.filter(w=>w.kind==='wall'&&!w.openings.length&&!w.obstacles.length).sort((a,b)=>b.length-a.length)[0];
+  const preferred=plans.find(p=>p.inspiration)||plans[0];
+  const choices=[['auto','Auto storage mix'],...plans.map(p=>[String(p.source),planLabel(p)+' — '+p.sections.map(q=>PHOTO_SECTIONS[q.kind]).join(', ')]),['skip','Leave empty']];
+  const mapping=plans.length?'<h4>Choose which photo to use on each wall</h4><p class="help">Match the picture to the measured wall letter in the floor plan. Each run is sized to fit that wall, left to right.</p>'+D().walls.filter(w=>w.kind==='wall'&&(state.shape!=='reach'||w===D().walls[1])).map(w=>w.openings.length||w.obstacles.length?'<p class="help">Wall '+esc(w.name)+': left open around measured obstacles.</p>':selectField('Wall '+w.name+' · '+inch(w.length),'photo-wall-'+w.id,choices,w===primary&&preferred?String(preferred.source):'auto')).join(''):'';
   return '<section class="photo-card"><h3>Generate the photo-assisted design</h3><p class="help">Check all room dimensions and use the controls above to add each door, window, vent or obstacle. We leave those walls open in this first draft so you can place storage intentionally.</p>'+
     Object.entries(PHOTO_FEATURES).filter(([k])=>p.features?.[k]==='seen'||p.features?.[k]==='uncertain').map(([k,label])=>'<p class="help">Check: '+esc(label)+'</p>').join('')+
-    '<form id="photo-generate">'+selectField('Storage preference','priority',Object.entries(PRIORITIES),p.priority)+selectField('Finish suggestion','finish',[['','Keep current finish'],...L.FINISHES.map(x=>[x.key,x.label])],p.finish||'')+
+    '<form id="photo-generate">'+selectField('Storage preference','priority',Object.entries(PRIORITIES),p.priority)+selectField('Finish suggestion','finish',[['','Keep current finish'],...L.FINISHES.map(x=>[x.key,x.label])],p.finish||'')+mapping+
     '<label class="photo-confirm"><input name="confirmed" type="checkbox" required><span>I checked the actual room dimensions and recorded all openings and obstructions. I understand this is a concept design, not a field measurement or manufacturing approval.</span></label><button class="primary wide" type="submit">Generate editable 3D design →</button></form></section>';
 }
 async function setPhotos(input){
   const epoch=photoEpoch;const files=[...input.files];if(!files.length)return;
   if(input.id==='photo-rooms'&&files.length>3){photoMessage='Choose up to three room photos.';renderControls();return;}
-  photoBusy=true;photoMessage='Preparing photos…';photoResult=null;renderControls();
+  photoBusy=true;photoMessage='Preparing photos…';photoResult=null;render();
   try{const urls=await Promise.all(files.map(preparePhoto));if(epoch!==photoEpoch)return;if(input.id==='photo-rooms')photoRooms=urls;else photoInspo=urls[0];photoMessage='Ready to analyze.';}
   catch(e){if(epoch===photoEpoch)photoMessage=e.message;}
-  finally{if(epoch===photoEpoch){photoBusy=false;renderControls();}}
+  finally{if(epoch===photoEpoch){photoBusy=false;render();}}
 }
 async function analyzePhotos(){
   if(!photoRooms.length||!photoConsent||photoBusy)return;
-  const epoch=photoEpoch;photoBusy=true;photoMessage='Looking at the room and storage…';renderControls();
+  const epoch=photoEpoch;photoBusy=true;photoMessage='Looking at the room and storage…';render();
   try{const r=await scanPhotos(photoRooms,photoInspo);if(epoch!==photoEpoch||D())return;photoResult=r;pendingType='closet';pendingShape=r.shape;photoMessage='Review the suggestions, choose your layout and enter actual measurements.';}
   catch(e){if(epoch===photoEpoch)photoMessage=e.message;}
-  finally{if(epoch===photoEpoch){photoBusy=false;renderControls();}}
+  finally{if(epoch===photoEpoch){photoBusy=false;render();}}
 }
 function initialRoom(){
+  if(photoOpen)return '<h2>Design from photos</h2>'+error()+photoStart();
   const sh=SHAPES[pendingShape];
   return '<h2>What are you designing?</h2><p class="help">Start with one space. You can create a new design any time.</p>'+photoStart()+'<label class="file-label">Open a saved design file<input type="file" id="import-file" accept="application/json,.json"></label>'+error()+'<div class="cards">'+choiceCards()+'</div>'+(pendingType?'<h3>Choose the room layout</h3><div class="shapes">'+Object.entries(SHAPES).filter(([k])=>pendingType==='closet'||k!=='reach').map(([k,s])=>'<button class="shape '+(pendingShape===k?'selected':'')+'" data-shape="'+k+'" aria-pressed="'+(pendingShape===k)+'" type="button">'+shapeIcon(k)+'<strong>'+esc(k==='rect'&&pendingType==='cabinet'?'Rectangle':s.label)+'</strong></button>').join('')+'</div>':'')+(sh?'<form id="create-room"><h3>Enter actual measurements</h3>'+measureHelp+'<div class="grid2">'+sh.fields.map(([k,l])=>field(l,k,'',{num:true,required:true,placeholder:'e.g. 96'})).join('')+field('Ceiling height','ceiling','',{num:true,required:true,placeholder:'e.g. 96'})+'</div><button class="primary wide" type="submit">Create my room →</button><p class="help">Not sure yet? '+btn('Try an example','example','link-btn')+'</p></form>':'');
 }
@@ -109,7 +135,7 @@ const wallTabs=()=>'<div class="wall-tabs" aria-label="Select wall">'+D().walls.
 function roomControls(){
   const d=D(),w=activeWall();
   const custom=state.shape==='custom';
-  return '<h2>Measure your room</h2>'+(state.example?'<p class="notice">Example room dimensions. Replace them with your actual measurements before relying on the design.</p>':'')+measureHelp+error()+'<form id="wall-form"><div class="grid2">'+field('Ceiling height','ceiling',f(d.ceiling),{num:true,required:true})+d.walls.map(v=>field(v.kind==='island'?'Island length':'Wall '+v.name+(v.kind==='open'?' (open side)':''),'wall-'+v.id,f(v.length),{num:true,required:true})).join('')+'</div>'+((state.shape==='rect'||state.shape==='reach')?'<p class="help">Parallel paired walls must match for this layout. If they differ, use Custom walls.</p>':'')+'<button class="secondary wide" type="submit">Update dimensions</button></form>'+(custom?'<h3>Custom corners</h3>'+wallTabs()+'<form id="angle-form"><div class="grid2">'+selectField('Turn after wall','corner',[['right','Right / inside'],['left','Left / outside']],w.corner)+field('Corner angle (degrees)','angle',w.angle??90,{num:true,required:true})+'</div><button class="secondary" type="submit">Update corner</button></form>'+btn('+ Add a wall','add-wall','secondary'):'')+(state.type==='cabinet'?'<div class="actions">'+btn('+ Add island','add-island','secondary')+'</div>':'')+(w.kind==='island'?'<form id="island-form"><h3>Island position</h3><div class="grid3">'+field('Across from wall A start','x',f(w.x),{num:true,required:true})+field('Into room','y',f(w.y),{num:true,required:true})+field('Rotation (°)','rot',w.rot,{num:true,required:true})+'</div><button type="submit" class="secondary">Move island</button></form>':'')+'<h3>Doors, windows & obstructions</h3>'+wallTabs()+(w.kind!=='wall'?'<p class="help">Choose a solid wall to add openings.</p>':
+  return '<h2>Measure your room</h2>'+(state.photo&&!state.photoGenerated?'<p class="notice"><strong>Photos analyzed and room measured.</strong> Add all doors and obstructions below, then select <a href="#photo-generate">Generate editable 3D design ↓</a>.</p>':'')+(state.example?'<p class="notice">Example room dimensions. Replace them with your actual measurements before relying on the design.</p>':'')+measureHelp+error()+'<form id="wall-form"><div class="grid2">'+field('Ceiling height','ceiling',f(d.ceiling),{num:true,required:true})+d.walls.map(v=>field(v.kind==='island'?'Island length':'Wall '+v.name+(v.kind==='open'?' (open side)':''),'wall-'+v.id,f(v.length),{num:true,required:true})).join('')+'</div>'+((state.shape==='rect'||state.shape==='reach')?'<p class="help">Parallel paired walls must match for this layout. If they differ, use Custom walls.</p>':'')+'<button class="secondary wide" type="submit">Update dimensions</button></form>'+(custom?'<h3>Custom corners</h3>'+wallTabs()+'<form id="angle-form"><div class="grid2">'+selectField('Turn after wall','corner',[['right','Right / inside'],['left','Left / outside']],w.corner)+field('Corner angle (degrees)','angle',w.angle??90,{num:true,required:true})+'</div><button class="secondary" type="submit">Update corner</button></form>'+btn('+ Add a wall','add-wall','secondary'):'')+(state.type==='cabinet'?'<div class="actions">'+btn('+ Add island','add-island','secondary')+'</div>':'')+(w.kind==='island'?'<form id="island-form"><h3>Island position</h3><div class="grid3">'+field('Across from wall A start','x',f(w.x),{num:true,required:true})+field('Into room','y',f(w.y),{num:true,required:true})+field('Rotation (°)','rot',w.rot,{num:true,required:true})+'</div><button type="submit" class="secondary">Move island</button></form>':'')+'<h3>Doors, windows & obstructions</h3>'+wallTabs()+(w.kind!=='wall'?'<p class="help">Choose a solid wall to add openings.</p>':
   (w.openings.map(o=>'<div class="item"><div><strong>'+esc(o.type)+'</strong><small> '+inch(o.width)+' wide · at '+inch(o.from)+'</small></div>'+btn('Remove','remove-opening','link-btn','data-id="'+esc(o.id)+'"')+'</div>').join(''))+
   (w.obstacles.map(o=>'<div class="item"><div><strong>'+esc(o.type)+'</strong><small> '+inch(o.width)+' wide · at '+inch(o.from)+'</small></div>'+btn('Remove','remove-obstacle','link-btn','data-id="'+esc(o.id)+'"')+'</div>').join(''))+
   '<details class="option"><summary>+ Add door or window</summary><form id="opening-form">'+selectField('Type','type',[['door','Door'],['window','Window'],['opening','Open doorway']],'door')+'<div class="grid2">'+field('From left','from','',{num:true,required:true})+field('Width','width','',{num:true,required:true})+field('Height','height','',{num:true,required:true})+field('Sill from floor (window only)','sill','0',{num:true})+'</div>'+selectField('Door hinge','hinge',[['L','Left'],['R','Right']],'L')+'<button class="secondary wide" type="submit">Add opening</button></form></details>'+
@@ -131,7 +157,7 @@ function storageControls(){
   const d=D(),w=activeWall(),it=selected(),list=PROJECTS[state.type].keys;
   const unitCount=d.walls.reduce((n,w)=>n+w.items.length,0);
   let palette=list.map(k=>catalog.get(k)).filter(Boolean);
-  return '<h2>Add your storage</h2><p class="help">Drag pieces onto a wall or tap to add. Select a piece and drag the green resize handles, or enter exact dimensions below. The drawing uses real measurements.</p>'+error()+wallTabs()+(w.kind==='open'?'<p class="notice">This is an open side. Choose a solid wall.</p>':'<div class="notice"><strong>'+esc(w.kind==='island'?'Island':'Wall '+w.name)+' · '+inch(w.length)+'</strong><br>'+(state.type==='closet'?['lower']:['lower','upper']).map((r,i)=>{const a=usedOnWall(w,d,r);return (i?'Upper':state.type==='closet'?'Closet':'Floor')+' row: '+(a.remaining<0?inch(-a.remaining)+' over':inch(a.remaining)+' unoccupied at right')}).join(' · ')+'</div>'+
+  return '<h2>Add your storage</h2><p class="help">Drag pieces onto a wall or tap to add. Select a piece and drag the green resize handles, or enter exact dimensions below. The drawing uses real measurements.</p>'+(state.photoGenerated?'<p class="notice">Photo-assisted draft: '+Number(state.photoSummary?.photoCount||0)+' photo-inspired sections fitted.'+(state.photoSummary?.skipped?' '+Number(state.photoSummary.skipped)+' walls left open for manual placement.':'')+(state.photoSummary?.skippedSections?' '+Number(state.photoSummary.skippedSections)+' suggested sections did not fit.':'')+' You can edit all pieces.</p>':'')+error()+wallTabs()+(w.kind==='open'?'<p class="notice">This is an open side. Choose a solid wall.</p>':'<div class="notice"><strong>'+esc(w.kind==='island'?'Island':'Wall '+w.name)+' · '+inch(w.length)+'</strong><br>'+(state.type==='closet'?['lower']:['lower','upper']).map((r,i)=>{const a=usedOnWall(w,d,r);return (i?'Upper':state.type==='closet'?'Closet':'Floor')+' row: '+(a.remaining<0?inch(-a.remaining)+' over':inch(a.remaining)+' unoccupied at right')}).join(' · ')+'</div>'+
   upperTrimCard(w,d,it)+
   (state.type==='closet'?E.cornerBridgeOptions(d).filter(o=>o.a===w||o.b===w).map(o=>'<section class="notice"><h3>Corner '+esc(o.a.name)+' / '+esc(o.b.name)+'</h3><p class="help">10″ minimum clearance between the units. '+(o.shelf?'Top bridge shelf added.':'Add a bridge shelf across the open space at the top?')+'</p><p class="help">'+(o.paired?'Two measured shelf pieces':inch(o.w)+' wide × '+inch(o.d)+' deep')+' · '+inch(o.top)+' above floor. Verify shelf support with your installer.</p><label><input type="checkbox" data-corner-bridge="'+esc(o.wall.id)+'" data-hand="'+o.hand+'" '+(o.shelf?'checked':'')+'> Add top bridge shelf (optional)</label></section>').join(''):'')+
   (state.type==='closet'?'<div class="notice closet-mount"><h3>Closet mounting</h3>'+selectField('System type','closet-mount',[['floor','Floor mount'],['wall','Wall mount (floating)']],E.closetMountOf(d))+(E.closetMountOf(d)==='wall'?field('Clearance above finished floor (inches)','closet-clearance',f(E.closetClearanceOf(d)),{num:true,required:true,help:'Panel sections float at this clearance with no toe kick. Their top shelf stays at its finished-floor height. Verify the supporting wall with your installer.'}):'<p class="help">Panels sit on the floor.</p>')+field('Top shelf above finished floor (inches)','closet-top',f(E.closetTopHeightOf(d)),{num:true,required:true,help:'Default 84 inches. Applies to standard closet sections; edit each section individually if needed.'})+btn('Set all top shelves to this height','set-closet-top','secondary wide')+'</div>':'')+
@@ -181,7 +207,7 @@ async function renderDrawing(){
   $('views').innerHTML=d?[['plan','Floor plan'],['elev','Wall view'],['3d','3D view']].map(([k,l])=>'<button type="button" data-view="'+k+'" aria-pressed="'+(state.view===k)+'">'+l+'</button>').join(''):'';
   $('view-title').textContent=d?(state.view==='elev'?'Wall '+activeWall().name:state.view==='3d'?'Walk around your design':'Floor plan'):'Your room';
   $('view-tools').innerHTML='';
-  if(!d){scene?.dispose();scene=null;canvas.innerHTML='<div class="placeholder">'+shapeIcon('rect')+'<h3>Start with your room.</h3><p class="help">Choose a space and enter your measurements. Your scaled preview will appear here.</p></div>';$('issues').innerHTML='';$('fit-status').textContent='';return;}
+  if(!d){scene?.dispose();scene=null;if(photoOpen){canvas.innerHTML=photoConcept();$('view-title').textContent=photoResult?'Photo-inspired concept':'Photo preview';$('issues').innerHTML='';$('fit-status').textContent='';return;}canvas.innerHTML='<div class="placeholder">'+shapeIcon('rect')+'<h3>Start with your room.</h3><p class="help">Choose a space and enter your measurements. Your scaled preview will appear here.</p></div>';$('issues').innerHTML='';$('fit-status').textContent='';return;}
   if(state.view==='3d'){
     try{
       if(!scene){canvas.innerHTML='<div class="scene" id="scene"></div>';const mod=await import('./cab/scene3d.js');if(n!==drawVersion)return;scene=mod.createScene($('scene'),{onPick:id=>selectItem(id)});}
@@ -237,9 +263,10 @@ document.addEventListener('click',e=>{
   if(b.dataset.remove){commit(()=>{const w=activeWall();const it=w.items.find(x=>x.id===b.dataset.remove);if(it?.cornerBridge)E.removeCornerBridge(D(),w.id,it.cornerBridge);else w.items=w.items.filter(x=>x.id!==b.dataset.remove);E.snapClosetRun(w,D());state.selected=null;});return;}
   if(b.dataset.look){commit(()=>{D().look={...L.lookOf(D()),[b.dataset.look]:b.dataset.value};});return;}
   const a=b.dataset.act;if(!a)return;
-  if(a==='photo-open'){photoOpen=true;renderControls();return;}
-  if(a==='photo-new'){reset();if(!D()){photoOpen=true;renderControls();}return;}
-  if(a==='photo-clear'){clearPhotos();renderControls();return;}
+  if(a==='photo-open'){photoOpen=true;render();return;}
+  if(a==='photo-new'){reset();if(!D()){photoOpen=true;render();}return;}
+  if(a==='photo-clear'){clearPhotos();pendingType=null;pendingShape=null;render();return;}
+  if(a==='photo-retry'){photoResult=null;pendingShape=null;photoMessage='Choose or replace photos, then analyze again.';render();return;}
   if(a==='photo-scan'){analyzePhotos();return;}
   if(a==='example'){
     const sh=SHAPES[pendingShape],ex={width:96,depth:pendingType==='closet'&&pendingShape==='reach'?24:96,left:96,right:96,ceiling:96};
@@ -296,6 +323,7 @@ const interactions=bindMeasuredInteraction($('canvas'),{context:()=>({D:D(),view
 bindCatalogDrag($('controls'),$('canvas'),interactions);
 $('canvas').addEventListener('click',e=>{const el=e.target.closest('[data-id]');if(el&&state.view!=='3d')selectItem(el.dataset.id);});
 $('controls').addEventListener('change',async e=>{
+  if(e.target.name==='photo-shape'){pendingShape=SHAPES[e.target.value]?e.target.value:null;render();return;}
   if(e.target.id==='photo-consent'){photoConsent=e.target.checked;const b=$('controls').querySelector('[data-act=photo-scan]');if(b)b.disabled=!photoConsent||!photoRooms.length||photoBusy;return;}
   if(['photo-rooms','photo-inspo'].includes(e.target.id)){await setPhotos(e.target);return;}
   if(e.target.matches('[name="closet-top"]')){commit(()=>E.setClosetTopHeight(D(),e.target.value));return;}
@@ -315,7 +343,18 @@ $('controls').addEventListener('submit',e=>{
   e.preventDefault();const values=Object.fromEntries(new FormData(e.target)),id=e.target.id;
   commit(()=>{
     if(id==='create-room'){create(values);return;}
-    if(id==='photo-generate'){if(!state.photo||state.example||values.confirmed!=='on')throw Error('Confirm actual room measurements first.');const r=generatePhotoLayout(D(),state.shape,{priority:values.priority,finish:values.finish});state.D=r.design;state.photoGenerated=true;state.step=1;state.view='3d';state.selected=null;return;}
+    if(id==='photo-create-room'){
+      if(!photoResult||!SHAPES[pendingShape]||values.confirmed!=='on'||!['clear','review'].includes(values['opening-status']))throw Error('Choose room shape, actual measurements and opening status.');
+      // Build the measured room first; do not discard upload/session state on a validation failure.
+      const measured=makeRoom('closet',pendingShape,values,values.ceiling),p=structuredClone(photoResult);
+      const shape=pendingShape;state={type:'closet',shape,D:measured,photo:p,wall:(shape==='reach'?measured.walls[1]:measured.walls[0]).id,selected:null,step:0,view:'plan'};
+      if(values.finish&&L.FINISHES.some(x=>x.key===values.finish)){p.finish=values.finish;measured.look={...L.lookOf(measured),finish:values.finish};}
+      if(values['opening-status']==='clear'&&shape!=='rect')applyPhotoDesign({confirmed:'on',finish:values.finish||p.finish});
+      // Enclosed walk-ins always require actual entrance dimensions. Other
+      // openings are collected in the measured-room editor before generation.
+      clearPhotos();return;
+    }
+    if(id==='photo-generate'){const assignment=Object.fromEntries(D().walls.map(w=>[w.id,values['photo-wall-'+w.id]||'auto']));applyPhotoDesign(values,assignment);return;}
     const d=D(),w=activeWall();
     if(id==='wall-form'){
       const ceil=measure(values.ceiling,72,240,'Ceiling height');

@@ -10,6 +10,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const f=v=>E.frac(Number(v));
 const inch=v=>f(v)+'″';
 const key='homeowner-planner-v1';
+const PLANNER_RELEASE='2026-12-29-space-optimizer-1';
 const brand=document.body.dataset.brand||'Cabinet Maker Pro';
 const review=document.body.dataset.review||'/contact/';
 const labels=['Measure room','Add storage','Choose finishes','Review & share'];
@@ -111,7 +112,7 @@ function defaultPhotoAssignments(d,shape,p){
 function applyPhotoDesign(values,assignments=null){
   if(!state.photo||values.confirmed!=='on')throw Error('Review the room geometry before generating.');
   const p=state.photo,r=generatePhotoLayout(D(),state.shape,{priority:values.priority||p.priority,finish:values.finish??p.finish,plans:p.plans,estimated:state.photoEstimated===true,assignments:assignments||defaultPhotoAssignments(D(),state.shape,p)});
-  state.D=r.design;state.shape=r.shape||state.shape;state.photoGenerated=true;state.photoSummary={photoCount:r.photoCount,count:r.count,skipped:r.skipped,skippedSections:r.skippedSections};state.step=1;state.view='3d';state.selected=null;
+  state.D=r.design;state.shape=r.shape||state.shape;state.photoGenerated=true;state.photoSummary={photoCount:r.photoCount,count:r.count,skipped:r.skipped,skippedSections:r.skippedSections,optimization:r.optimization};state.step=1;state.view='3d';state.selected=null;
 }
 function photoReview(){
   if(!state.photo||state.type!=='closet'||D().walls.some(w=>w.items.length))return '';
@@ -171,7 +172,7 @@ function storageControls(){
   const unitCount=d.walls.reduce((n,w)=>n+w.items.length,0);
   let palette=list.map(k=>catalog.get(k)).filter(Boolean);
   const canRefit=state.photoGenerated&&state.photo&&state.shape==='u'&&!!steppedPhotoRoom({...d,walls:d.walls.map(w=>({...w,items:[]}))},state.shape);
-  return '<h2>Add your storage</h2><p class="help">Drag pieces onto a wall or tap to add. Auto-fit sections are 12–36″ wide. You may manually size a smaller section. Closet drawers come in 24″, 28″ and 30″ section widths. Select a piece to resize it or enter exact dimensions below. '+(state.photoEstimated?'The drawing uses approximate photo geometry.':'The drawing uses actual measurements.')+'</p>'+(state.photoGenerated?'<p class="notice">Photo-assisted '+(state.photoEstimated?'estimated concept':'draft')+': '+Number(state.photoSummary?.count||d.walls.flatMap(w=>w.items).filter(E.storageUnit).length)+' storage sections fitted.'+(state.photoSummary?.skipped?' '+Number(state.photoSummary.skipped)+' walls left open for manual placement.':'')+(state.photoSummary?.skippedSections?' '+Number(state.photoSummary.skippedSections)+' suggested sections did not fit.':'')+(d.photoStepped?' The full-height bump-out is now drawn as editable wall faces, with shelving fitted to its exposed face.':'')+' You can edit all pieces.</p>':'')+(state.photoGenerated&&state.photo?'<div class="notice"><strong>Refill with practical storage</strong><p class="help">Double hang, shoe towers and long hang first. Drawers and doors are reserved for larger closets. Rebuild storage using these rules; Undo restores your layout.</p>'+btn('Refill storage','refill-photo-storage','secondary wide')+'</div>':'')+(canRefit?'<div class="notice"><strong>Use the bump-out face for shelving</strong><p class="help">Rebuild this photo layout around the actual stepped wall, including usable corner storage. Your current design can be restored with Undo.</p>'+btn('Refit bump-out corner','refit-photo-corner','secondary wide')+'</div>':'')+error()+wallTabs()+(w.kind==='open' ?'<p class="notice">This is an open side. Choose a solid wall.</p>':'<div class="notice"><strong>'+esc(w.kind==='island'?'Island':'Wall '+w.name)+' · '+inch(w.length)+'</strong><br>'+(state.type==='closet'?['lower']:['lower','upper']).map((r,i)=>{const a=usedOnWall(w,d,r);return (i?'Upper':state.type==='closet'?'Closet':'Floor')+' row: '+(a.remaining<0?inch(-a.remaining)+' over':inch(a.remaining)+' unoccupied at right')}).join(' · ')+'</div>'+
+  return '<h2>Add your storage</h2><p class="help">Drag pieces onto a wall or tap to add. Auto-fit sections are 12–36″ wide. You may manually size a smaller section. Closet drawers come in 24″, 28″ and 30″ section widths. Select a piece to resize it or enter exact dimensions below. '+(state.photoEstimated?'The drawing uses approximate photo geometry.':'The drawing uses actual measurements.')+'</p>'+(state.photoGenerated?'<p class="notice">Photo-assisted '+(state.photoEstimated?'estimated concept':'draft')+': '+Number(state.photoSummary?.count||d.walls.flatMap(w=>w.items).filter(E.storageUnit).length)+' storage sections fitted.'+(state.photoSummary?.skipped?' '+Number(state.photoSummary.skipped)+' walls left open for manual placement.':'')+(state.photoSummary?.skippedSections?' '+Number(state.photoSummary.skippedSections)+' suggested sections did not fit.':'')+(d.photoStepped?' The full-height bump-out is drawn as editable wall faces.':'')+(state.photoSummary?.optimization?.joinedCorner?' A continuous L shelf uses the corner so the adjacent run remains accessible.':'')+' You can edit all pieces.</p>':'')+(state.type==='closet'?'<div class="notice"><strong>Optimize the entire closet</strong><p class="help">Compare wall arrangements, usable corner shelves and access clearance. Double hang, shoe towers and long hang first; 12–36″ sections only. Rebuild storage; Undo restores your layout.</p>'+((state.photoSummary?.optimization||state.layoutOptimization)?'<p class="help">Last optimization compared '+Number((state.photoSummary?.optimization||state.layoutOptimization).evaluated)+' valid arrangements and fitted '+inch((state.photoSummary?.optimization||state.layoutOptimization).frontage)+' of usable storage run.</p>':'')+(state.photoGenerated&&d.walls.flatMap(w=>w.items).some(it=>E.storageUnit(it)&&it.w<12)?'<p class="error">This saved layout includes a section under 12″. Optimize to apply the current automatic sizing rules.</p>':'')+btn('Optimize storage','refill-photo-storage','secondary wide')+'</div>':'')+(canRefit?'<div class="notice"><strong>Use the bump-out face for shelving</strong><p class="help">Rebuild this photo layout around the actual stepped wall, including usable corner storage. Your current design can be restored with Undo.</p>'+btn('Refit bump-out corner','refit-photo-corner','secondary wide')+'</div>':'')+error()+wallTabs()+(w.kind==='open' ?'<p class="notice">This is an open side. Choose a solid wall.</p>':'<div class="notice"><strong>'+esc(w.kind==='island'?'Island':'Wall '+w.name)+' · '+inch(w.length)+'</strong><br>'+(state.type==='closet'?['lower']:['lower','upper']).map((r,i)=>{const a=usedOnWall(w,d,r);return (i?'Upper':state.type==='closet'?'Closet':'Floor')+' row: '+(a.remaining<0?inch(-a.remaining)+' over':inch(a.remaining)+' unoccupied at right')}).join(' · ')+'</div>'+
   upperTrimCard(w,d,it)+
   (state.type==='closet'?E.cornerBridgeOptions(d).filter(o=>o.a===w||o.b===w).map(o=>'<section class="notice"><h3>Corner '+esc(o.a.name)+' / '+esc(o.b.name)+'</h3><p class="help">10″ minimum clearance between the units. '+(o.shelf?'Top bridge shelf added.':'Add a bridge shelf across the open space at the top?')+'</p><p class="help">'+(o.paired?'Two measured shelf pieces':inch(o.w)+' wide × '+inch(o.d)+' deep')+' · '+inch(o.top)+' above floor. Verify shelf support with your installer.</p><label><input type="checkbox" data-corner-bridge="'+esc(o.wall.id)+'" data-hand="'+o.hand+'" '+(o.shelf?'checked':'')+'> Add top bridge shelf (optional)</label></section>').join(''):'')+
   (state.type==='closet'?'<div class="notice closet-mount"><h3>Closet mounting</h3>'+selectField('System type','closet-mount',[['floor','Floor mount'],['wall','Wall mount (floating)']],E.closetMountOf(d))+(E.closetMountOf(d)==='wall'?field('Clearance above finished floor (inches)','closet-clearance',f(E.closetClearanceOf(d)),{num:true,required:true,help:'Panel sections float at this clearance with no toe kick. Their top shelf stays at its finished-floor height. Verify the supporting wall with your installer.'}):'<p class="help">Panels sit on the floor.</p>')+field('Top shelf above finished floor (inches)','closet-top',f(E.closetTopHeightOf(d)),{num:true,required:true,help:'Default 84 inches. Applies to standard closet sections; edit each section individually if needed.'})+btn('Set all top shelves to this height','set-closet-top','secondary wide')+'</div>':'')+
@@ -302,9 +303,9 @@ document.addEventListener('click',e=>{
     const w=activeWall(),it=selected(),d=D();
     if(a==='refit-photo-corner'||a==='refill-photo-storage'){
       const empty=structuredClone(d);empty.walls.forEach(w=>w.items=[]);
-      const r=generatePhotoLayout(empty,state.shape,{priority:state.photo.priority,finish:L.lookOf(d).finish,plans:state.photo.plans,estimated:state.photoEstimated===true,assignments:defaultPhotoAssignments(empty,state.shape,state.photo)});
+      const r=generatePhotoLayout(empty,state.shape,{priority:state.photo?.priority||'balanced',finish:L.lookOf(d).finish,plans:state.photo?.plans||[],estimated:state.photoEstimated===true,assignments:defaultPhotoAssignments(empty,state.shape,state.photo)});
       if(a==='refit-photo-corner'&&(r.shape!=='custom'||!r.design.photoStepped))throw Error('This bump-out does not have a face that can be safely fitted. Your existing layout is unchanged.');
-      state.D=r.design;state.shape=r.shape;state.wall=r.design.walls[0].id;state.selected=null;state.photoSummary={photoCount:r.photoCount,count:r.count,skipped:r.skipped,skippedSections:r.skippedSections};state.view='3d';return;
+      state.D=r.design;state.shape=r.shape;state.wall=r.design.walls[0].id;state.selected=null;state.layoutOptimization=r.optimization;state.photoSummary={photoCount:r.photoCount,count:r.count,skipped:r.skipped,skippedSections:r.skippedSections,optimization:r.optimization};state.view='3d';return;
     }
     if(a==='quick-upper-wall'||a==='quick-upper-one'){const r=E.addQuickUppers(w,d,{only:a==='quick-upper-one'?it?.id:null,style:$('controls').querySelector('[data-quick-upper-style]').value});state.selected=r.added[0].id;}
     if(a==='unlock-upper'&&it){delete it.upperFor;it.auto=false;}
@@ -401,3 +402,24 @@ $('controls').addEventListener('submit',e=>{
 });
 if(localSaved)$('save-status').textContent='Restored from this device';
 render();
+
+
+// The user may keep a draft open during releases. Never overwrite it or
+// silently reload; offer an explicit refresh when an updated build is live.
+async function checkPlannerRelease(){
+ if(document.hidden)return;
+ try{
+   const r=await fetch('./version.json',{cache:'no-store'});if(!r.ok)return;
+   const data=await r.json();if(typeof data.release!=='string'||data.release===PLANNER_RELEASE)return;
+   let banner=document.getElementById('planner-update');
+   if(!banner){
+     banner=document.createElement('div');banner.id='planner-update';banner.className='notice planner-update';banner.setAttribute('role','status');
+     const message=document.createElement('span');message.textContent='A new designer version is available. Apply any pending edits, then refresh your saved draft. ';
+     const refresh=document.createElement('button');refresh.type='button';refresh.className='secondary compact';refresh.textContent='Refresh designer';refresh.addEventListener('click',()=>{persist();location.reload();});
+     banner.append(message,refresh);document.querySelector('main.studio').prepend(banner);
+   }
+ }catch{/* A failed version check does not affect the design. */}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPlannerRelease();});
+window.addEventListener('focus',checkPlannerRelease);
+setInterval(checkPlannerRelease,90000);checkPlannerRelease();

@@ -189,28 +189,118 @@ export function generatePhotoLayout(D,shape,preferences){
   if(stepped){
     try{
       const result=generatePhotoLayoutCore(stepped,'custom',preferences);
-      if(result.design.walls.find(w=>w.photoFace)?.items.some(it=>it.kind==='closet'))return {...result,shape:'custom'};
+      return {...result,shape:'custom'};
     }catch{/* Fallback retains original architecture and existing safe storage behavior. */}
   }
   return {...generatePhotoLayoutCore(D,shape,preferences),shape};
 }
+// Compare complete arrangements rather than maximizing one wall in isolation.
+// Room measurements, obstacles, minimum section sizes and collision checks
+// stay fixed. The score measures actual usable storage frontage, including
+// an exposed L return only once, with a small preference for open storage.
+function layoutScore(result){
+ const D=result.design;let frontage=0,double=0,long=0,shoe=0,units=0,aislePenalty=0;
+ for(const w of D.walls)for(const p of E.layoutWall(w,D)){
+   const it=p.it;if(!E.storageUnit(it)||it.cornerBridge||p.row!=='lower')continue;
+   const turn=E.cornerTurn(w,p,D),span=p.w+(turn?Math.max(0,turn.s1-turn.s0):0);
+   frontage+=span;units++;
+   if(it.style==='double-hang')double+=p.w;
+   if(it.style==='long-hang')long+=p.w;
+   if(['shoes','shelves','corner'].includes(it.style))shoe+=span;
+ }
+ // Prefer arrangements with more walking clearance between opposing rows,
+ // including clothes protruding beyond the cabinet front.
+ const frames=E.wallFrames(D),walls=D.walls.filter(w=>w.kind==='wall');
+ const solid=w=>E.layoutWall(w,D).filter(p=>E.storageUnit(p.it)&&p.row==='lower'&&!p.it.cornerBridge);
+ const effective=p=>Math.max(p.d,['double-hang','long-hang'].includes(p.it.style)?Number(D.shop.hangD)||24:0);
+ for(let i=0;i<walls.length;i++)for(let j=i+1;j<walls.length;j++){
+   const A=walls[i],B=walls[j],a=frames.get(A.id),b=frames.get(B.id);
+   if(a.n[0]*b.n[0]+a.n[1]*b.n[1]>-.99)continue;
+   const span=(b.p[0]-a.p[0])*a.n[0]+(b.p[1]-a.p[1])*a.n[1];if(span<=0)continue;
+   const project=p=>(p[0]-a.p[0])*a.u[0]+(p[1]-a.p[1])*a.u[1];
+   for(const p of solid(A))for(const q of solid(B)){
+     const q0=project(E.at(b,q.x,0)),q1=project(E.at(b,q.x+q.w,0));
+     const overlap=Math.min(p.x+p.w,Math.max(q0,q1))-Math.max(p.x,Math.min(q0,q1));if(overlap<=0)continue;
+     const aisle=span-effective(p)-effective(q);aislePenalty+=overlap*(Math.max(0,36-aisle)*.004+Math.max(0,24-aisle)*.07);
+   }
+ }
+ const types=[double,long,shoe].filter(n=>n>=12).length;
+ // Prefer real added storage over another panel, and favor the user's double
+ // hang / shoe / long hang mix without sacrificing significant wall space.
+ return {frontage,score:frontage+double*.045+shoe*.02+long*.01+types*1.25-units*.18-aislePenalty};
+}
+function candidateOrders(D,shape){
+ const candidates=shape==='reach'?[D.walls[1]]:D.walls.filter(w=>w.kind==='wall'&&!w.photoReturn);
+ const natural=candidates.map(w=>w.id);
+ const faceFirst=[...candidates].sort((a,b)=>Number(!!b.photoFace)-Number(!!a.photoFace)).map(w=>w.id);
+ const longest=[...candidates].sort((a,b)=>b.length-a.length).map(w=>w.id);
+ const unique=new Map();const add=a=>unique.set(a.join('|'),a);
+ add(faceFirst);add(natural);add(longest);add([...natural].reverse());add([...longest].reverse());
+ // Small rooms can afford exhaustive wall-order evaluation. Larger custom
+ // rooms use a bounded set of rotations/reversals so the mobile UI stays fast.
+ if(natural.length<=4){
+   const perm=(prefix,left)=>{if(!left.length){add(prefix);return;}for(const w of left)perm([...prefix,w],left.filter(x=>x!==w));};
+   perm([],natural);
+ }else for(let i=1;i<Math.min(natural.length,6);i++){add([...natural.slice(i),...natural.slice(0,i)]);add([...natural.slice(i),...natural.slice(0,i)].reverse());}
+ return [...unique.values()].slice(0,24);
+}
+// Where a short full-height bump-out would consume the adjacent long wall's
+// useful frontage, also test one continuous, supported L shelf. Its front
+// leg and exposed return each need at least 12 inches; it is not two
+// separate perpendicular units and does not waive any other 10-inch gap.
+function seedBumpCorner(D,preferences){
+ const face=D.walls.find(w=>w.photoFace);
+ if(!face||preferences.assignments?.[face.id]==='skip')return null;
+ const depth=Number(D.shop.closetD)||14,play=E.playOf(face,D),width=Math.floor((face.length-2*play)*16)/16;
+ if(width<depth+12||width>36)return null;
+ const hand=face.corner==='left'?'left':'right',other=hand==='left'?E.roundPrev(D,face):E.roundNext(D,face);
+ const leg=Math.ceil((depth+12)*16)/16;
+ if(!other||other.kind!=='wall'||other.photoReturn||leg>36||other.length-leg-E.playOf(other,D)<12||preferences.assignments?.[other.id]==='skip')return null;
+ try{
+   const it=E.newItem('cl-corner',{w:width,leg,hand,d:depth,shelves:6},D);
+   E.placeClosetItem(face,D,it);
+   const p=E.layoutWall(face,D).find(p=>p.it.id===it.id),t=p&&E.cornerTurn(face,p,D);
+   if(!t||p.w-depth<12||t.s1-t.s0<12||E.closetPlacementConflicts(D).size)return null;
+   return it;
+ }catch{return null;}
+}
 function generatePhotoLayoutCore(D,shape,preferences){
+ const orders=candidateOrders(D,shape);let best=null,lastError=null,evaluated=0;
+ for(const wrappedCorner of D.photoStepped?[false,true]:[false]){
+   for(const order of orders){
+     try{
+       const r=layoutVariant(D,shape,preferences,{order,wrappedCorner});evaluated++;
+       const metric=layoutScore(r);
+       // Keep a useful bump-out face when it can be fitted; if not, fall back
+       // to an honest unobstructed layout rather than forcing a collision.
+       const usesFace=!D.photoStepped||r.design.walls.some(w=>w.photoFace&&w.items.some(it=>E.storageUnit(it)));
+       const rank=metric.score+(usesFace?2:0);
+       if(!best||rank>best.rank+0.0001)best={r,rank,metric,wrappedCorner};
+     }catch(e){lastError=e;}
+   }
+ }
+ if(!best)throw lastError||Error('No standard layout fits the room.');
+ return {...best.r,optimization:{evaluated,frontage:Math.round(best.metric.frontage*16)/16,joinedCorner:best.wrappedCorner}};
+}
+function layoutVariant(D,shape,preferences,{order,wrappedCorner=false}={}){
   if(E.projectOf(D)!=='closet'||D.walls.some(w=>w.items.length))throw Error('Start with an empty measured closet.');
   if(issues(D,shape).some(x=>x.level==='err'))throw Error('Fix room measurement issues first.');
   if(!preferences.estimated&&shape==='rect'&&!D.walls.some(w=>w.openings.some(o=>o.type==='door'||o.type==='opening')))throw Error('Add the entrance door or opening and its measurements before generating a walk-in layout.');
   let d=structuredClone(D);const large=E.largeAutoCloset(d);
   if(d.ceiling<84)E.setClosetTopHeight(d,d.ceiling,{apply:false});
   let count=0,layoutOffset=0,skipped=0,skippedSections=0,photoCount=0;
+  if(wrappedCorner){if(!seedBumpCorner(d,preferences))throw Error('No continuous corner shelf fits.');count++;}
   // Build only into measured, usable wall runs. The homeowner chooses which
   // photo corresponds to walls A/B/C/D; never infer the camera's orientation.
   const candidates=shape==='reach'?[d.walls[1]]:d.walls.filter(w=>w.kind==='wall'&&!w.photoReturn);
   // In a stepped room reserve the usable face first, before packing either
   // perpendicular wall, so clearance is measured from actual shelf faces.
-  const walls=candidates.sort((a,b)=>Number(!!b.photoFace)-Number(!!a.photoFace)).map(w=>w.id);
+  const walls=order||candidates.sort((a,b)=>Number(!!b.photoFace)-Number(!!a.photoFace)).map(w=>w.id);
   const plans=photoPlans(preferences.plans);
   for(const wid of walls){
     const w=d.walls.find(w=>w.id===wid),chosen=preferences.assignments?.[wid]||'auto';
     if(chosen==='skip'||(preferences.estimated&&shape==='rect'&&!d.walls.some(v=>v.openings.some(o=>o.type==='door'||o.type==='opening'))&&w===d.walls[2])){skipped++;continue;}
+    if(w.photoFace&&w.items.some(it=>it.style==='corner'))continue;
     const source=w.photoFace?null:plans.find(p=>String(p.source)===chosen);
     if(w.openings.length||w.obstacles.length){const r=fitObstructedWall(d,w,shape,large,layoutOffset,source);if(r){d=r.design;count+=r.count;if(!w.photoFace)layoutOffset+=r.count;if(source)photoCount+=r.count;}else skipped++;continue;}
     const bounds=E.closetRunBounds(w,d,14),usable=Math.floor((bounds.end-bounds.start)*16)/16;
@@ -236,10 +326,14 @@ function generatePhotoLayoutCore(D,shape,preferences){
   for(const wid of walls){
     if(preferences.assignments?.[wid]==='skip')continue;
     let w=d.walls.find(q=>q.id===wid);
-    if(w.openings.length||w.obstacles.length||w.items.some(q=>q.kind==='gap')||!w.items.length)continue;
-    const last=w.items.at(-1);
-    if(last.kind==='closet'&&['shelves','shoes','double-hang','long-hang'].includes(last.style)&&last.w<36){
-      try{const trial=structuredClone(d),tw=trial.walls.find(q=>q.id===wid),ti=tw.items.at(-1);E.fitClosetWidth(tw,trial,ti,36);if(!E.closetPlacementConflicts(trial).size&&!issues(trial,shape).some(q=>q.level==='err'))d=trial;}catch{}
+    if(w.openings.length||w.obstacles.length||w.items.some(q=>q.kind==='gap'||q.style==='corner')||!w.items.length)continue;
+    for(const it of w.items.filter(it=>it.kind==='closet'&&['shelves','shoes','double-hang','long-hang'].includes(it.style)&&it.w<36)){
+      try{
+        const trial=structuredClone(d),tw=trial.walls.find(q=>q.id===wid),ti=tw.items.find(q=>q.id===it.id);
+        if(!ti)continue;
+        const old=Number(ti.w);E.fitClosetWidth(tw,trial,ti,36);
+        if(ti.w>old+.01&&!E.closetPlacementConflicts(trial).size&&!issues(trial,shape).some(q=>q.level==='err'))d=trial;
+      }catch{}
     }
     while(count<40){
       const trial=structuredClone(d),tw=trial.walls.find(q=>q.id===wid);
@@ -250,6 +344,6 @@ function generatePhotoLayoutCore(D,shape,preferences){
   if(!count)throw Error('No unobstructed section could be safely fitted. Add pieces manually after reviewing the room.');
   if(E.closetPlacementConflicts(d).size||issues(d,shape).some(x=>x.level==='err'))throw Error('The suggested layout conflicts with this room. Your measured room is unchanged; use manual storage.');
   if(L.FINISHES.some(x=>x.key===preferences.finish))d.look={...L.lookOf(d),finish:preferences.finish};
-  if(d.walls.flatMap(w=>w.items).some(it=>E.storageUnit(it)&&!it.cornerBridge&&it.w<E.AUTO_MIN_WIDTH))throw Error('No standard section fits the remaining space.');
+  if(d.walls.flatMap(w=>w.items).some(it=>E.storageUnit(it)&&!it.cornerBridge&&(it.w<E.AUTO_MIN_WIDTH||it.w>36||(it.style==='corner'&&Number(it.leg??it.w)<E.AUTO_MIN_WIDTH))))throw Error('No standard section fits the remaining space.');
   return {design:d,count,skipped,skippedSections,photoCount,large};
 }

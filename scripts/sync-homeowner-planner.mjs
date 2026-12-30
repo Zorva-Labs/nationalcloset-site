@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const cmp=process.argv[2];if(!cmp)throw Error('Supply the reviewed Cabinet Maker Pro checkout path.');
 const dir=path.join(root,'planner'),src=path.join(cmp,'public/planner'),cab=path.join(cmp,'public/app/cab');
-for(const name of ['planner.js','model.js','photo.js','planner.css'])fs.copyFileSync(path.join(src,name),path.join(dir,name));
+for(const name of ['planner.js','model.js','photo.js','planner.css','version.json'])fs.copyFileSync(path.join(src,name),path.join(dir,name));
 for(const rel of ['engine.js','measure-grid.js','draw.js','looks.js','scene3d.js','wood.js','resize.js','vendor/three.module.min.js','vendor/OrbitControls.js','vendor/THREE-LICENSE.txt']){
   const out=path.join(dir,'cab',rel);fs.mkdirSync(path.dirname(out),{recursive:true});fs.copyFileSync(path.join(cab,rel),out);
 }

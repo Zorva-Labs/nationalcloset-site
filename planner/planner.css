@@ -79,5 +79,7 @@
 .drawing-nav-buttons button:focus-visible{outline:2px solid #b68439;outline-offset:1px}
 @media(max-width:500px){.drawing-navigation{top:5px;right:5px;padding:4px}.drawing-nav-buttons{grid-template-columns:repeat(3,32px);grid-template-rows:repeat(3,32px);gap:2px}}
 
+.planner-update{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;border:1px solid #bca15b;background:#fff8df}
+
 /* National Closet Company brand treatment */
 .brand .ncc-logo{width:62px;max-height:42px}.brand>span{font-size:1rem}.brand>span small{display:block;font-size:.68rem;font-weight:500;color:var(--muted)}@media(max-width:850px){.brand>span{display:block;font-size:.75rem;padding-left:8px}.brand .ncc-logo{width:45px}}

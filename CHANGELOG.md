@@ -1,5 +1,10 @@
 # Changelog — National Closet Company
 
+## 2026-12-29 — whole-room storage optimizer
+
+- Sync layout comparisons, corner shelving and physical clearance scoring, width redistribution, old-draft sizing warnings, and non-destructive release refresh alerts. Optimized exact reported closet draft and verified browser behavior.
+
+
 ## 2026-12-29 — practical auto-fill
 
 - Sync minimum 12-inch automatic units, double hang / shoe tower / long hang priority, large-closet drawer and door gating and one-click reversible refill. Manual smaller sizes remain available.

@@ -1,5 +1,11 @@
 # Changelog — National Closet Company
 
+## 2026-12-29 — homeowner planner manufacturing sizes
+
+- Sync shared 36-inch maximum storage span, discrete closet drawer widths (24, 28, 30), standard vertical drawer-box depths (3.5, 5, 7, 10, 12 inches), and default Shaker drawer fronts; apply to photo-assisted and manual plans.
+- Verified browser controls and exact-photo regression. Existing marketing-site audit warnings are unchanged.
+
+
 Newest first. One entry per session that changed this repo: what changed, why, what the client asked for, what is still owed. Infrastructure changes also go in `site.json` and `CLAUDE.md`. Entries dated before 2026-09-17 are reconstructed from git history; the reasoning behind them is in `CLAUDE.md`, `docs/` and `~/fleet/docs/archive`.
 
 

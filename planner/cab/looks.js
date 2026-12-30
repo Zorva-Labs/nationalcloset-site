@@ -157,7 +157,7 @@ export const FLOORS = [
 ];
 
 export const LOOK_DEFAULTS = {
-  door: 'shaker', drawer: 'match', finish: 'white',
+  door: 'shaker', drawer: 'shaker', finish: 'white',
   pullDoor: 'bar', pullDrawer: 'bar', pullColor: 'black',
   rod: 'round', rodColor: 'chrome',
   counter: 'quartz', sink: 'undermount', faucet: 'gooseneck', faucetColor: 'satnickel',

@@ -87,11 +87,13 @@ export function addUnit(D,wall,key,{at=null,width=null}={}) {
   return it;
 }
 export function editUnit(it,values,D) {
-  const w=measure(values.w,1,96,'Width'),h=values.top!==undefined&&E.closetTopEligible(it,D)?measure(values.top,E.elevOf(it,D)+1,240,'Top shelf above floor')-E.elevOf(it,D):measure(values.h,it.kind==='gap'?0:1,240,'Height'),d=measure(values.d,it.kind==='gap'?0:1,96,'Depth');
+  const w=measure(values.w,1,E.maxUnitWidth(it),'Width'),h=values.top!==undefined&&E.closetTopEligible(it,D)?measure(values.top,E.elevOf(it,D)+1,240,'Top shelf above floor')-E.elevOf(it,D):measure(values.h,it.kind==='gap'?0:1,240,'Height'),d=measure(values.d,it.kind==='gap'?0:1,96,'Depth');
   const x=measure(values.x,0,600,'From left',true);
+  if(E.standardDrawer(it)&&!E.CLOSET_DRAWER_WIDTHS.includes(w))throw Error('Choose a 24″, 28″ or 30″ drawer section.');
   const patch={w,h,d,x};
+  if(values.drawerBoxH!==undefined){const n=Number(values.drawerBoxH);if(!E.CLOSET_DRAWER_HEIGHTS.includes(n))throw Error('Choose a standard drawer box depth.');patch.drawerBoxH=n;}
   if(values.elev!==undefined)patch.elev=measure(values.elev,0,240,'Height above floor',true);
-  if(values.leg!==undefined)patch.leg=measure(values.leg,1,96,'Corner return');
+  if(values.leg!==undefined)patch.leg=measure(values.leg,1,36,'Corner return');
   if(values.shelves!==undefined){const n=Number(values.shelves);if(!Number.isInteger(n)||n<0||n>20)throw Error('Enter 0–20 shelves.');patch.shelves=n;}
   if(values.drawers!==undefined){const n=Number(values.drawers);if(!Number.isInteger(n)||n<1||n>8)throw Error('Enter 1–8 drawers.');patch.drawers=n;}
   Object.assign(it,patch);if(it.stack)it.auto=false;
@@ -159,7 +161,7 @@ export function importDesign(doc){
     for(const item of v.items){
       if(!catalog.has(item.preset))throw Error('Unknown storage type in file.');
       const it=E.newItem(item.preset,{},D);
-      editUnit(it,Object.fromEntries(['w','h','d','x','elev','leg','shelves','drawers'].filter(k=>item[k]!==undefined&&item[k]!==null).map(k=>[k,item[k]])),D);
+      editUnit(it,Object.fromEntries(['w','h','d','x','elev','leg','shelves','drawers','drawerBoxH'].filter(k=>item[k]!==undefined&&item[k]!==null).map(k=>[k,item[k]])),D);
       if(item.hand==='left'||item.hand==='right')it.hand=item.hand;
       if(doc.type==='closet'&&it.style==='bridge'&&['left','right'].includes(item.cornerBridge)){it.cornerBridge=item.cornerBridge;if(item.cornerBridgePair===true)it.cornerBridgePair=true;}
       if(typeof item.id==='string')sourceIds.set(item.id,it.id);
@@ -185,7 +187,7 @@ export function importDesign(doc){
   }
   if(src.look&&typeof src.look==='object'){
     const look=L.lookOf(D);
-    for(const [k,list] of Object.entries({finish:L.FINISHES,door:L.DOORS,pullColor:L.METALS,wall:L.WALLS,floor:L.FLOORS,counter:L.COUNTERS,trim:L.TRIMS}))if(list.some(p=>p.key===src.look[k]))look[k]=src.look[k];
+    for(const [k,list] of Object.entries({finish:L.FINISHES,door:L.DOORS,drawer:L.DRAWERS,pullColor:L.METALS,wall:L.WALLS,floor:L.FLOORS,counter:L.COUNTERS,trim:L.TRIMS}))if(list.some(p=>p.key===src.look[k]))look[k]=src.look[k];
     const fl=L.FLOORS.find(x=>x.key===look.floor);
     look.floorColor=fl.colors.some(c=>c.key===src.look.floorColor)?src.look.floorColor:fl.colors[0].key;
     D.look=look;

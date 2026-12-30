@@ -142,11 +142,12 @@ function fitObstructedWall(d,w,shape,mix,source){
     const span=s.to-s.from;if(!s.open||span<8){gap(span);continue;}
     const count=Math.min(8,Math.max(1,Math.ceil(span/36)));let remain=span;
     for(let i=0;i<count;i++){
-      let k=pattern[n%pattern.length],width=i===count-1?remain:Math.floor(span/count*16)/16;
-      if(width<12&&k==='cl-drawers'||width<18&&['cl-long','cl-double'].includes(k))k='cl-shelves';
+      let k=pattern[n%pattern.length],width=Math.min(36,i===count-1?remain:Math.floor(span/count*16)/16);
+      if(width<24&&k==='cl-drawers'||width<18&&['cl-long','cl-double'].includes(k))k='cl-shelves';
       if(width<8){gap(width);remain-=width;continue;}
-      tw.items.push(E.newItem(k,{w:width},trial));n++;remain-=width;
+      const piece=E.newItem(k,{w:width},trial);tw.items.push(piece);n++;remain-=piece.w;
     }
+    while(remain>=8){const width=Math.min(36,remain);tw.items.push(E.newItem('cl-shelves',{w:width},trial));n++;remain-=width;}if(remain>0.01)gap(remain);
   }
   while(tw.items.at(-1)?.kind==='gap')tw.items.pop();
   if(!n)return null;
@@ -179,11 +180,11 @@ export function generatePhotoLayout(D,shape,preferences){
     let weights=sections.reduce((n,x)=>n+x.weight,0);
     for(const section of sections){
       if(count>=24)break;
-      const width=Math.floor(Math.min(48,usable*(section.weight/weights))*16)/16;
+      const width=Math.floor(Math.min(36,usable*(section.weight/weights))*16)/16;
       const candidates=source?[section.kind]:[section.kind,'cl-shelves','cl-double'];
       let made=false;
       for(const k of [...new Set(candidates)]){
-        if(width<8||(['cl-long','cl-double'].includes(k)&&width<18))continue;
+        if(width<8||(k==='cl-drawers'&&width<24)||(['cl-long','cl-double'].includes(k)&&width<18))continue;
         try{const trial=structuredClone(d);addUnit(trial,trial.walls.find(w=>w.id===wid),k,{width});if(E.closetPlacementConflicts(trial).size||issues(trial,shape).some(x=>x.level==='err'))continue;d=trial;made=true;count++;if(source)photoCount++;break;}catch{/* rejected by geometry engine */}
       }
       if(!made){skippedSections++;if(!source)break;}

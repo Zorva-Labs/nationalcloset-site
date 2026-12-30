@@ -300,7 +300,7 @@ function legElevation({ p, leg, turn }, D, { Y, sel }) {
 }
 /* A door or drawer front's panel lines, by the chosen style. */
 function frontStyle(style, fx, fy, fw, fh, R, Y) {
-  if (!style.rail || fh <= 5) return '';
+  if (!style.rail || fh <= 2) return '';
   const r = Math.min(style.rail, fw / 5, fh / 5);
   let s = R('thin', fx + r, fy + r, fw - 2 * r, fh - 2 * r);
   if (style.raised) { const b = Math.min(1.5, (fw - 2 * r) / 4, (fh - 2 * r) / 4); s += R('thin', fx + r + b, fy + r + b, fw - 2 * (r + b), fh - 2 * (r + b)); }

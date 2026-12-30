@@ -57,6 +57,28 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /* ---- the catalog of things you can put on a wall -------------------------- */
 /* kind decides the row and the drawing; style decides the fronts. Sizes are
    the usual US standards and every one of them can be changed per item. */
+export const MAX_UNIT_WIDTH = 36;
+export const CLOSET_DRAWER_WIDTHS = [24, 28, 30];
+export const CLOSET_DRAWER_HEIGHTS = [3.5, 5, 7, 10, 12];
+export const storageUnit = it => ['base','wall','tall','closet'].includes(it.kind);
+export const standardDrawer = it => it.kind === 'closet' && it.style === 'drawers';
+export const maxUnitWidth = it => storageUnit(it) ? MAX_UNIT_WIDTH : 96;
+export const standardWidth = (it, width) => standardDrawer(it)
+  ? CLOSET_DRAWER_WIDTHS.filter(n => n <= Number(width)+0.0001).at(-1) ?? null
+  : Math.min(Number(width), maxUnitWidth(it));
+export const drawerBoxHeight = (it,D) => CLOSET_DRAWER_HEIGHTS.includes(Number(it.drawerBoxH)) ? Number(it.drawerBoxH) : Math.max(3,Math.floor((Math.max(4,Math.min(18,Number(it.drawerH)||10))-Number(D.shop.gap)-Number(D.shop.drawerTopClear))*2)/2);
+function manufacturingIssues(it,D) {
+  const out=[];
+  if(storageUnit(it) && Number(it.w)>MAX_UNIT_WIDTH+0.01)out.push(['width',Number(it.w)-MAX_UNIT_WIDTH,'A storage unit may be at most 36″ wide. Split it into supported sections.']);
+  if(storageUnit(it)&&(it.style==='corner'||isCornerCab(it))&&Number(it.leg??it.w)>MAX_UNIT_WIDTH+0.01)out.push(['return',Number(it.leg??it.w)-MAX_UNIT_WIDTH,'A corner return may be at most 36″.']);
+  if(standardDrawer(it)){
+    if(!CLOSET_DRAWER_WIDTHS.includes(Number(it.w)))out.push(['drawer-width',1+Math.min(...CLOSET_DRAWER_WIDTHS.map(n=>Math.abs(n-Number(it.w)))),'Closet drawer sections are available only in 24″, 28″ or 30″ widths.']);
+    if((it.drawerBoxH!=null&&!CLOSET_DRAWER_HEIGHTS.includes(Number(it.drawerBoxH)))||!CLOSET_DRAWER_HEIGHTS.includes(drawerBoxHeight(it,D)))out.push(['drawer-height',1,'Choose a standard drawer box depth: 3½″, 5″, 7″, 10″ or 12″.']);
+    const bankEnd=closetBottom(it,D)+closetBank(it,D)+Number(D.shop.t);
+    if(bankEnd>Number(it.h)+0.01)out.push(['drawer-bank-height',bankEnd-Number(it.h),'These drawers do not fit vertically. Reduce the number or choose shallower drawers.']);
+  }
+  return out;
+}
 export const PRESETS = [
   { group: 'Base cabinets', items: [
     { key: 'base-door', label: 'Base, door(s) + drawer', kind: 'base', style: 'drawer-door', w: 18, h: 34.5, d: 24 },
@@ -200,6 +222,7 @@ export const PRESETS = [
     { key: 'gap-up', label: 'Open space (top)', kind: 'gap', w: 12, h: 0, d: 0, row: 'upper' },
   ] },
 ];
+for(const p of PRESETS.flatMap(g=>g.items)){if(storageUnit(p)){p.w=Math.min(p.w,MAX_UNIT_WIDTH);if(p.leg!=null)p.leg=Math.min(p.leg,MAX_UNIT_WIDTH);}if(standardDrawer(p))p.drawerBoxH=7;}
 export const PRESET = Object.fromEntries(PRESETS.flatMap((g) => g.items.map((p) => [p.key, p])));
 
 export const STYLES = {
@@ -343,8 +366,9 @@ export function fillReachIn(D) {
   const wall = D.walls.find((w) => w.name === 'B') || D.walls[1] || D.walls[0];
   if (!wall) return D;
   const play = playOf(wall, D), usable = Math.max(24, (Number(wall.length) || 96) - 2 * play);
-  const mid = 24, side = Math.round(((usable - mid) / 2) * 16) / 16;
-  wall.items = [newItem('cl-double', { w: side }, D), newItem('cl-shelves', { w: mid }, D), newItem('cl-double', { w: r16(usable - side - mid) }, D)];
+  const n=Math.max(1,Math.ceil(usable/36)), each=Math.floor(usable/n*16)/16;
+  if(usable>=72&&usable<=96){const mid=24,side=r16((usable-mid)/2);wall.items=[newItem('cl-double',{w:side},D),newItem('cl-shelves',{w:mid},D),newItem('cl-double',{w:r16(usable-side-mid)},D)];}
+  else wall.items=Array.from({length:n},(_,i)=>newItem(['cl-double','cl-shelves','cl-long'][i%3],{w:i===n-1?r16(usable-each*(n-1)):each},D));
   return D;
 }
 export function starterDesign(project) {
@@ -362,6 +386,8 @@ export function newItem(key, over = {}, D = null) {
   // a closet section takes the shop's closet depth
   if (rest.kind === 'closet' && rest.style !== 'pantry' && rest.support !== 'standards' && D?.shop && Number(D.shop.closetD) > 0) rest.d = Number(D.shop.closetD);
   const it={ id: uid(), preset: key, x: null, ...rest, ...over };
+  if(storageUnit(it)){it.w=standardWidth(it,it.w)??CLOSET_DRAWER_WIDTHS[0];if(it.leg!=null)it.leg=Math.min(it.leg,MAX_UNIT_WIDTH);}
+  if(standardDrawer(it)&&over.drawerBoxH===undefined)it.drawerBoxH=7;
   if(closetTopEligible(it,D)&&over.h==null)it.h=closetTopHeightOf(D)-elevOf(it,D);
   return it;
 }
@@ -383,7 +409,7 @@ export function normalize(d) {
     if (!unset(it.w) && !Number.isFinite(Number(it.w))) it.w = 24;
     if (!unset(it.h) && !Number.isFinite(Number(it.h))) it.h = FALL_H[it.kind] ?? 30;
     if (!unset(it.d) && !Number.isFinite(Number(it.d))) it.d = FALL_D[it.kind] ?? 24;
-    for (const k of ['x', 'elev', 'leg', 'drawerTop', 'split', 'drawerH', 'blind', 'sinkW', 'drawerD', 'shelves', 'drawers', 'bottomAt', 'ctopT', 'railH', 'railD', 'shelfGap', 'postGap']) if (!unset(it[k]) && !Number.isFinite(Number(it[k]))) delete it[k];
+    for (const k of ['x', 'elev', 'leg', 'drawerTop', 'split', 'drawerH', 'drawerBoxH', 'blind', 'sinkW', 'drawerD', 'shelves', 'drawers', 'bottomAt', 'ctopT', 'railH', 'railD', 'shelfGap', 'postGap']) if (!unset(it[k]) && !Number.isFinite(Number(it[k]))) delete it[k];
   }
   out.v = 2;
   for (const w of out.walls) layoutWall(w, out); // sizes the uppers that fit to the ceiling
@@ -763,7 +789,7 @@ export function fillRoom(wall, it, D) {
 /* Widen an item into the empty space beside it. Returns the inches it grew, 0 when there's none to take. */
 export function fillSpace(wall, it, D) {
   const room = fillRoom(wall, it, D), w0 = Number(it.w) || 0, x0 = it.x, row = rowOf(it);
-  const w1 = Math.floor((w0 + room.total + 1e-6) * 16) / 16;
+  const w1 = standardWidth(it,Math.floor((w0 + room.total + 1e-6) * 16) / 16)??w0;
   if (w1 - w0 < 0.03) return 0;
   const lapped = () => { const r = rowRun(wall, row, D); return r.filter((q, i) => i && q.x < r[i - 1].x + r[i - 1].w - 0.01).length; };
   const before = lapped();
@@ -1419,13 +1445,13 @@ export const sinkWidth = (it) => {
   return v > 0 ? Math.min(v, Math.max(8, W - 3)) : Math.max(12, Math.min(W - 6, 33));
 };
 export const canFront = (it) => !hasRows(it) && (it.kind === 'closet' ? !['bridge', 'corner'].includes(it.style) && !openPantry(it) : ['base', 'wall', 'tall'].includes(it.kind) && !DOORLESS.includes(it.style) && !isCornerCab(it));
-const closetDrawerH = (it) => clamp(Number(it.drawerH) || 10, 4, 18);
-const closetBank = (it) => clamp(Number(it.drawers) || 4, 1, 8) * closetDrawerH(it);
+const closetDrawerH = (it,D) => CLOSET_DRAWER_HEIGHTS.includes(Number(it.drawerBoxH)) ? r16(Number(it.drawerBoxH)+Number(D.shop.drawerTopClear)+Number(D.shop.gap)) : clamp(Number(it.drawerH) || 10, 4, 18);
+const closetBank = (it,D) => clamp(Number(it.drawers) || 4, 1, 8) * closetDrawerH(it,D);
 /* Where lower / upper doors change to open, from the bottom of the item. */
 export function frontSplit(it, D) {
   if (Number(it.split) > 0) return Number(it.split);
   const h = Number(it.h) || 0, toe = it.kind === 'closet' ? closetBottom(it, D) : toeHeight(it, D);
-  if (it.kind === 'closet' && it.style === 'drawers' && it.fronts === 'upper') return toe + closetBank(it);
+  if (it.kind === 'closet' && it.style === 'drawers' && it.fronts === 'upper') return toe + closetBank(it,D);
   if ((it.kind === 'tall' || it.kind === 'closet') && it.fronts === 'lower') return Math.min(h - 12, 30);
   return Math.round(((toe + h) / 2) * 2) / 2;
 }
@@ -1801,7 +1827,7 @@ export function closetParts(it, D) {
       break;
     }
     case 'drawers': {
-      const n = clamp(Number(it.drawers) || 4, 1, 8), dh = closetDrawerH(it), bank = n * dh;
+      const n = clamp(Number(it.drawers) || 4, 1, 8), dh = closetDrawerH(it,D), bank = n * dh;
       let y = base;
       // fronts stop half a gap short of the section's edges, as its doors do (closetDoors), so a run reads as one
       for (let k = 0; k < n; k++) { drawers.push({ x: S.gap / 2, y: y + S.gap / 2, w: w - S.gap, h: dh - S.gap }); y += dh; }
@@ -1939,7 +1965,7 @@ function cornerBridgeCandidates(D){
                    {wall:b,hand:'left',x:p.d,w:gapB,d:q.d});
     }
     const h=r16(top-(closetMountOf(D)==='wall'?closetClearanceOf(D):0));
-    if(!options.length||options.some(o=>o.w<3||o.w>42||h<8||top>ceilingOver(o.wall,D,o.x,o.x+o.w,o.d)+0.01||
+    if(!options.length||options.some(o=>o.w<3||o.w>MAX_UNIT_WIDTH||h<8||top>ceilingOver(o.wall,D,o.x,o.x+o.w,o.d)+0.01||
       layoutWall(o.wall,D).some(v=>v.it.style!=='bridge'&&v.it.kind!=='gap'&&v.x<o.x+o.w-0.01&&v.x+v.w>o.x+0.01)))continue;
     for(const o of options)out.push({...o,h,top,a,b,paired:options.length===2,w:r16(o.w),x:r16(o.x),d:r16(o.d)});
   }
@@ -1952,7 +1978,7 @@ const upperSource=p=>p&&!p.top&&!p.it.slope&&!p.it.upperFor&&!isCornerCab(p.it)&
   p.it.kind==='closet'&&!['corner','bridge'].includes(p.it.style)&&!openPantry(p.it)||
   p.it.kind==='tall'||(p.it.kind==='wall'&&p.row==='upper'&&!['mirror','supports','spice'].includes(p.it.style)));
 export function quickUpperSpec(w,D,p){
-  if(!w||w.kind!=='wall'||w.doorway||!upperSource(p)||p.w<8||p.d<4)return null;
+  if(!w||w.kind!=='wall'||w.doorway||!upperSource(p)||p.w<8||p.w>MAX_UNIT_WIDTH||p.d<4)return null;
   const elev=r16(p.y+p.h),available=ceilingOver(w,D,p.x,p.x+p.w,p.d)-crownDrop(D)-elev;
   const h=Math.floor(Math.min(48,available)*16+1e-8)/16;
   if(h<6)return null;
@@ -2059,9 +2085,11 @@ export function cornerBridgeQuestions(D){
   }
   return out;
 }
-export function closetPlacementConflicts(D,{anyProject=false}={}){
+export function closetPlacementConflicts(D,{anyProject=false,manufacturingOnly=false}={}){
   const out=new Map();
-  if(!D||(!anyProject&&projectOf(D)!=='closet'))return out;
+  if(!D)return out;
+  for(const w of D.walls)for(const it of w.items)for(const [k,amount,text] of manufacturingIssues(it,D))out.set('manufacturing:'+it.id+':'+k,{amount,wallIds:[w.id],text,ids:[it.id]});
+  if(manufacturingOnly||(!anyProject&&projectOf(D)!=='closet'))return out;
   const frames=wallFrames(D),boxes=[],eps=0.01;
   const overlap=(a,b,c,d)=>Math.min(b,d)-Math.max(a,c);
   const add=(key,amount,wallIds,text,ids=[])=>{if(amount>eps&&(out.get(key)?.amount||0)<amount)out.set(key,{amount,wallIds,text,ids});};
@@ -2140,7 +2168,7 @@ export function closetPlacementError(before,after,opts={}){
   return [...now].find(([k,v])=>v.amount>(old.get(k)?.amount||0)+0.01)?.[1]?.text||'';
 }
 const cloneFit = D=>JSON.parse(JSON.stringify(D));
-const minFitWidth=(it,D)=>it.kind==='closet'?Math.max(8,Math.ceil((6+2*(Number(D.shop.t)||0.75))*16)/16,it.style==='corner'?(Number(it.d)||0)+1:0,it.style==='drawers'?12:0):1;
+const minFitWidth=(it,D)=>standardDrawer(it)?24:it.kind==='closet'?Math.max(8,Math.ceil((6+2*(Number(D.shop.t)||0.75))*16)/16,it.style==='corner'?(Number(it.d)||0)+1:0,it.style==='drawers'?12:0):1;
 function applyFit(w,D,tw,trial,newItem=null){
   const old=new Map(w.items.map(it=>[it.id,it]));if(newItem)old.set(newItem.id,newItem);
   w.items=tw.items.map(t=>{const it=old.get(t.id)||t;it.w=t.w;it.x=t.x;if(t.leg!==undefined)it.leg=t.leg;if(t.hand!==undefined)it.hand=t.hand;return it;});
@@ -2150,7 +2178,9 @@ function applyFit(w,D,tw,trial,newItem=null){
 }
 // Try a requested width first, then find the largest exact 1/16-inch size
 // that fits, preserving every other width and the selected insertion order.
-function bestFit(requested,min,attempt){
+function bestFit(requested,min,attempt,it){
+  if(standardDrawer(it)){for(const n of [...CLOSET_DRAWER_WIDTHS].reverse())if(n<=requested+0.0001&&n>=min-0.0001){const r=attempt(n);if(r)return r;}return null;}
+  requested=Math.min(requested,maxUnitWidth(it));
   const hi=Math.floor(requested*16+1e-8),lo=Math.ceil(min*16-1e-8);
   if(hi<lo)return null;
   let result=attempt(hi/16);if(result)return result;
@@ -2170,16 +2200,16 @@ export function placeClosetItem(w,D,it,{at=null}={}){
     if(closetPlacementError(old,trial))return null;
     return {trial,tw,ti};
   };
-  const result=bestFit(requested,min,attempt);
+  const result=bestFit(requested,min,attempt,it);
   if(!result)throw Error('There is not enough unobstructed space for this section. Choose a narrower piece or another wall.');
   applyFit(w,D,result.tw,result.trial,it);
   return {item:it,adjusted:it.w<requested-0.01};
 }
 export function fitClosetWidth(w,D,it,width){
-  if(projectOf(D)!=='closet'){it.w=width;return width;}
+  if(projectOf(D)!=='closet'){const n=standardWidth(it,width);if(n===null)throw Error('Choose a standard drawer width.');it.w=n;return n;}
   const old=closetPlacementConflicts(D),requested=Number(width),min=Math.min(Number(it.w),minFitWidth(it,D));
   const attempt=n=>{const trial=cloneFit(D),tw=trial.walls.find(x=>x.id===w.id),ti=tw.items.find(x=>x.id===it.id);ti.w=n;snapClosetRun(tw,trial,{item:ti});syncCornerBridges(trial);return closetPlacementError(old,trial)?null:{trial,tw,ti};};
-  const result=bestFit(requested,min,attempt);
+  const result=bestFit(requested,min,attempt,it);
   if(!result)throw Error('That width does not fit without a collision. Keep the previous dimensions or move the section.');
   applyFit(w,D,result.tw,result.trial);return it.w;
 }
@@ -2193,7 +2223,7 @@ export function fitPackedClosetWall(w,D){
   const last=layoutWall(tw,trial).filter(p=>p.row==='lower'&&p.it.kind==='closet'&&!cornerPiece(p.it)&&p.it.style!=='bridge').sort((a,b)=>a.x+a.w-b.x-b.w).at(-1)?.it;
   if(!last)throw Error('This wall has a conflict that cannot be automatically fitted. Move or remove the blocking item.');
   const base=cloneFit(trial),requested=Number(last.w),min=Math.min(requested,minFitWidth(last,D));
-  const result=bestFit(requested,min,n=>{const t=cloneFit(base),v=t.walls.find(x=>x.id===w.id);v.items.find(x=>x.id===last.id).w=n;snapClosetRun(v,t,{enable:true});syncCornerBridges(t);return clear(t)?{trial:t,tw:v}:null;});
+  const result=bestFit(requested,min,n=>{const t=cloneFit(base),v=t.walls.find(x=>x.id===w.id);v.items.find(x=>x.id===last.id).w=n;snapClosetRun(v,t,{enable:true});syncCornerBridges(t);return clear(t)?{trial:t,tw:v}:null;},last);
   if(!result)throw Error('No room remains for the last section. Remove or narrow a section before packing.');
   applyFit(w,D,result.tw,result.trial);return true;
 }
@@ -2228,6 +2258,7 @@ export function warnings(D) {
   // sizes a box can't be built at, fronts taller than their cabinet, a corner with no room for a front, a closet section that doesn't fit its parts
   { const S = D.shop, t = Number(S.t) || 0.75;
     for (const w of D.walls) for (const it of w.items) {
+      for(const [,amount,message] of manufacturingIssues(it,D))out.push({wall:w.id,level:'err',text:Wname(w)+': '+message});
       const Wd = Number(it.w) || 0, Hd = Number(it.h) || 0, Dd = Number(it.d) || 0, tag = T(it), name = Wname(w);
       if (['base', 'wall', 'tall', 'closet'].includes(it.kind)) {
         const toe = it.kind === 'closet' ? closetBottom(it, D) : toeHeight(it, D);
@@ -2697,7 +2728,7 @@ export function cutList(D) {
       if (cp.rods.length) parts.push({ name: 'Closet rod', qty: cp.rods.length, w: 0, l: r16(inW - 0.125), mat: 'Rod', note: `opening less 1/8"; at ${cp.rods.map((r) => frac(p.y+r)).join('" and ')}" from the floor` });
       if (Number(S.nailer) > 0) add('Nailer', it.style === 'double-hang' ? 2 : 1, S.nailer, inW, 'Box', it.style === 'double-hang' ? 'under the top shelf and the middle one' : 'under the top shelf');
       if (!toeless) add('Toe kick', 1, S.toeH, inW, 'Box', 'between the panels');
-      for (const d of cp.drawers) { fr.push({ type: 'drawer', w: r16(d.w), h: r16(d.h) }); boxes.push({ w: r16(inW - S.slideClear), h: r16(boxHigh(S, d.h, false)), d: drawerDepth(it, Dp), front: { w: r16(d.w), h: r16(d.h) } }); }
+      for (const d of cp.drawers) { fr.push({ type: 'drawer', w: r16(d.w), h: r16(d.h) }); boxes.push({ w: r16(inW - S.slideClear), h: drawerBoxHeight(it,D), d: drawerDepth(it, Dp), front: { w: r16(d.w), h: r16(d.h) } }); }
       for (const d of closetDoors(it, D, own)) fr.push({ type: 'door', w: d.w, h: d.h, hinge: d.slide ? '' : d.hinge, glass: false, ...(d.slide ? { slide: true } : {}), ...(d.mesh ? { mesh: true } : {}) });
     } else {
       const toe = (it.kind === 'base' || it.kind === 'tall') && !floorBottom(it), onFloor = floorBottom(it);

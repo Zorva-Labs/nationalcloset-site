@@ -834,7 +834,7 @@ export function createScene(host, { onPick } = {}) {
   function front(f, fx0, fx1, fy0, fy1, t0, T, style, F, F2, G, id) {
     const w = fx1 - fx0, h = fy1 - fy0;
     const rail = style.rail ? Math.min(style.rail, w / 5, h / 5) : 0;
-    if (!rail || h <= 5 || rail < 0.6) { box(f, fx0, fx1, t0, t0 + T, fy0, fy1, F, id); return; }
+    if (!rail || h <= 2 || rail < 0.35) { box(f, fx0, fx1, t0, t0 + T, fy0, fy1, F, id); return; }
     const rec = style.raised ? 0.4 : 0.25, face = t0 + T;
     box(f, fx0, fx1, t0, face - rec, fy0, fy1, F, id);
     // stiles run full height, rails between them — the way the grain runs on a real door
@@ -1148,7 +1148,7 @@ export function createScene(host, { onPick } = {}) {
           for (const dr of cp.drawers) grab('drawer', slideOut(f, cdep * 0.8), () => {
             front(f, x0 + dr.x, x0 + dr.x + dr.w, y + dr.y, y + dr.y + dr.h, d, S.doorT, L.drawer, F, F2, G, id);
             pulls(f, pullSpots(L.pullDrawer, x0 + dr.x, x0 + dr.x + dr.w, y + dr.y, y + dr.y + dr.h), d + S.doorT, M);
-            drawerBox(f, xi + S.slideClear / 2, x1 - t - S.slideClear / 2, d, y + dr.y + 0.5, Math.max(2.5, dr.h - S.drawerTopClear), cdep, id);
+            drawerBox(f, xi + S.slideClear / 2, x1 - t - S.slideClear / 2, d, y + dr.y + 0.5, (it.drawerBoxH ? Number(it.drawerBoxH) : Math.max(2.5, dr.h - S.drawerTopClear)), cdep, id);
           }, id);
           if (csl) {
             // sliding doors between the panels, the front ones sliding over the back ones, in a track top and bottom

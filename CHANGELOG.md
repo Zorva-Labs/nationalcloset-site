@@ -6,6 +6,7 @@
 - **Not changed:** the assignments deleted on 2026-10-07 (consult 40, jobs 48 and 49) are not restored, the "Blair Custom Interiors" installer row (#8) stays deactivated, and Gusto is untouched. No code change, so no deploy.
 - **Good to know:** as an active roster member he is mailed the crew brief for any visit with nobody assigned, like everyone on the roster.
 - **Still owed:** Michael hands Noah the CRM password (not kept in `~/.env`).
+- **Cindy Taylor's consult, 2:00 pm the same day (appointment 90):** Michael: "add Noah to the Cindy Taylor 2:00pm consult today and send him the info. Mark the consult as not cancelled", then "send a reminder to Cindy Taylor and let her know Noah will see her at 2:00pm". Riley had cancelled it in the CRM on 2026-12-28 with no reason logged and no notice to the customer. It is confirmed again (saved with `notify: false`), with Noah on it; Riley and Terry had been taken off it in the CRM at 10:04 that morning. Noah was sent the crew brief at 10:04 and again by the morning sweep at 10:09. Cindy got one reminder, written by hand and naming Noah (message #2996); the automatic one was held by claiming its `client_morning` row in `event_notices` (outcome `sent:by_hand`).
 
 
 ## 2026-12-29 — customize storage controls

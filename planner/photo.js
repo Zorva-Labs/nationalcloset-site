@@ -1,0 +1,71 @@
+import * as E from './cab/engine.js';
+import * as L from './cab/looks.js';
+import {addUnit,issues} from './model.js';
+export const PRIORITIES={balanced:'Balanced storage',hanging:'More hanging space',shelves:'More shelving and shoe space',drawers:'More drawers'};
+export const PHOTO_FEATURES={door:'Doors / doorway',window:'Windows',obstacle:'Vents, outlets, pipes or other obstacles'};
+const SHAPES=['single','reach','l','u','galley','rect','custom'];
+export function cleanPhotoResult(raw){
+  const z={shape:SHAPES.includes(raw?.shape)?raw.shape:null,priority:Object.hasOwn(PRIORITIES,raw?.priority)?raw.priority:'balanced',finish:L.FINISHES.some(x=>x.key===raw?.finish)?raw.finish:null,features:{}};
+  for(const k of Object.keys(PHOTO_FEATURES))z.features[k]=['seen','uncertain','not-clear'].includes(raw?.features?.[k])?raw.features[k]:'uncertain';
+  return z;
+}
+export async function preparePhoto(file){
+  if(!file||file.size>20*1024*1024||!/^image\/(jpeg|png|webp|heic|heif|avif)$/i.test(file.type))throw Error('Choose a JPEG, PNG, WebP or supported phone photo under 20 MB.');
+  const url=URL.createObjectURL(file);
+  try{
+    const image=new Image();image.src=url;await image.decode();
+    if(!image.naturalWidth||!image.naturalHeight)throw Error('Invalid photo.');
+    const s=Math.min(1,1024/Math.max(image.naturalWidth,image.naturalHeight));
+    const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(image.naturalWidth*s));cv.height=Math.max(1,Math.round(image.naturalHeight*s));
+    const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(image,0,0,cv.width,cv.height);
+    let data=cv.toDataURL('image/jpeg',0.83);if(data.length>750000)data=cv.toDataURL('image/jpeg',0.62);if(data.length>750000)throw Error('Use a smaller photo.');
+    return data;
+  }catch(e){throw Error('Could not open this photo. If using HEIC, export it as JPEG first.');}finally{URL.revokeObjectURL(url);}
+}
+export async function scanPhotos(rooms,inspiration){
+  const r=await fetch('/api/public/closet-photo',{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',body:JSON.stringify({rooms,inspiration,consent:true})});
+  let data;try{data=await r.json();}catch{throw Error('Photo analysis unavailable. Continue manually or try again later.');}
+  if(!r.ok)throw Error(data.error||'Photo analysis unavailable.');
+  return cleanPhotoResult(data);
+}
+const MIX={
+  balanced:['cl-double','cl-drawers','cl-long','cl-shelves','cl-shoes'],
+  hanging:['cl-double','cl-long','cl-double','cl-shelves'],
+  shelves:['cl-shelves','cl-shoes','cl-double','cl-shelves'],
+  drawers:['cl-drawers','cl-shelves','cl-double','cl-drawers']
+};
+// Start only from a measured, verified EMPTY room. The normal engine allocates
+// exact 1/16-inch widths and rejects wall/corner/opening conflicts. Never remove
+// obstacles or modify measurements to make the suggested units fit.
+export function generatePhotoLayout(D,shape,preferences){
+  if(E.projectOf(D)!=='closet'||D.walls.some(w=>w.items.length))throw Error('Start with an empty measured closet.');
+  if(issues(D,shape).some(x=>x.level==='err'))throw Error('Fix room measurement issues first.');
+  if(shape==='rect'&&!D.walls.some(w=>w.openings.some(o=>o.type==='door'||o.type==='opening')))throw Error('Add the entrance door or opening and its measurements before generating a walk-in layout.');
+  let d=structuredClone(D);const mix=MIX[preferences.priority]||MIX.balanced;
+  if(d.ceiling<84)E.setClosetTopHeight(d,d.ceiling,{apply:false});
+  let count=0,skipped=0;
+  // Keep opening/obstruction walls clear for manual placement. In reach-ins,
+  // the back wall is the safest initial run; side returns remain editable.
+  const walls=(shape==='reach'?[d.walls[1]]:d.walls.filter(w=>w.kind==='wall')).map(w=>w.id);
+  for(const wid of walls){
+    const w=d.walls.find(w=>w.id===wid);
+    if(w.openings.length||w.obstacles.length){skipped++;continue;}
+    const usable=w.length-2*E.playOf(w,d);
+    const target=Math.min(10,Math.max(1,Math.ceil(usable/34)));
+    for(let i=0;i<target;i++){
+      if(count>=24)break;
+      const candidates=[mix[count%mix.length],'cl-shelves','cl-double'];
+      let made=false;
+      for(const k of [...new Set(candidates)]){
+        const width=Math.floor(Math.min(36,usable/target)*16)/16;
+        if(width<8)continue;
+        try{const trial=structuredClone(d);addUnit(trial,trial.walls.find(w=>w.id===wid),k,{width});if(E.closetPlacementConflicts(trial).size||issues(trial,shape).some(x=>x.level==='err'))continue;d=trial;made=true;count++;break;}catch{/* rejected by geometry engine */}
+      }
+      if(!made)break;
+    }
+  }
+  if(!count)throw Error('No unobstructed section could be safely fitted. Add pieces manually after reviewing the room.');
+  if(E.closetPlacementConflicts(d).size||issues(d,shape).some(x=>x.level==='err'))throw Error('The suggested layout conflicts with this room. Your measured room is unchanged; use manual storage.');
+  if(L.FINISHES.some(x=>x.key===preferences.finish))d.look={...L.lookOf(d),finish:preferences.finish};
+  return {design:d,count,skipped};
+}

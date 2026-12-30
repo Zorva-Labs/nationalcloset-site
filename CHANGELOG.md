@@ -2173,3 +2173,6 @@ Newest first. One entry per session that changed this repo: what changed, why, w
 - Depth image: derive 12-inch from same 14-inch photo (identical items, shelf, camera)
 
 _Only the 80 most recent commits are listed; `git log` has the rest._
+
+## 2026-12-29 — Photo-assisted homeowner closet planner
+- Shared Cabinet Maker Pro photo-assisted planner; optional Cloudflare visual analysis, verified measurements and openings before automatic fit, editable 3D layout, no stored photos, 100 daily site scans and 3 per visitor. Added transient quota migration 0105 and privacy disclosure.

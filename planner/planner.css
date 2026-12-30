@@ -51,5 +51,7 @@
 .upper-trim-fields{display:grid;gap:8px;margin-top:7px}
 .studio-upper-trim:not([open])>.upper-trim-fields,.upper-trim-card:not([open])>.upper-trim-fields{display:none}
 
+.photo-card{background:#f7faf7;border:1px solid #b6cbbd;border-radius:14px;padding:14px;margin:14px 0}.photo-card h3{margin:4px 0;font-size:1.05rem}.photo-title .eyebrow{font-size:.68rem}.photo-card .field input[type=file]{max-width:100%;font-size:.78rem}.photo-previews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0}.photo-previews figure{margin:0}.photo-previews img{width:100%;height:82px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.photo-previews figcaption{font-size:.7rem;color:var(--muted)}.photo-confirm{display:flex;align-items:flex-start;gap:9px;font-size:.8rem;line-height:1.45;margin:12px 0}.photo-confirm input{flex:none;accent-color:var(--pine);width:18px;height:18px;margin:2px 0}.photo-result{background:white;padding:11px;border-radius:9px;border:1px solid var(--line);font-size:.83rem}.photo-result p{margin:6px 0}.photo-card button:disabled{opacity:.5}
+
 /* National Closet Company brand treatment */
 .brand .ncc-logo{width:62px;max-height:42px}.brand>span{font-size:1rem}.brand>span small{display:block;font-size:.68rem;font-weight:500;color:var(--muted)}@media(max-width:850px){.brand>span{display:block;font-size:.75rem;padding-left:8px}.brand .ncc-logo{width:45px}}

@@ -58,3 +58,7 @@ bucket_name = "nationalcloset-files"
 [[services]]
 binding = "MAIL"
 service = "nationalcloset-mail"
+
+# Optional, rate-capped photo analysis; raw images are not stored.
+[ai]
+binding = "AI"

@@ -1,5 +1,13 @@
 # Changelog — National Closet Company
 
+## 2026-12-30 — Crawlers no longer count as visits on /traffic
+- **Asked (Michael):** "fix all sites traffic pages."
+- **Was:** the site's own log counted crawlers from data-center networks as people.
+- **Now:** 84 more networks and 16 proxy sellers are logged as "Hosting network" (`functions/_middleware.js`, from traffic-kit). The label is on the page view only: forms, calls and lead sources are unchanged.
+- The Analytics tab's two notes about Google's tag now say bots are part of the gap.
+- **Expect** visits to step down from today. Earlier days keep their old figures.
+- **Owed:** nothing.
+
 ## 2026-12-30 — An alert for every use of the design studio; no date in the hero line
 - **Asked (Michael):** "send a notification every time someone uses the design it yourself feature on the site", then "also update this wording with no date: Custom closets are built to order — start your free design now and be organized by January."
 - **The alert:** `planner/notify.js` → `POST /api/public/planner-used` → a staff alert to hello@, once per visit, when a design is started or changed or a photo is analyzed (not on a page view). It gives the time, the source, the device and the estimated area. The studio asks for no name or phone, so it can't say who, and it sends nothing of the design. Not a lead, no ad conversion. Capped at 10 a day per network and 100 in all (migration 0106, `planner_uses`). `scripts/sync-homeowner-planner.mjs` keeps the script tag; the privacy page says the office gets the note (`docs/tracking.md` → The design studio alert).

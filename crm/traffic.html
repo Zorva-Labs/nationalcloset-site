@@ -1866,7 +1866,7 @@ function renderGa() {
   const ch = ((ga.dims || {}).channel || [])[0];
   $('ins-analytics').innerHTML = insightsHtml([
     { icon: 'chart', html: `Google Analytics counted <b>${fmt.plural(tot.sessions, 'session')}</b> in the last ${rangeLabel()}${pv.sessions ? `, ${tot.sessions >= pv.sessions ? 'up' : 'down'} ${fmt.pct(Math.abs(tot.sessions - pv.sessions) / pv.sessions)} on the period before` : ''}.` },
-    seen != null ? { icon: 'info', html: `Google’s tag saw <b>${fmt.pct(Math.min(seen, 9.99))}</b> of the visits the site logged itself. ${seen < 1 ? 'The rest blocked or never ran Google’s script.' : 'It counts some visits the site’s log does not, such as repeat sessions from one visit.'}` } : null,
+    seen != null ? { icon: 'info', html: `Google’s tag saw <b>${fmt.pct(Math.min(seen, 9.99))}</b> of the visits the site logged itself. ${seen < 1 ? 'The rest are visitors who block it or leave before it loads, and bots the site couldn’t tell from people.' : 'It counts some visits the site’s log does not, such as repeat sessions from one visit.'}` } : null,
     ch ? { icon: 'link', html: `Google files most sessions under <b>${esc(ch.label)}</b> (${fmt.int(ch.value)} in its last 28 days).` } : null,
   ]);
 
@@ -1886,7 +1886,7 @@ function renderGa() {
     const rows = [{ label: 'The site’s own log', value: edgeVisits, color: 'var(--s-violet)', what: 'visits' }, { label: 'Google Analytics', value: tot.sessions, color: 'var(--c)', what: 'sessions' }];
     $('ga-gap').innerHTML = barList(rows, { label: (r) => esc(r.label), value: (r) => r.value, sub: (r) => r.what, color: (r) => r.color })
       + `<p class="note" style="margin-top:14px">${seen == null ? 'Once both have counted some visits, this compares them.' : seen < 1
-        ? `For every 100 visits the site logged, Google’s tag saw about <b>${Math.round(seen * 100)}</b>. Ad blockers, privacy browsers and people leaving before the page loads make up the difference.`
+        ? `For every 100 visits the site logged, Google’s tag saw about <b>${Math.round(seen * 100)}</b>. Ad blockers, privacy browsers, people leaving before the page loads, and bots the site couldn’t tell from people make up the difference.`
         : 'Google counted as many sessions as the site logged visits. Google starts a new session after 30 minutes idle, so one visit can be two sessions.'}</p>`;
   });
   const dims = ga.dims || {};

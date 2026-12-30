@@ -1,5 +1,11 @@
 # Changelog — National Closet Company
 
+
+## 2026-12-30 — NCC Google Ads delivery recovery
+
+- **Ads:** At Michael's request, restored capped Maximize Clicks ($24 maximum CPC) to NCC Search Campaign 24585713194; average daily budget remains $170. The December 29 daily watchdog had reinstated Maximize Conversions after the December 28 bidding change. Updated the watchdog to keep the same strategy and cap. API validated and read back the changed bidding, five exact-match negatives (493 total), unchanged saved-inquiry goal and unchanged NLC settings. No budget, targeting, website, lead routing or other campaign changes.
+- **Verified:** the five paid landing pages return HTTP 200 and contain consultation forms; no real lead was submitted. The guard's stable and drift paths were tested with fictional API responses, including unchanged NLC and old-account rules. Delivery and actual paid inquiries need follow-up once data has accrued.
+
 ## 2026-12-30 — Noah Blair back in the CRM as a sales rep
 - **Asked (Michael):** "add Noah Blair back to the crm as a salesperson."
 - **CRM:** team member #13 "Noah Blair", title "Sales Rep", noah@blaircustominteriors.com (his address on the roster until 2026-10-07), 615-982-0074, added through `/api/team`, and a `sales` login (#11) through `/api/logins`. Sign-in checked live: it opens, his leads and jobs are empty until an admin assigns him something, and the sign-ins list refuses him.

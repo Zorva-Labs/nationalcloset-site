@@ -1,5 +1,10 @@
 # Changelog — National Closet Company
 
+## 2026-12-29 — practical auto-fill
+
+- Sync minimum 12-inch automatic units, double hang / shoe tower / long hang priority, large-closet drawer and door gating and one-click reversible refill. Manual smaller sizes remain available.
+
+
 ## 2026-12-29 — planner navigation
 
 - Sync pan arrows, zoom controls, reset and drag-to-pan in 3D; click empty background to deselect. Tested 2D and 3D interactions with no change to stored dimensions.

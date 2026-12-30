@@ -122,32 +122,24 @@ export async function scanPhotos(rooms,inspiration){
   if(isPhotoTest()&&data.privateTest!==true){try{sessionStorage.removeItem(testKey);}catch{}testToken='';}
   return cleanPhotoResult(data);
 }
-const MIX={
-  balanced:['cl-double','cl-drawers','cl-long','cl-shelves','cl-shoes'],
-  hanging:['cl-double','cl-long','cl-double','cl-shelves'],
-  shelves:['cl-shelves','cl-shoes','cl-double','cl-shelves'],
-  drawers:['cl-drawers','cl-shelves','cl-double','cl-drawers']
-};
-function fitObstructedWall(d,w,shape,mix,source){
+function fitObstructedWall(d,w,shape,large,offset,source){
   const trial=structuredClone(d),tw=trial.walls.find(v=>v.id===w.id);
   const b=E.closetRunBounds(tw,trial,14),start=Math.ceil(b.start*16-1e-8)/16,end=Math.floor(b.end*16+1e-8)/16;
-  if(end-start<8)return null;
+  if(end-start<E.AUTO_MIN_WIDTH)return null;
   const blocks=[...tw.openings,...tw.obstacles].map(o=>[Math.max(start,Math.floor((Number(o.from)-0.5)*16)/16),Math.min(end,Math.ceil((Number(o.from)+Number(o.width)+0.5)*16)/16)]).filter(([a,b])=>b>a).sort((a,b)=>a[0]-b[0]);
   const merged=[];for(const q of blocks){const last=merged.at(-1);if(last&&q[0]<=last[1])last[1]=Math.max(last[1],q[1]);else merged.push(q);}
-  const pattern=source?.sections?.map(q=>q.kind)||mix,segments=[];let cursor=start;
+  const segments=[];let cursor=start;
   for(const [a,b] of merged){if(a>cursor)segments.push({from:cursor,to:a,open:true});if(b>cursor)segments.push({from:Math.max(a,cursor),to:b,open:false});cursor=Math.max(cursor,b);}
   if(cursor<end)segments.push({from:cursor,to:end,open:true});
   let n=0;const gap=width=>{if(width>0.01)tw.items.push(E.newItem('gap',{w:width},trial));};
   for(const s of segments){
-    const span=s.to-s.from;if(!s.open||span<8){gap(span);continue;}
-    const count=Math.min(8,Math.max(1,Math.ceil(span/36)));let remain=span;
-    for(let i=0;i<count;i++){
-      let k=pattern[n%pattern.length],width=Math.min(36,i===count-1?remain:Math.floor(span/count*16)/16);
-      if(width<24&&k==='cl-drawers'||width<18&&['cl-long','cl-double'].includes(k))k='cl-shelves';
-      if(width<8){gap(width);remain-=width;continue;}
-      const piece=E.newItem(k,{w:width},trial);tw.items.push(piece);n++;remain-=piece.w;
+    const span=s.to-s.from;
+    if(!s.open||span<E.AUTO_MIN_WIDTH){gap(span);continue;}
+    let used=0;
+    for(const [key,width] of E.autoClosetBays(span,{large,offset:offset+n,face:!!tw.photoFace})){
+      const piece=E.newItem(key,{w:width},trial);tw.items.push(piece);n++;used+=piece.w;
     }
-    while(remain>=8){const width=Math.min(36,remain);tw.items.push(E.newItem('cl-shelves',{w:width},trial));n++;remain-=width;}if(remain>0.01)gap(remain);
+    if(span-used>0.01)gap(span-used);
   }
   while(tw.items.at(-1)?.kind==='gap')tw.items.pop();
   if(!n)return null;
@@ -206,9 +198,9 @@ function generatePhotoLayoutCore(D,shape,preferences){
   if(E.projectOf(D)!=='closet'||D.walls.some(w=>w.items.length))throw Error('Start with an empty measured closet.');
   if(issues(D,shape).some(x=>x.level==='err'))throw Error('Fix room measurement issues first.');
   if(!preferences.estimated&&shape==='rect'&&!D.walls.some(w=>w.openings.some(o=>o.type==='door'||o.type==='opening')))throw Error('Add the entrance door or opening and its measurements before generating a walk-in layout.');
-  let d=structuredClone(D);const mix=MIX[preferences.priority]||MIX.balanced;
+  let d=structuredClone(D);const large=E.largeAutoCloset(d);
   if(d.ceiling<84)E.setClosetTopHeight(d,d.ceiling,{apply:false});
-  let count=0,skipped=0,skippedSections=0,photoCount=0;
+  let count=0,layoutOffset=0,skipped=0,skippedSections=0,photoCount=0;
   // Build only into measured, usable wall runs. The homeowner chooses which
   // photo corresponds to walls A/B/C/D; never infer the camera's orientation.
   const candidates=shape==='reach'?[d.walls[1]]:d.walls.filter(w=>w.kind==='wall'&&!w.photoReturn);
@@ -220,41 +212,44 @@ function generatePhotoLayoutCore(D,shape,preferences){
     const w=d.walls.find(w=>w.id===wid),chosen=preferences.assignments?.[wid]||'auto';
     if(chosen==='skip'||(preferences.estimated&&shape==='rect'&&!d.walls.some(v=>v.openings.some(o=>o.type==='door'||o.type==='opening'))&&w===d.walls[2])){skipped++;continue;}
     const source=w.photoFace?null:plans.find(p=>String(p.source)===chosen);
-    if(w.openings.length||w.obstacles.length){const r=fitObstructedWall(d,w,shape,mix,source);if(r){d=r.design;count+=r.count;if(source)photoCount+=r.count;}else skipped++;continue;}
-    const usable=w.length-2*E.playOf(w,d);
-    const target=Math.min(10,Math.max(1,Math.ceil(usable/34)));
-    const sections=w.photoFace?Array.from({length:target},()=>({kind:'cl-shelves',weight:2})):source?source.sections:Array.from({length:target},(_,i)=>({kind:mix[(count+i)%mix.length],weight:2}));
-    let weights=sections.reduce((n,x)=>n+x.weight,0);
-    for(const section of sections){
-      if(count>=24)break;
-      const width=Math.floor(Math.min(36,usable*(section.weight/weights))*16)/16;
-      const candidates=source?[section.kind]:[section.kind,'cl-shelves','cl-double'];
+    if(w.openings.length||w.obstacles.length){const r=fitObstructedWall(d,w,shape,large,layoutOffset,source);if(r){d=r.design;count+=r.count;if(!w.photoFace)layoutOffset+=r.count;if(source)photoCount+=r.count;}else skipped++;continue;}
+    const bounds=E.closetRunBounds(w,d,14),usable=Math.floor((bounds.end-bounds.start)*16)/16;
+    const sections=E.autoClosetBays(usable,{large,offset:layoutOffset,face:!!w.photoFace});
+    for(const [key,width] of sections){
+      if(count>=40)break;
       let made=false;
-      for(const k of [...new Set(candidates)]){
-        if(width<8||(k==='cl-drawers'&&width<24)||(['cl-long','cl-double'].includes(k)&&width<18))continue;
-        try{const trial=structuredClone(d);const home=trial.walls.find(w=>w.id===wid),it=addUnit(trial,home,k,{width});if(['cl-long','cl-double'].includes(k)&&it.w<18){it.style='shelves';it.preset='cl-shelves';it.shelves=5;}if(E.closetPlacementConflicts(trial).size||issues(trial,shape).some(x=>x.level==='err'))continue;d=trial;made=true;count++;if(source)photoCount++;break;}catch{/* rejected by geometry engine */}
+      for(const k of [...new Set([key,'cl-shoes'])]){
+        if(width<E.AUTO_MIN_WIDTH)continue;
+        try{
+          const trial=structuredClone(d),home=trial.walls.find(w=>w.id===wid),it=addUnit(trial,home,k,{width});
+          if(it.w<E.AUTO_MIN_WIDTH)continue;
+          if(['cl-long','cl-double'].includes(k)&&it.w<18){it.style='shoes';it.preset='cl-shoes';it.shelves=6;}
+          if(E.closetPlacementConflicts(trial).size||issues(trial,shape).some(x=>x.level==='err'))continue;
+          d=trial;made=true;count++;if(!w.photoFace)layoutOffset++;if(source)photoCount++;break;
+        }catch{/* insufficient measured space */}
       }
-      if(!made){skippedSections++;if(!source)break;}
+      if(!made){skippedSections++;break;}
     }
   }
   // Fill genuinely usable tails after all adjacent walls have been laid out.
   // Keep photo bay order; expand only the terminal ordinary shelf when safe.
-  for(const wid of d.photoStepped?walls:[]){
+  for(const wid of walls){
     if(preferences.assignments?.[wid]==='skip')continue;
     let w=d.walls.find(q=>q.id===wid);
     if(w.openings.length||w.obstacles.length||w.items.some(q=>q.kind==='gap')||!w.items.length)continue;
     const last=w.items.at(-1);
-    if(last.kind==='closet'&&last.style==='shelves'&&last.w<36){
+    if(last.kind==='closet'&&['shelves','shoes','double-hang','long-hang'].includes(last.style)&&last.w<36){
       try{const trial=structuredClone(d),tw=trial.walls.find(q=>q.id===wid),ti=tw.items.at(-1);E.fitClosetWidth(tw,trial,ti,36);if(!E.closetPlacementConflicts(trial).size&&!issues(trial,shape).some(q=>q.level==='err'))d=trial;}catch{}
     }
-    while(count<24){
+    while(count<40){
       const trial=structuredClone(d),tw=trial.walls.find(q=>q.id===wid);
-      try{addUnit(trial,tw,'cl-shelves',{width:36});if(E.closetPlacementConflicts(trial).size||issues(trial,shape).some(q=>q.level==='err'))break;d=trial;count++;}catch{break;}
+      try{const extra=addUnit(trial,tw,'cl-shoes',{width:36});if(extra.w<E.AUTO_MIN_WIDTH)break;if(E.closetPlacementConflicts(trial).size||issues(trial,shape).some(q=>q.level==='err'))break;d=trial;count++;}catch{break;}
     }
   }
   if(preferences.estimated&&plans.length&&Object.values(preferences.assignments||{}).some(v=>plans.some(p=>String(p.source)===v))&&photoCount===0)throw Error('The estimated room geometry did not leave useful space for the photo layout. Review the shape or obstruction sizes instead of generating a misleading design.');
   if(!count)throw Error('No unobstructed section could be safely fitted. Add pieces manually after reviewing the room.');
   if(E.closetPlacementConflicts(d).size||issues(d,shape).some(x=>x.level==='err'))throw Error('The suggested layout conflicts with this room. Your measured room is unchanged; use manual storage.');
   if(L.FINISHES.some(x=>x.key===preferences.finish))d.look={...L.lookOf(d),finish:preferences.finish};
-  return {design:d,count,skipped,skippedSections,photoCount};
+  if(d.walls.flatMap(w=>w.items).some(it=>E.storageUnit(it)&&!it.cornerBridge&&it.w<E.AUTO_MIN_WIDTH))throw Error('No standard section fits the remaining space.');
+  return {design:d,count,skipped,skippedSections,photoCount,large};
 }

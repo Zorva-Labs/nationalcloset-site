@@ -58,6 +58,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /* kind decides the row and the drawing; style decides the fronts. Sizes are
    the usual US standards and every one of them can be changed per item. */
 export const MAX_UNIT_WIDTH = 36;
+export const AUTO_MIN_WIDTH = 12;
 export const CLOSET_DRAWER_WIDTHS = [24, 28, 30];
 export const CLOSET_DRAWER_HEIGHTS = [3.5, 5, 7, 10, 12];
 export const storageUnit = it => ['base','wall','tall','closet'].includes(it.kind);
@@ -78,6 +79,53 @@ function manufacturingIssues(it,D) {
     if(bankEnd>Number(it.h)+0.01)out.push(['drawer-bank-height',bankEnd-Number(it.h),'These drawers do not fit vertically. Reduce the number or choose shallower drawers.']);
   }
   return out;
+}
+// Automatic closets prioritize usable hanging and shoe storage. A large
+// closet has at least 16 feet of usable frontage and, if opposing runs exist,
+// at least seven feet between those walls. Explicit manual choices stay free.
+export function largeAutoCloset(D){
+ const walls=D.walls.filter(w=>w.kind==='wall'&&!w.doorway&&!w.photoReturn&&Number(w.length)>=48);
+ let frontage=0;
+ for(const w of walls){
+   const b=closetRunBounds(w,D,14),lo=b.start,hi=b.end;
+   const spans=[...(w.openings||[]),...(w.obstacles||[])].map(o=>[Math.max(lo,Number(o.from)),Math.min(hi,Number(o.from)+Number(o.width))]).filter(q=>q[1]>q[0]).sort((a,b)=>a[0]-b[0]);
+   let end=lo,blocked=0;for(const [a,b] of spans){blocked+=Math.max(0,b-Math.max(a,end));end=Math.max(end,b);}
+   frontage+=Math.max(0,hi-lo-blocked);
+ }
+ // Reserve the perpendicular section depth plus the 10-inch corner gap.
+ for(const w of walls){const next=roundNext(D,w),c=cornerAfter(D,w);if(walls.includes(next)&&c.side!=='left'&&c.angle<=150)frontage-=24;}
+ if(frontage<192)return false;
+ const f=wallFrames(D);
+ for(let i=0;i<walls.length;i++)for(let j=i+1;j<walls.length;j++){
+   const A=walls[i],B=walls[j],a=f.get(A.id),b=f.get(B.id);if(!a||!b||Math.min(A.length,B.length)<48)continue;
+   const dot=a.n[0]*b.n[0]+a.n[1]*b.n[1];if(dot>-.99)continue;
+   const dx=b.p[0]-a.p[0],dy=b.p[1]-a.p[1],distance=dx*a.n[0]+dy*a.n[1];
+   if(distance>0&&distance<84)return false;
+ }
+ return true;
+}
+const OPEN_AUTO=['cl-double','cl-shoes','cl-long'];
+const LARGE_AUTO=['cl-double','cl-shoes','cl-long','cl-double','cl-drawers','cl-long','cl-shoes','cl-tower-doors'];
+// Split exact available frontage into practical widths, with narrower shoe
+// towers between hanging sections. No sub-12-inch shelf or custom drawer.
+export function autoClosetBays(span,{large=false,offset=0,face=false}={}){
+ const width=Math.floor((Number(span)||0)*16+1e-8)/16;if(width<AUTO_MIN_WIDTH)return [];
+ const pattern=large?LARGE_AUTO:OPEN_AUTO;
+ let n=Math.max(Math.ceil(width/MAX_UNIT_WIDTH),width>=96?Math.ceil(width/32):width>=60?3:1);
+ let keys=Array.from({length:n},(_,i)=>face?'cl-shoes':pattern[(offset+i)%pattern.length]);
+ const limits=k=>k==='cl-drawers'?[24,24,30]:k==='cl-shoes'?[12,18,36]:k==='cl-tower-doors'?[18,24,36]:[18,30,36];
+ if(keys.reduce((v,k)=>v+limits(k)[2],0)<width){keys.push(face?'cl-shoes':'cl-double');n++;}
+ // In a tight span replace any oversized minimum with a useful shoe bay.
+ let min=keys.reduce((v,k)=>v+limits(k)[0],0);
+ for(let i=keys.length-1;i>=0&&min>width;i--){const old=limits(keys[i])[0];keys[i]='cl-shoes';min+=12-old;}
+ while(keys.length&&min>width){min-=limits(keys.pop())[0];}
+ const bays=keys.map(k=>({key:k,width:limits(k)[0]}));
+ let left=r16(width-bays.reduce((v,b)=>v+b.width,0));
+ for(const maxIndex of [1,2])for(const b of (maxIndex===1?bays:[...bays].sort((a,b)=>Number(a.key==='cl-shoes')-Number(b.key==='cl-shoes')))){
+   if(b.key==='cl-drawers'){const next=CLOSET_DRAWER_WIDTHS.filter(n=>n<=Math.min(limits(b.key)[maxIndex],b.width+left)).at(-1)||b.width;left=r16(left-(next-b.width));b.width=next;}
+   else{const add=Math.min(left,Math.max(0,limits(b.key)[maxIndex]-b.width));b.width=r16(b.width+add);left=r16(left-add);}
+ }
+ return bays.map(b=>[b.key,b.width]);
 }
 export const PRESETS = [
   { group: 'Base cabinets', items: [
@@ -365,10 +413,8 @@ export function closetStarter() {
 export function fillReachIn(D) {
   const wall = D.walls.find((w) => w.name === 'B') || D.walls[1] || D.walls[0];
   if (!wall) return D;
-  const play = playOf(wall, D), usable = Math.max(24, (Number(wall.length) || 96) - 2 * play);
-  const n=Math.max(1,Math.ceil(usable/36)), each=Math.floor(usable/n*16)/16;
-  if(usable>=72&&usable<=96){const mid=24,side=r16((usable-mid)/2);wall.items=[newItem('cl-double',{w:side},D),newItem('cl-shelves',{w:mid},D),newItem('cl-double',{w:r16(usable-side-mid)},D)];}
-  else wall.items=Array.from({length:n},(_,i)=>newItem(['cl-double','cl-shelves','cl-long'][i%3],{w:i===n-1?r16(usable-each*(n-1)):each},D));
+  const usable=Math.max(0,Number(wall.length)-2*playOf(wall,D));
+  wall.items=autoClosetBays(usable,{large:largeAutoCloset(D)}).map(([key,w])=>newItem(key,{w},D));
   return D;
 }
 export function starterDesign(project) {
@@ -1978,7 +2024,7 @@ const upperSource=p=>p&&!p.top&&!p.it.slope&&!p.it.upperFor&&!isCornerCab(p.it)&
   p.it.kind==='closet'&&!['corner','bridge'].includes(p.it.style)&&!openPantry(p.it)||
   p.it.kind==='tall'||(p.it.kind==='wall'&&p.row==='upper'&&!['mirror','supports','spice'].includes(p.it.style)));
 export function quickUpperSpec(w,D,p){
-  if(!w||w.kind!=='wall'||w.doorway||!upperSource(p)||p.w<8||p.w>MAX_UNIT_WIDTH||p.d<4)return null;
+  if(!w||w.kind!=='wall'||w.doorway||!upperSource(p)||p.w<AUTO_MIN_WIDTH||p.w>MAX_UNIT_WIDTH||p.d<4)return null;
   const elev=r16(p.y+p.h),available=ceilingOver(w,D,p.x,p.x+p.w,p.d)-crownDrop(D)-elev;
   const h=Math.floor(Math.min(48,available)*16+1e-8)/16;
   if(h<6)return null;
@@ -2191,7 +2237,10 @@ function bestFit(requested,min,attempt,it){
 }
 export function placeClosetItem(w,D,it,{at=null}={}){
   if(projectOf(D)!=='closet'){w.items.push(it);return {item:it,adjusted:false};}
-  const old=closetPlacementConflicts(D),requested=Number(it.w),min=canFill(it)||it.kind==='closet'?minFitWidth(it,D):requested;
+  const old=closetPlacementConflicts(D),requested=Number(it.w),physical=canFill(it)||it.kind==='closet'?minFitWidth(it,D):requested;
+  // Adding a standard unit is automatic; only an explicitly sized custom
+  // section below 12 may retain its already requested smaller dimension.
+  const min=storageUnit(it)&&requested>=AUTO_MIN_WIDTH?Math.max(AUTO_MIN_WIDTH,physical):physical;
   const attempt=width=>{
     const trial=cloneFit(D),tw=trial.walls.find(x=>x.id===w.id),ti={...cloneFit(it),w:width};
     if(ti.style==='corner'&&ti.leg==null)ti.leg=requested;
@@ -2207,7 +2256,7 @@ export function placeClosetItem(w,D,it,{at=null}={}){
 }
 export function fitClosetWidth(w,D,it,width){
   if(projectOf(D)!=='closet'){const n=standardWidth(it,width);if(n===null)throw Error('Choose a standard drawer width.');it.w=n;return n;}
-  const old=closetPlacementConflicts(D),requested=Number(width),min=Math.min(Number(it.w),minFitWidth(it,D));
+  const old=closetPlacementConflicts(D),requested=Number(width),physical=Math.min(Number(it.w),minFitWidth(it,D)),min=storageUnit(it)&&requested>=AUTO_MIN_WIDTH?Math.max(AUTO_MIN_WIDTH,physical):physical;
   const attempt=n=>{const trial=cloneFit(D),tw=trial.walls.find(x=>x.id===w.id),ti=tw.items.find(x=>x.id===it.id);ti.w=n;snapClosetRun(tw,trial,{item:ti});syncCornerBridges(trial);return closetPlacementError(old,trial)?null:{trial,tw,ti};};
   const result=bestFit(requested,min,attempt,it);
   if(!result)throw Error('That width does not fit without a collision. Keep the previous dimensions or move the section.');
@@ -2222,7 +2271,7 @@ export function fitPackedClosetWall(w,D){
   if(clear(trial)){applyFit(w,D,tw,trial);return false;}
   const last=layoutWall(tw,trial).filter(p=>p.row==='lower'&&p.it.kind==='closet'&&!cornerPiece(p.it)&&p.it.style!=='bridge').sort((a,b)=>a.x+a.w-b.x-b.w).at(-1)?.it;
   if(!last)throw Error('This wall has a conflict that cannot be automatically fitted. Move or remove the blocking item.');
-  const base=cloneFit(trial),requested=Number(last.w),min=Math.min(requested,minFitWidth(last,D));
+  const base=cloneFit(trial),requested=Number(last.w),min=requested<AUTO_MIN_WIDTH?requested:Math.max(AUTO_MIN_WIDTH,Math.min(requested,minFitWidth(last,D)));
   const result=bestFit(requested,min,n=>{const t=cloneFit(base),v=t.walls.find(x=>x.id===w.id);v.items.find(x=>x.id===last.id).w=n;snapClosetRun(v,t,{enable:true});syncCornerBridges(t);return clear(t)?{trial:t,tw:v}:null;},last);
   if(!result)throw Error('No room remains for the last section. Remove or narrow a section before packing.');
   applyFit(w,D,result.tw,result.trial);return true;

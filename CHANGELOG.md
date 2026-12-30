@@ -2182,3 +2182,6 @@ _Only the 80 most recent commits are listed; `git log` has the rest._
 
 ## 2026-12-29 — Improved photo design
 - Two-step photo workflow, immediate visual storage concept, ordered AI recommendations from photos, verified measurements then direct editable 3D, wall mapping and fit checks. Private test links continue to work.
+
+## 2026-12-29 — Photo estimated geometry
+- Rough estimates from visible scale objects, detected bump-outs as editable physical obstructions, fitted storage runs around openings, explicit not-for-fabrication warning until field verification.

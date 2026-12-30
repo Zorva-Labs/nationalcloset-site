@@ -715,6 +715,8 @@ function rowBounds(wall, row, D, d = 0) {
   }
   return { start, end, packed, taken };
 }
+// Measured photo concepts use the same corner-clearance calculation.
+export const closetRunBounds = (wall,D,depth=14) => rowBounds(wall,'lower',D,depth);
 /* Fill works on anything cut to the space. An appliance keeps its size, an end panel its thickness, and a corner piece its box. */
 export const canFill = (it) => ['base', 'wall', 'tall', 'closet', 'filler', 'gap'].includes(it.kind) && !cornerPiece(it)&&!it.cornerBridge;
 /* The empty space an item could take: { left, right, total, floor } in inches. The packed items after it move over as it grows. */
@@ -2089,6 +2091,19 @@ export function closetPlacementConflicts(D,{anyProject=false}={}){
       const spec=quickUpperSpec(w,D,lay.find(p=>p.it.id===it.upperFor));
       if(!spec||['w','h','d','elev','x'].some(k=>Math.abs(Number(it[k])-Number(spec[k]))>eps))
         add('upper-fit:'+it.id,1,[w.id],`Wall ${w.name}: an attached upper no longer fits above its section. Remove it or unlock its dimensions first; at least 6″ must remain below the ceiling or crown.`,[it.id]);
+    }
+  }
+  // Structural protrusions on an adjoining wall are also real volumes. A
+  // closet section can collide with a bump-out on the OTHER wall at a corner.
+  for(const a of boxes)for(const wall of D.walls){
+    if(wall.id===a.w.id||wall.kind!=='wall')continue;
+    const f=frames.get(wall.id);if(!f)continue;
+    for(const o of wall.obstacles||[]){
+      const depth=Number(o.depth)||0,z=Number(o.elev)||0,h=Number(o.height)||0;
+      if(depth<=eps||h<=eps||overlap(a.z0,a.z1,z,z+h)<=eps)continue;
+      const x=Number(o.from)||0,w=Number(o.width)||0;if(w<=eps)continue;
+      const block=planQuad(f,x,x+w,0,depth);
+      add('cross-obstacle:'+a.it.id+':'+o.id,quadHit(a.r,block),[a.home.id,wall.id],`Wall ${a.home.name}: that section would collide with an obstruction on wall ${wall.name}.`,[a.it.id]);
     }
   }
   // A deep section must not hit a different actual wall (including an opposing

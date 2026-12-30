@@ -1,6 +1,6 @@
 import * as E from './cab/engine.js';
 import * as L from './cab/looks.js';
-import {addUnit,issues} from './model.js';
+import {addUnit,issues,opening,obstacle,measure} from './model.js';
 // Private test links use a URL fragment (not sent in request URLs). Keep the
 // code in session storage, never in a saved design, and strip it from the URL.
 const testKey='cmp-photo-private-test';
@@ -14,11 +14,61 @@ export const isPhotoTest=()=>/^[a-f0-9]{48}$/.test(testToken);
 export const PRIORITIES={balanced:'Balanced storage',hanging:'More hanging space',shelves:'More shelving and shoe space',drawers:'More drawers'};
 export const PHOTO_FEATURES={door:'Doors / doorway',window:'Windows',obstacle:'Vents, outlets, pipes or other obstacles'};
 const SHAPES=['single','reach','l','u','galley','rect','custom'];
+export const DETAIL_LABELS={chase:'Wall bump-out / pipe chase',soffit:'Soffit / bulkhead',door:'Room doorway',window:'Window',vent:'Vent',outlet:'Outlet',other:'Other obstruction'};
+export const REFERENCE_LABELS={hanger:'Clothes hangers',shoe:'Shoes',clothing:'Clothing',door:'Door',shelf:'Shelving',other:'Visible household object',none:'No reliable scale reference'};
+const DIM_KEYS=['width','depth','left','right','ceiling'];
+const est=(v,lo,hi)=>typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi?Math.round(v):null;
+export function photoGeometry(raw){
+  const dimensions={};for(const k of DIM_KEYS)dimensions[k]=est(raw?.dimensions?.[k],k==='ceiling'?72:12,k==='ceiling'?240:600);
+  const details=(Array.isArray(raw?.details)?raw.details:[]).slice(0,10).filter(o=>Object.hasOwn(DETAIL_LABELS,o?.type)).map(o=>({source:Number.isInteger(o.source)?Math.min(3,Math.max(1,o.source)):1,type:o.type,wall:['back','left','right','entry','unknown'].includes(o.wall)?o.wall:'unknown',start:typeof o.start==='number'&&o.start>=0&&o.start<=1?o.start:null,width:est(o.width,1,600),height:est(o.height,1,240),depth:est(o.depth,0,96),elev:est(o.elev,0,240),confidence:o.confidence==='seen'?'seen':'possible'}));
+  return {dimensions,details,reference:Object.hasOwn(REFERENCE_LABELS,raw?.reference)?raw.reference:'none'};
+}
+export function estimatedRoomValues(shape,g){
+  const d=photoGeometry(g).dimensions;
+  // Unknowns are explicitly illustrative placeholders, NOT image observations.
+  const defaults={width:96,depth:shape==='reach'?24:96,left:96,right:96,ceiling:96};
+  return Object.fromEntries(DIM_KEYS.map(k=>[k,d[k]??defaults[k]]));
+}
+export function roomWallOptions(shape){
+  return shape==='reach'||shape==='u'?[['0','Wall A (left)'],['1','Wall B (back)'],['2','Wall C (right)']]:shape==='rect'?[['0','Wall A (back)'],['1','Wall B (right)'],['2','Wall C (entry)'],['3','Wall D (left)']]:shape==='l'?[['0','Wall A (back)'],['1','Wall B (right)']]:shape==='galley'?[['0','Wall A'],['2','Wall C (opposite)']]:[['0','Wall A']];
+}
+export function preferredWall(shape,side){
+  if(shape==='reach'||shape==='u')return side==='left'?'0':side==='right'?'2':'1';
+  if(shape==='rect')return side==='right'?'1':side==='entry'?'2':side==='left'?'3':'0';
+  if(shape==='l')return side==='right'?'1':'0';
+  if(shape==='galley')return side==='right'?'2':'0';
+  return '0';
+}
+export function detailDefaults(o,ceiling){
+  const width=o.width??(o.type==='door'?30:o.type==='window'?24:o.type==='soffit'?36:o.type==='chase'?12:4),
+    height=o.height??(o.type==='door'?Math.min(80,ceiling):o.type==='window'?36:o.type==='chase'?ceiling:o.type==='soffit'?12:4),
+    depth=o.depth??(o.type==='chase'?6:o.type==='soffit'?12:0),
+    elev=o.elev??(o.type==='window'?36:o.type==='soffit'?Math.max(0,ceiling-height):0);
+  return {width,height,depth,elev,start:Math.round((o.start??0.5)*100)};
+}
+// Use confirmed form values to construct real modeled protrusions/openings.
+// Estimated geometry is clamped only to plausible room dimensions and remains
+// explicitly marked not verified. Never silently clamp a verified measurement.
+export function applyPhotoDetails(D,shape,g,values,verified=false){
+  const details=photoGeometry(g).details;
+  for(let i=0;i<details.length;i++){
+    if(values['detail-use-'+i]!=='on')continue;
+    const o=details[i],idx=Number(values['detail-wall-'+i]),w=D.walls[idx];
+    if(!w||w.kind!=='wall')throw Error('Choose a physical wall for each feature.');
+    const read=(k,lo,hi)=>measure(values['detail-'+k+'-'+i],lo,hi,k);
+    let width=read('width',1,600),height=read('height',1,240),elev=read('elev',0,240),depth=read('depth',0,96);
+    let from=read('start',0,600);
+    if(!verified){width=Math.min(width,w.length);height=Math.min(height,D.ceiling);elev=Math.min(elev,Math.max(0,D.ceiling-height));from=Math.min(from,w.length-width);}
+    if(o.type==='door'||o.type==='window')w.openings.push(opening(w,{type:o.type,from,width,height,sill:elev,hinge:'L'},D.ceiling));
+    else w.obstacles.push(obstacle(w,{type:o.type,from,width,height,elev,depth},D.ceiling));
+  }
+}
+
 export const PHOTO_SECTIONS={'cl-long':'Long hanging','cl-double':'Double hanging','cl-shelves':'Shelf tower','cl-drawers':'Drawer tower','cl-shoes':'Shoe shelves','cl-tower-doors':'Closed cabinet'};
 export function photoPlans(raw){return (Array.isArray(raw)?raw:[]).slice(0,4).filter(p=>Number.isInteger(p?.source)&&p.source>=1&&p.source<=4&&Array.isArray(p.sections)).map(p=>({source:p.source,inspiration:p.inspiration===true,sections:p.sections.slice(0,8).filter(x=>Object.hasOwn(PHOTO_SECTIONS,x?.kind)).map(x=>({kind:x.kind,weight:[1,2,3].includes(x.weight)?x.weight:2}))})).filter(p=>p.sections.length);}
 export const planLabel=p=>p.inspiration?'Inspiration picture':'Room photo '+p.source;
 export function cleanPhotoResult(raw){
-  const z={shape:SHAPES.includes(raw?.shape)?raw.shape:null,priority:Object.hasOwn(PRIORITIES,raw?.priority)?raw.priority:'balanced',finish:L.FINISHES.some(x=>x.key===raw?.finish)?raw.finish:null,features:{},plans:photoPlans(raw?.plans)};
+  const z={shape:SHAPES.includes(raw?.shape)?raw.shape:null,priority:Object.hasOwn(PRIORITIES,raw?.priority)?raw.priority:'balanced',finish:L.FINISHES.some(x=>x.key===raw?.finish)?raw.finish:null,features:{},plans:photoPlans(raw?.plans),geometry:photoGeometry(raw?.geometry)};
   for(const k of Object.keys(PHOTO_FEATURES))z.features[k]=['seen','uncertain','not-clear'].includes(raw?.features?.[k])?raw.features[k]:'uncertain';
   return z;
 }
@@ -48,13 +98,39 @@ const MIX={
   shelves:['cl-shelves','cl-shoes','cl-double','cl-shelves'],
   drawers:['cl-drawers','cl-shelves','cl-double','cl-drawers']
 };
+function fitObstructedWall(d,w,shape,mix,source){
+  const trial=structuredClone(d),tw=trial.walls.find(v=>v.id===w.id);
+  const b=E.closetRunBounds(tw,trial,14),start=Math.ceil(b.start*16-1e-8)/16,end=Math.floor(b.end*16+1e-8)/16;
+  if(end-start<8)return null;
+  const blocks=[...tw.openings,...tw.obstacles].map(o=>[Math.max(start,Math.floor((Number(o.from)-0.5)*16)/16),Math.min(end,Math.ceil((Number(o.from)+Number(o.width)+0.5)*16)/16)]).filter(([a,b])=>b>a).sort((a,b)=>a[0]-b[0]);
+  const merged=[];for(const q of blocks){const last=merged.at(-1);if(last&&q[0]<=last[1])last[1]=Math.max(last[1],q[1]);else merged.push(q);}
+  const pattern=source?.sections?.map(q=>q.kind)||mix,segments=[];let cursor=start;
+  for(const [a,b] of merged){if(a>cursor)segments.push({from:cursor,to:a,open:true});if(b>cursor)segments.push({from:Math.max(a,cursor),to:b,open:false});cursor=Math.max(cursor,b);}
+  if(cursor<end)segments.push({from:cursor,to:end,open:true});
+  let n=0;const gap=width=>{if(width>0.01)tw.items.push(E.newItem('gap',{w:width},trial));};
+  for(const s of segments){
+    const span=s.to-s.from;if(!s.open||span<8){gap(span);continue;}
+    const count=Math.min(8,Math.max(1,Math.ceil(span/36)));let remain=span;
+    for(let i=0;i<count;i++){
+      let k=pattern[n%pattern.length],width=i===count-1?remain:Math.floor(span/count*16)/16;
+      if(width<12&&k==='cl-drawers')k='cl-shelves';
+      if(width<8){gap(width);remain-=width;continue;}
+      tw.items.push(E.newItem(k,{w:width},trial));n++;remain-=width;
+    }
+  }
+  while(tw.items.at(-1)?.kind==='gap')tw.items.pop();
+  if(!n)return null;
+  E.snapClosetRun(tw,trial,{enable:true});
+  if(E.closetPlacementConflicts(trial).size||issues(trial,shape).some(q=>q.level==='err'))return null;
+  return {design:trial,count:n};
+}
 // Start only from a measured, verified EMPTY room. The normal engine allocates
 // exact 1/16-inch widths and rejects wall/corner/opening conflicts. Never remove
 // obstacles or modify measurements to make the suggested units fit.
 export function generatePhotoLayout(D,shape,preferences){
   if(E.projectOf(D)!=='closet'||D.walls.some(w=>w.items.length))throw Error('Start with an empty measured closet.');
   if(issues(D,shape).some(x=>x.level==='err'))throw Error('Fix room measurement issues first.');
-  if(shape==='rect'&&!D.walls.some(w=>w.openings.some(o=>o.type==='door'||o.type==='opening')))throw Error('Add the entrance door or opening and its measurements before generating a walk-in layout.');
+  if(!preferences.estimated&&shape==='rect'&&!D.walls.some(w=>w.openings.some(o=>o.type==='door'||o.type==='opening')))throw Error('Add the entrance door or opening and its measurements before generating a walk-in layout.');
   let d=structuredClone(D);const mix=MIX[preferences.priority]||MIX.balanced;
   if(d.ceiling<84)E.setClosetTopHeight(d,d.ceiling,{apply:false});
   let count=0,skipped=0,skippedSections=0,photoCount=0;
@@ -64,9 +140,10 @@ export function generatePhotoLayout(D,shape,preferences){
   const plans=photoPlans(preferences.plans);
   for(const wid of walls){
     const w=d.walls.find(w=>w.id===wid),chosen=preferences.assignments?.[wid]||'auto';
-    if(chosen==='skip'||w.openings.length||w.obstacles.length){skipped++;continue;}
-    const usable=w.length-2*E.playOf(w,d);
+    if(chosen==='skip'||(preferences.estimated&&shape==='rect'&&!d.walls.some(v=>v.openings.some(o=>o.type==='door'||o.type==='opening'))&&w===d.walls[2])){skipped++;continue;}
     const source=plans.find(p=>String(p.source)===chosen);
+    if(w.openings.length||w.obstacles.length){const r=fitObstructedWall(d,w,shape,mix,source);if(r){d=r.design;count+=r.count;if(source)photoCount+=r.count;}else skipped++;continue;}
+    const usable=w.length-2*E.playOf(w,d);
     const target=Math.min(10,Math.max(1,Math.ceil(usable/34)));
     const sections=source?source.sections:Array.from({length:target},(_,i)=>({kind:mix[(count+i)%mix.length],weight:2}));
     let weights=sections.reduce((n,x)=>n+x.weight,0);

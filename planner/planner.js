@@ -10,7 +10,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const f=v=>E.frac(Number(v));
 const inch=v=>f(v)+'″';
 const key='homeowner-planner-v1';
-const PLANNER_RELEASE='2026-12-29-quick-doors-1';
+const PLANNER_RELEASE='2026-12-29-storage-mix-1';
 const brand=document.body.dataset.brand||'Cabinet Maker Pro';
 const review=document.body.dataset.review||'/contact/';
 const labels=['Measure room','Add storage','Choose finishes','Review & share'];
@@ -45,7 +45,7 @@ function undo(redo=false){
   const from=redo?future:history,to=redo?history:future;
   if(!from.length)return;to.push(snapshot());state=JSON.parse(from.pop());err='';persist();render();
 }
-function showError(message){err=message;const el=$('error');if(el){el.textContent=message;el.hidden=false;el.focus();}else render();}
+function showError(message){err=message;const mix=$('storage-mix-tools')?.querySelector('.mix-result');if(mix&&/No additional .* fits/.test(message)){mix.textContent=message;mix.classList.add('error');}const el=$('error');if(el){el.textContent=message;el.hidden=false;el.focus();}else render();}
 function go(step){state.step=step;if(step===0)state.view='plan';if(step===1&&state.view==='plan')state.view='elev';if(step===2){state.view='3d';state.selected=null;}if(step===3)state.selected=null;persist();render();if(innerWidth<=850)$('steps').scrollIntoView({block:'start'});}
 const field=(label,name,value='',opts={})=>'<label class="field">'+esc(label)+'<input '+(opts.type?'type="'+opts.type+'" ':'')+'name="'+esc(name)+'" value="'+esc(value)+'" '+(opts.num?'inputmode="decimal" ':'')+(opts.required?'required ':'')+'autocomplete="off" '+(opts.placeholder?'placeholder="'+esc(opts.placeholder)+'" ':'')+'>'+ (opts.help?'<small>'+esc(opts.help)+'</small>':'')+'</label>';
 const selectField=(label,name,options,value)=>'<label class="field">'+esc(label)+'<select name="'+esc(name)+'">'+options.map(([v,t])=>'<option value="'+esc(v)+'"'+(String(v)===String(value)?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label>';
@@ -226,6 +226,8 @@ cornerPrompt.addEventListener('click',e=>{
 });
 async function renderDrawing(){
   const n=++drawVersion,canvas=$('canvas'),d=D();renderCornerPrompt();
+  const mixTools=$('storage-mix-tools'),mixVisible=state.step===1&&d&&state.type==='closet';
+  if(mixTools){mixTools.hidden=!mixVisible;mixTools.innerHTML=mixVisible?'<div class="mix-head"><strong>Customize storage</strong><small>Each click adds or converts one section. Undo anytime.</small></div><div class="mix-buttons">'+E.STORAGE_MIX_OPTIONS.map(o=>btn(o.label,'more-storage','secondary compact','data-mix="'+esc(o.key)+'"')).join('')+'</div><p class="mix-result" role="status">'+esc(state.mixNotice||'')+'</p>':'';}
   const doorTools=$('selected-door-tools'),doorItem=state.step===1&&d?selected():null;
   if(doorTools){
     const visible=doorItem&&E.quickDoorModes(doorItem,d).length>1;
@@ -314,6 +316,12 @@ document.addEventListener('click',e=>{
   if(a==='doors'||a==='drawers'){if(a==='doors')openDoors=!openDoors;else openDrawers=!openDrawers;renderDrawing();return;}
   commit(()=>{
     const w=activeWall(),it=selected(),d=D();
+    if(a==='more-storage'){
+      const result=E.increaseStorageMix(d,b.dataset.mix,{selected:it?.id});
+      state.D=result.design;state.wall=result.wallId;state.selected=result.itemId;state.mixNotice=result.message;
+      delete state.layoutOptimization;if(state.photoSummary){delete state.photoSummary.optimization;state.photoSummary.count=state.D.walls.flatMap(w=>w.items).filter(E.storageUnit).length;}
+      return;
+    }
     if(a==='toggle-unit-doors'&&it){E.toggleQuickDoors(it,d);return;}
     if(a==='refit-photo-corner'||a==='refill-photo-storage'){
       const empty=structuredClone(d);empty.walls.forEach(w=>w.items=[]);

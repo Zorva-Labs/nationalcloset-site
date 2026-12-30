@@ -2323,6 +2323,113 @@ export function fitPackedClosetWall(w,D){
   applyFit(w,D,result.tw,result.trial);return true;
 }
 
+// Quick storage priorities change one useful bay at a time. Preserve the
+// measured room, the other units, corner shelves and existing doors whenever
+// possible. More Drawers is an explicit homeowner choice, not an automatic
+// default for a small closet.
+export const STORAGE_MIX_OPTIONS=[
+  {key:'double',label:'More Double Hang',style:'double-hang',preset:'cl-double',width:36,plain:'double hanging'},
+  {key:'long',label:'More Long Hang',style:'long-hang',preset:'cl-long',width:30,plain:'long hanging'},
+  {key:'shoes',label:'More Shoe Storage',style:'shoes',preset:'cl-shoes',width:24,plain:'shoe storage'},
+  {key:'drawers',label:'More Drawers',style:'drawers',preset:'cl-drawers',width:30,plain:'drawers'}
+];
+const mixStraight=it=>it.kind==='closet'&&['double-hang','long-hang','shelves','shoes','drawers'].includes(it.style)&&!openPantry(it)&&!it.cornerBridge&&!it.upperFor&&Number(it.w)>=AUTO_MIN_WIDTH&&Number(it.w)<=MAX_UNIT_WIDTH;
+const mixMin=it=>['double-hang','long-hang'].includes(it.style)?18:12;
+export function storageMixStats(D){
+ const stats={double:0,long:0,shoes:0,drawers:0};
+ for(const w of D.walls)for(const it of w.items){
+   if(it.kind!=='closet')continue;
+   if(it.style==='double-hang')stats.double+=Number(it.w)||0;
+   if(it.style==='long-hang')stats.long+=Number(it.w)||0;
+   if(it.style==='shoes')stats.shoes+=Number(it.w)||0;
+   if(it.style==='drawers')stats.drawers+=clamp(Number(it.drawers)||4,1,8);
+ }
+ return stats;
+}
+function mixValidHeight(it,D){
+ const p=closetParts(it,D),base=closetBottom(it,D);
+ if(it.style==='double-hang')return it.w>=18&&p.rods.length===2&&p.rods[0]-p.rods[1]>=32&&p.rods[1]-base>=24;
+ if(it.style==='long-hang')return it.w>=18&&p.rods[0]-base>=42;
+ if(it.style==='drawers')return standardDrawer(it)&&CLOSET_DRAWER_WIDTHS.includes(Number(it.w))&&manufacturingIssues(it,D).length===0;
+ return Number(it.h)>=12&&it.w>=12;
+}
+export function increaseStorageMix(D,key,{selected=null}={}){
+ if(projectOf(D)!=='closet')throw Error('These storage choices are for closets.');
+ const option=STORAGE_MIX_OPTIONS.find(o=>o.key===key);if(!option)throw Error('Choose a storage preference.');
+ const baseline=closetPlacementConflicts(D),before=storageMixStats(D),errors=warnings(D).filter(q=>q.level==='err').length;
+ const frontage=d=>d.walls.reduce((n,w)=>n+w.items.filter(storageUnit).reduce((a,it)=>a+(Number(it.w)||0),0),0);
+ const oldFrontage=frontage(D);let best=null;
+ function consider(trial,w,it,rank,message){
+   if(!mixValidHeight(it,trial)||closetPlacementError(baseline,trial)||warnings(trial).filter(q=>q.level==='err').length>errors)return;
+   const after=storageMixStats(trial);if(after[key]<=before[key]+.01)return;
+   const loss=Math.max(0,oldFrontage-frontage(trial)),score=rank+(after[key]-before[key])*(key==='drawers'?2:1)-loss*6;
+   if(!best||score>best.score)best={design:trial,wallId:w.id,itemId:it.id,message,score};
+ }
+ // Add a new usable bay if there is genuine spare room; existing cabinet
+ // widths and types should not be sacrificed merely to increase a preference.
+ for(const w of D.walls.filter(w=>w.kind==='wall'&&!w.doorway&&!w.photoReturn&&w.items.length<40)){
+   const trial=cloneFit(D),tw=trial.walls.find(q=>q.id===w.id);
+   const it=newItem(option.preset,{w:option.width},trial);
+   try{placeClosetItem(tw,trial,it);consider(trial,tw,it,10000,'Wall '+w.name+': added '+frac(it.w)+'″ of '+option.plain+'.');}catch{}
+ }
+ if(best)return best;
+ // If an existing drawer stack has room for one more standard box, increase
+ // its count without taking away an open hanging or shoe bay.
+ if(key==='drawers')for(const w of D.walls)for(const old of w.items.filter(it=>mixStraight(it)&&standardDrawer(it)&&CLOSET_DRAWER_WIDTHS.includes(Number(it.w))&&CLOSET_DRAWER_HEIGHTS.includes(drawerBoxHeight(it,D)))){
+   const n=clamp(Number(old.drawers)||4,1,8);if(n>=8)continue;
+   const trial=cloneFit(D),tw=trial.walls.find(q=>q.id===w.id),it=tw.items.find(q=>q.id===old.id);
+   it.drawers=n+1;if(it.fronts==='upper'&&quickDoorModes(it,trial).length<2)continue;
+   consider(trial,tw,it,9000+(old.id===selected?5:0),'Wall '+w.name+': increased the drawer tower to '+it.drawers+' drawers.');
+ }
+ if(best)return best;
+ // Convert one fitting ordinary bay. A drawer bank is never silently removed
+ // by another preference; the user can edit it manually instead. Try exact
+ // widths first, then redistribute a standard drawer width difference across
+ // adjacent ordinary sections without making any automatic skinny sections.
+ for(const w of D.walls)for(const old of w.items.filter(it=>mixStraight(it)&&it.style!==option.style&&it.style!=='drawers')){
+   const widths=key==='drawers'?CLOSET_DRAWER_WIDTHS:[Number(old.w)];
+   for(const width of widths)for(const rebalance of width===Number(old.w)?[false]:[false,true]){
+     const trial=cloneFit(D),tw=trial.walls.find(q=>q.id===w.id),it=tw.items.find(q=>q.id===old.id);
+     const delta=r16(width-Number(old.w));let extraBay=false;it.style=option.style;it.preset=option.preset;it.w=width;
+     delete it.shelfAt;delete it.shelfGap;delete it.shelves;
+     if(key==='shoes')it.shelves=6;
+     if(key==='drawers'){
+       it.drawers=4;it.drawerBoxH=7;delete it.drawerH;delete it.drawerD;
+       if(it.fronts&&it.fronts!=='none'){it.fronts='upper';delete it.split;if(quickDoorModes(it,trial).length<2)continue;}
+     }
+     if(rebalance){
+       let remaining=Math.abs(delta);const index=tw.items.indexOf(it);
+       const neighbors=tw.items.filter(q=>q!==it&&mixStraight(q)&&!standardDrawer(q)&&(!q.fronts||q.fronts==='none')&&!q.shelfAt).sort((a,b)=>Math.abs(tw.items.indexOf(a)-index)-Math.abs(tw.items.indexOf(b)-index));
+       for(const q of neighbors){const capacity=delta>0?Math.max(0,q.w-mixMin(q)):Math.max(0,MAX_UNIT_WIDTH-q.w),n=r16(Math.min(remaining,capacity));q.w=r16(q.w+(delta>0?-n:n));remaining=r16(remaining-n);if(remaining<.01)break;}
+       if(remaining>.01&&delta>0)continue;
+       // A standard drawer width can leave a sliver. If neighboring sections
+       // have no room to widen, try a new >=12-inch shoe bay by redistributing
+       // that sliver and a little of the nearest compatible section.
+       if(remaining>.01&&delta<0){
+         const need=r16(Math.max(0,AUTO_MIN_WIDTH-remaining));
+         const donor=neighbors.find(q=>Number(q.w)-mixMin(q)>=need-.001);
+         if(need===0||donor){
+           const backup=donor?.w;
+           if(donor)donor.w=r16(Number(donor.w)-need);
+           try{snapClosetRun(tw,trial,{item:it});const shoe=newItem('cl-shoes',{w:r16(remaining+need)},trial);placeClosetItem(tw,trial,shoe);extraBay=true;}
+           catch{if(donor)donor.w=backup;snapClosetRun(tw,trial,{item:it});}
+         }
+       }
+     }
+     if(!mixValidHeight(it,trial))continue;
+     snapClosetRun(tw,trial,{item:it});syncCornerBridges(trial);
+     // Do not erase the only bay of a different desired type unnecessarily.
+     const source=STORAGE_MIX_OPTIONS.find(o=>o.style===old.style);
+     const sole=source&&before[source.key]<=Number(old.w)+.01?12:0;
+     const closed=old.fronts&&old.fronts!=='none'?14:0;
+     const cost=Math.abs(delta)*2+(old.shelfAt?10:0)+closed+sole+(rebalance?2:0);
+     consider(trial,tw,it,1000-cost+(old.id===selected?4:0),'Wall '+w.name+': changed '+frac(old.w)+'″ '+(old.style==='shelves'?'shelf tower':old.style.replaceAll('-',' '))+' to '+frac(it.w)+'″ of '+option.plain+'.'+(extraBay?' Added a full-size shoe bay to reuse the remaining space.':rebalance&&delta!==0?' Rebalanced adjoining widths to reuse space.':''));
+   }
+ }
+ if(!best)throw Error('No additional '+option.plain+' fits without compromising the existing units. Try editing a section manually or optimizing the room.');
+ return best;
+}
+
 export function warnings(D) {
   const out = [];
   const tags = numberItems(D);

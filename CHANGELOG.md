@@ -1,5 +1,10 @@
 # Changelog — National Closet Company
 
+## 2026-12-29 — customize storage controls
+
+- Sync one-click More Double Hang, More Long Hang, More Shoe Storage and More Drawers actions. Preserve dimensions, standard sections, existing doors and corners; support repeatable changes and Undo/Redo.
+
+
 ## 2026-12-29 — door controls and handle positions
 
 - Sync one-click doors directly above the selected drawing; coverage, count and hinge settings, protected drawer banks and reachable tall-door hardware. Preserve settings in saved design files.

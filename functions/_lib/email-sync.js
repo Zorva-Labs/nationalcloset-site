@@ -11,6 +11,7 @@
 
 import { getGoogleAccessToken, googleConfigured, impersonationUser } from "./google-auth.js";
 import { gmailBlockedUntil, noteGmailRateLimit, isGmailRateLimit } from "./gmail-backoff.js";
+import { alertSender } from "./email.js";
 import { deriveThreadKey } from "./email-vars.js";
 import { recordActivity } from "./db.js";
 import { bumpLeadStatusForward } from "./lifecycle.js";
@@ -100,7 +101,9 @@ export async function runGmailSync(env, { maxPerRun = 50, mailbox = MAILBOX } = 
       // OUTBOUND: sent from our mailbox (Sent folder). Log staff replies typed
       // directly in Gmail; skip CRM-generated mail and internal self-notes.
       if (isOurs(fromAddr)) {
-        const crmOrigin = (parsed.headers["x-ncc-origin"] || "").toString().toLowerCase() === "crm";
+        // Staff alerts arrive from crm@ (through Cloudflare): never client mail,
+        // even with Terry copied, so they are skipped on the address as well.
+        const crmOrigin = (parsed.headers["x-ncc-origin"] || "").toString().toLowerCase() === "crm" || fromAddr === alertSender(env).toLowerCase();
         const recips = [...(parsed.toAddrs || []), ...(parsed.ccAddrs || [])].filter((a) => a && !isOurs(a));
         if (crmOrigin || recips.length === 0) { skipped++; highWater = Math.max(highWater, internal); continue; }
         const clientAddr = recips[0].toLowerCase();

@@ -1,14 +1,12 @@
 // Cloudflare Pages Function — POST /api/lead
 // Receives contact-form submissions and emails the lead to hello@nationalclosetco.com
-// via the shared sendEmail() wrapper (Gmail API — Google Workspace).
+// via sendStaffAlert() (_lib/email.js: Cloudflare first, Gmail as the backup).
 
 import { spamReason, botReason, turnstileReason, scriptlessReason } from "../_lib/spam.js";
 import { sendStaffAlert } from "../_lib/email.js";
 import { visitOf, sourceTag, sourceText, sourceHtml } from "../_lib/visit.js";
 
-// Internal alert delivered to hello@, sent as hello@ via the Gmail API — an
-// authenticated self-send, so Gmail delivers it to the inbox normally. Reply-To
-// is set to the lead below so hitting Reply answers the customer directly.
+// Internal alert delivered to hello@, sent from crm@. Reply-To is set to the lead below so hitting Reply answers the customer directly.
 
 const esc = (s) =>
   String(s == null ? "" : s)

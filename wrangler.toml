@@ -18,8 +18,8 @@ IMAP_HOST = "imap.purelymail.com"
 IMAP_PORT = "993"
 MAIL_FROM = "National Closet Company <hello@nationalclosetco.com>"
 MAIL_DEFAULT_REPLY = "hello@nationalclosetco.com"
-# Internal alerts: delivered TO hello@ (STAFF_EMAIL), sent AS crm@ (ALERT_FROM_USER,
-# a real Workspace user the service account impersonates) so they are never
+# Internal alerts: delivered TO hello@ (STAFF_EMAIL), sent FROM crm@ (ALERT_FROM_USER,
+# an address on Cloudflare Email Sending, not a Workspace user) so they are never
 # self-addressed. See functions/_lib/email.js sendStaffAlert().
 STAFF_EMAIL = "hello@nationalclosetco.com"
 # The Monday status report (functions/api/internal/weekly-report.js; docs/automations.md): to Terry, Michael copied

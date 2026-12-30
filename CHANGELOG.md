@@ -1,5 +1,12 @@
 # Changelog — National Closet Company
 
+## 2026-12-30 — Staff alerts leave from crm@ through Cloudflare, Gmail as the backup
+- **Asked (Michael):** "did we get notified of the Brian Wiese lead?" We did: the alert for lead #133 reached hello@ on 2026-12-28 at 11:41 am Central. But it came from hello@ to hello@ ("me" in Gmail), because crm@ is not a Workspace user and Google refuses to send as it, so every alert fell back to hello@. Then: "Every staff alert goes from crm@ via Cloudflare, with Gmail as the backup."
+- **Done:** `sendEmail()` sends anything marked `sendAs` through the `nationalcloset-mail` Worker first, From crm@, and through Gmail only if Cloudflare refuses. That is every `sendStaffAlert()` (leads, texts, calls, payments, contracts, proposals) and the crew's briefs, cancellations and consult follow-ups. Reply on a lead alert now goes to the customer; the Gmail road dropped that Reply-To as self-addressed. Customer mail and the Monday report are unchanged: Gmail first, Cloudflare second.
+- **With it:** the inbox sync skips mail from crm@; a lead's alert and its "details added" follow-up share a `References` value, since Cloudflare writes its own Message-ID; the payment alert's saved row keeps the id the mail really has. The Worker itself did not change (comments only).
+- **Checked:** both roads and each refusal against stubbed Gmail and Cloudflare, before the deploy.
+- **Closes** the 2026-12-03 item to make crm@ a real Workspace user: it is no longer needed for alerts.
+
 ## 2026-12-30 — BRM (the new bookkeepers): CRM sign-ins for Adam and David Bednowitz
 - **Asked (Michael):** "email from Adam Bednowitz, the new book keeper. setup he and his father David Bednowitz with all access for crm, stripe and gusto. Email them the logins and passwords." Adam's email of the same day (#3005, after their Zoom) asks for the same three. BRM, LLC (brmcompany.com) is the outside accounting firm Terry brought in (his email of 2026-12-21).
 - **CRM:** two `admin` logins through `/api/logins`: abedno@brmcompany.com (#12) and dbedno@brmcompany.com (#13), both checked live. They are not on the team roster, so they get no crew briefs and show under "Other sign-ins" on `/crm/team`. Each was mailed his own password from hello@ (messages #3006 and #3007); the passwords are masked in the CRM's saved copies and not kept in `~/.env`. No code change, so no deploy.

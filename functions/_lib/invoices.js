@@ -57,12 +57,10 @@ async function notifyStaffPayment(env, { invoice, project, kind, method, amountC
   });
   const text = `${M.word}: ${amt} ${typeLbl} (${ml}) — ${who}, ${invoice.number}.`;
   const messageId = makeMessageId();
-  // Internal staff alert (to == hello@), sent as hello@ via the Gmail API. This is
-  // an authenticated self-send (not an external relay spoofing our domain), so
-  // Gmail delivers it to the inbox normally — no separate sender address needed.
+  // Internal staff alert, crm@ to hello@ (_lib/email.js sendStaffAlert).
   const res = await sendStaffAlert(env, { label: "National Closet Co. · Payments", subject, html, text, messageId }).catch(() => null);
   await logOutboundEmail(env, {
-    to: staffInbox(env), subject, html, text, messageId,
+    to: staffInbox(env), subject, html, text, messageId: res?.messageId || messageId,
     projectId: invoice.project_id, contactId: project?.contact_id || null,
     templateKind: `payment_${kind}_staff`,
     status: (res?.skipped || res?.error) ? "failed" : "sent",

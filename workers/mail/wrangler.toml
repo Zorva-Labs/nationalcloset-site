@@ -1,7 +1,6 @@
-# nationalcloset-mail — the CRM's second road for staff alerts, through Cloudflare
-# Email Sending (2026-12-03: Gmail refused every send from hello@, and a text and
-# call alerts went with it). _lib/email.js sendStaffAlert() uses it only when the
-# Gmail send fails. Pages projects cannot hold a send_email binding, so this
+# nationalcloset-mail — the CRM's mail through Cloudflare Email Sending: the first
+# road for staff mail from crm@ (2026-12-30) and the second for customer mail, when
+# Gmail refuses hello@ (2026-12-03). See _lib/email.js sendEmail(). Pages projects cannot hold a send_email binding, so this
 # private Worker owns it and the Pages functions reach it over the MAIL service
 # binding (../../wrangler.toml). No route and no workers.dev host.
 # Deploy: set -a; . ~/.env; set +a; cd workers/mail && npx wrangler deploy

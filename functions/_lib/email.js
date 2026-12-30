@@ -1,16 +1,17 @@
 // Transactional mail transport — Gmail API (Google Workspace) via a service
 // account with domain-wide delegation (see _lib/google-auth.js). Workers can't
 // do reliable SMTP, so we build a raw RFC 822 MIME message and POST it to
-// Gmail. Customer mail goes out as hello@. Internal staff alerts go out as the
-// CRM's own mailbox (crm@) TO hello@, so they are never self-addressed — see
-// sendStaffAlert().
+// Gmail. Customer mail goes out as hello@ this way, with Cloudflare Email
+// Sending as its backup. Staff mail (alerts, crew briefs) goes out as crm@ the
+// other way round: Cloudflare first, Gmail as the backup (2026-12-30) — see
+// sendEmail() and sendStaffAlert().
 //
 // Env vars (Cloudflare Pages secrets / [vars]):
 //   GOOGLE_SA_EMAIL / GOOGLE_SA_PRIVATE_KEY / GOOGLE_WORKSPACE_USER
 //   MAIL_FROM          — optional From override (default hello@nationalclosetco.com)
 //   MAIL_DEFAULT_REPLY — optional Reply-To (default hello@nationalclosetco.com)
 //   STAFF_EMAIL        — where internal alerts are delivered (default hello@)
-//   ALERT_FROM_USER    — the Workspace user internal alerts are sent as (default crm@)
+//   ALERT_FROM_USER    — the address staff mail is sent from (default crm@; not a Workspace user)
 import { getGoogleAccessToken, googleConfigured, impersonationUser, base64url } from "./google-auth.js";
 import { gmailBlockedUntil, noteGmailRateLimit, isGmailRateLimit, coolingDownError } from "./gmail-backoff.js";
 
@@ -94,11 +95,12 @@ export const domainOf = (s) => addrOf(s).split("@")[1] || "";
 //   inReplyTo         — parent Message-ID, sets In-Reply-To + References headers
 //   references        — full References chain (whitespace separated)
 //   from              — full From header (defaults to MAIL_FROM env)
-//   sendAs            — Workspace user to impersonate for this send (default
-//                       GOOGLE_WORKSPACE_USER). Gmail keeps From consistent with
-//                       the authenticated mailbox, so `from` should carry the
-//                       same address. Falls back to the default user if Google
-//                       refuses the impersonation.
+//   sendAs            — marks staff mail: the address it leaves from (crm@),
+//                       the same one `from` carries. It goes through Cloudflare
+//                       first, which needs no Workspace user, and through Gmail
+//                       only if Cloudflare refuses. Google refuses to
+//                       impersonate crm@ (there is no such user), so the backup
+//                       leaves as hello@.
 //   attachments       — [{ filename, content (b64), content_type }]
 export async function sendEmail(env, opts) {
   const { to, cc, bcc } = opts;
@@ -154,13 +156,24 @@ export async function sendEmail(env, opts) {
     attachments: opts.attachments,
   };
   const fromAsAsked = msg.from;
+  // Staff mail: Cloudflare first, Gmail as the backup (Michael, 2026-12-30).
+  // Through Gmail it left hello@ for hello@, so it showed as mail from "me".
+  if (msg.sendAs && env.MAIL) {
+    const cf = await sendViaCloudflare(env, msg);
+    if (!cf.error) return cf;
+    const g = await sendViaGmail(env, msg);
+    return g.skipped || g.error
+      ? { ...g, error: `${cf.error}; gmail: ${g.error || g.reason || "failed"}` }
+      : { ...g, cloudflareError: cf.error };
+  }
   const res = await sendViaGmail(env, msg);
   if (!(res.skipped || res.error) || !env.MAIL) return res;
   return sendViaCloudflare(env, { ...msg, from: fromAsAsked }, res);
 }
 
-// ── Second road: Cloudflare Email Sending ───────────────────────────
-// When Gmail refuses (2026-12-03: hello@ was rate-limited by Google from 05:42
+// ── Cloudflare Email Sending: staff mail's first road, customer mail's second ──
+// Staff mail (sendAs) comes here first, with no gmailRes. For customer mail:
+// when Gmail refuses (2026-12-03: hello@ was rate-limited by Google from 05:42
 // UTC and every customer email, reminder and brief failed), the same message
 // goes through the private Worker nationalcloset-mail (MAIL binding) with
 // Cloudflare Email Sending. nationalclosetco.com is onboarded for it (DKIM
@@ -172,13 +185,18 @@ export async function sendEmail(env, opts) {
 // email_messages row already stored under ours is moved to it: a customer's
 // reply then threads onto the right lead. What it lacks: no copy in hello@'s
 // Sent folder (the CRM logs the send as always).
-// The result says via: "cloudflare" and carries the Gmail error as gmailError.
-async function sendViaCloudflare(env, m, gmailRes) {
-  const gmailError = gmailRes.error || gmailRes.reason || "gmail_failed";
+// The result says via: "cloudflare" and carries the Gmail error, if Gmail was
+// tried, as gmailError.
+async function sendViaCloudflare(env, m, gmailRes = null) {
+  const gmailError = gmailRes ? gmailRes.error || gmailRes.reason || "gmail_failed" : undefined;
+  const failed = (why) => ({ ...(gmailRes || { skipped: true, messageId: m.messageId }), error: `${gmailError ? gmailError + "; " : ""}cloudflare: ${why}` });
   try {
     const headers = { "X-NCC-Origin": "crm" };
     if (m.inReplyTo) headers["In-Reply-To"] = m.inReplyTo;
     if (m.references) headers["References"] = m.references;
+    // Cloudflare replaces our Message-ID, so a later alert that points at it (a
+    // lead's "details added") would find nothing: name it here, and both share it.
+    else if (m.sendAs) headers["References"] = m.messageId;
     if (m.listUnsubscribe) headers["List-Unsubscribe"] = "<mailto:hello@nationalclosetco.com?subject=Unsubscribe>";
     const r = await env.MAIL.fetch("https://mail/", {
       method: "POST", headers: { "content-type": "application/json" },
@@ -190,7 +208,7 @@ async function sendViaCloudflare(env, m, gmailRes) {
     });
     const out = await r.json().catch(() => ({}));
     if (r.ok && out.ok) {
-      console.log(`[email] Gmail refused (${gmailError}); sent through Cloudflare → ${m.to.map(addrOf).join(", ")}: ${String(m.subject || "").slice(0, 60)}${out.headerNote ? " (threading headers dropped: " + out.headerNote + ")" : ""}`);
+      console.log(`[email] ${gmailError ? `Gmail refused (${gmailError}); ` : ""}sent through Cloudflare as ${addrOf(m.from)} → ${m.to.map(addrOf).join(", ")}: ${String(m.subject || "").slice(0, 60)}${out.headerNote ? " (threading headers dropped: " + out.headerNote + ")" : ""}`);
       const cfId = String(out.messageId || "").trim();
       const realId = cfId ? (cfId.startsWith("<") ? cfId : `<${cfId}>`) : m.messageId;
       if (realId !== m.messageId && env.DB) {
@@ -199,28 +217,29 @@ async function sendViaCloudflare(env, m, gmailRes) {
       }
       return { status: 200, via: "cloudflare", messageId: realId, crmMessageId: m.messageId, gmailError };
     }
-    console.error("[email] Cloudflare send failed too:", out.error || r.status);
-    return { ...gmailRes, error: `${gmailError}; cloudflare: ${out.error || r.status}` };
+    console.error("[email] Cloudflare send failed:", out.error || r.status);
+    return failed(out.error || r.status);
   } catch (e) {
     console.error("[email] Cloudflare send threw:", e?.message || e);
-    return { ...gmailRes, error: `${gmailError}; cloudflare: ${e?.message || e}` };
+    return failed(e?.message || e);
   }
 }
 
 // ── Internal alerts ──────────────────────────────────────────────────
-// Website leads, bookings, signed contracts, payments: sent AS the CRM's own
-// mailbox (crm@) TO the staff inbox (hello@). Two reasons. A message from hello@
+// Website leads, bookings, signed contracts, payments: sent FROM crm@ TO the
+// staff inbox (hello@), through Cloudflare first (sendEmail, sendAs). crm@ is an
+// address, not a mailbox: Reply-To is always the customer or hello@. Two reasons
+// for a second sender. A message from hello@
 // to hello@ with a customer's Reply-To is the shape of a spoof and Gmail junks
 // it; and hello@ already holds the sent copy of anything it sends itself, so
 // Gmail treats the inbound copy as a duplicate (which is also why forwarding
 // crm@ back to hello@ can never work). With a second sender, "Reply" in hello@
 // reaches the customer and the reply is captured by the CRM's Sent sync.
 //
-// When Gmail refuses (2026-12-03: hello@ rate-limited all day, and every alert
-// failed with it), the alert goes the second road: Cloudflare Email Sending
-// through the private Worker nationalcloset-mail (MAIL binding,
-// workers/mail), from website@leads.nashvilleswebdesign.com under the same
-// label. It carries no attachments and no threading headers; the result says
+// When Cloudflare refuses crm@ and Gmail refuses too, the alert has one last
+// road: the same Worker (nationalcloset-mail, MAIL binding, workers/mail) from
+// the estate's own sending domain, website@leads.nashvilleswebdesign.com, under
+// the same label. It carries no attachments and no threading headers; the result says
 // `via: "cloudflare"`.
 export const FALLBACK_FROM = "website@leads.nashvilleswebdesign.com";
 export async function sendStaffAlert(env, { label = "National Closet Co. CRM", cc, subject, html, text, replyTo, attachments, messageId, inReplyTo, references }) {
@@ -240,7 +259,7 @@ export async function sendStaffAlert(env, { label = "National Closet Co. CRM", c
       body: JSON.stringify({ from: `${label} <${FALLBACK_FROM}>`, to, subject, text, html, replyTo }),
     });
     const out = await r.json().catch(() => ({}));
-    if (r.ok && out.ok) return { status: 200, via: "cloudflare", messageId: res.messageId || out.messageId, gmailError: res.error || res.reason };
+    if (r.ok && out.ok) return { status: 200, via: "cloudflare-fallback", messageId: res.messageId || out.messageId, sendError: res.error || res.reason };
     console.error("[email] fallback send failed:", out.error || r.status);
     return { ...res, error: `${res.error || res.reason}; fallback: ${out.error || r.status}` };
   } catch (e) {

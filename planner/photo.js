@@ -20,8 +20,8 @@ const DIM_KEYS=['width','depth','left','right','ceiling'];
 const est=(v,lo,hi)=>typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi?Math.round(v):null;
 export function photoGeometry(raw){
   const dimensions={};for(const k of DIM_KEYS)dimensions[k]=est(raw?.dimensions?.[k],k==='ceiling'?72:12,k==='ceiling'?240:600);
-  const details=(Array.isArray(raw?.details)?raw.details:[]).slice(0,10).filter(o=>Object.hasOwn(DETAIL_LABELS,o?.type)).map(o=>({source:Number.isInteger(o.source)?Math.min(3,Math.max(1,o.source)):1,type:o.type,wall:['back','left','right','entry','unknown'].includes(o.wall)?o.wall:'unknown',start:typeof o.start==='number'&&o.start>=0&&o.start<=1?o.start:null,span:typeof o.span==='number'&&o.span>0&&o.span<=1?o.span:null,needsReview:o.needsReview===true,width:est(o.width,1,600),height:est(o.height,1,240),depth:est(o.depth,0,96),elev:est(o.elev,0,240),confidence:o.confidence==='seen'?'seen':'possible'}));
-  return {dimensions,details,adjustedGalley:raw?.adjustedGalley===true,reference:Object.hasOwn(REFERENCE_LABELS,raw?.reference)?raw.reference:'none'};
+  const details=(Array.isArray(raw?.details)?raw.details:[]).slice(0,10).filter(o=>Object.hasOwn(DETAIL_LABELS,o?.type)).map(o=>({source:Number.isInteger(o.source)?Math.min(3,Math.max(1,o.source)):1,type:o.type,wall:['back','left','right','entry','unknown'].includes(o.wall)?o.wall:'unknown',anchor:['left','right','center','unknown'].includes(o.anchor)?o.anchor:'unknown',start:typeof o.start==='number'&&o.start>=0&&o.start<=1?o.start:null,span:typeof o.span==='number'&&o.span>0&&o.span<=1?o.span:null,needsReview:o.needsReview===true,width:est(o.width,1,600),height:est(o.height,1,240),depth:est(o.depth,0,96),elev:est(o.elev,0,240),confidence:o.confidence==='seen'?'seen':'possible'}));
+  return {dimensions,details,adjustedGalley:raw?.adjustedGalley===true,cameraView:['inside_aisle','facing_wall','corner'].includes(raw?.cameraView)?raw.cameraView:null,topologyDriven:raw?.topologyDriven===true,reference:Object.hasOwn(REFERENCE_LABELS,raw?.reference)?raw.reference:'none'};
 }
 export function estimatedRoomValues(shape,g){
   const d=photoGeometry(g).dimensions;
@@ -93,6 +93,8 @@ export function cleanPhotoResult(raw){
       // flag the feature rather than inventing a confident geometry.
       if(o.width!==null&&Math.abs(byRatio-o.width)>Math.max(6,o.width*.3)){o.needsReview=true;o.width=byRatio;}
       if(o.width===null)o.width=byRatio;
+      if(o.anchor==='right'&&o.width!==null)o.start=Math.max(0,1-o.width/len);
+      if(o.anchor==='left')o.start=0;
     }
     if((o.width!==null&&o.width>=len*.55)||(o.span!==null&&o.span>=.55)||o.width===null||o.depth===null)o.needsReview=true;
   }

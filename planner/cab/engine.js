@@ -713,6 +713,25 @@ function rowBounds(wall, row, D, d = 0) {
     const b = solid(nw).sort((x, y) => x.x - y.x)[0];
     if (b && b.x < reachAt(nc.angle, Math.max(d, 1)) + clearance(b)) end = Math.min(end, len - reachAt(nc.angle, b.d) - faceOf(b.it) - clearance(b));
   }
+  // A structural chase on the neighboring wall that reaches the corner
+  // also shortens the usable run on THIS wall; snap begins after its front
+  // face rather than repeatedly trying to place storage into the projection.
+  if(projectOf(D)==='closet'&&row==='lower'&&d>0){
+    const top=closetTopHeightOf(D),physical=o=>Number(o.depth)>0&&Number(o.height)>0&&(Number(o.elev)||0)<top;
+    if(pw&&pc.side!=='left'&&pc.angle<=150){
+      const L=Number(pw.length)||0;
+      for(const o of (pw.obstacles||[]).filter(physical)){
+        if(Number(o.from)+Number(o.width)>L-reachAt(pc.angle,d)-0.01){
+          start=Math.max(start,reachAt(pc.angle,Number(o.depth))+play);taken=true;
+        }
+      }
+    }
+    if(nw&&nc.side!=='left'&&nc.angle<=150){
+      for(const o of (nw.obstacles||[]).filter(physical)){
+        if(Number(o.from)<reachAt(nc.angle,d)+0.01)end=Math.min(end,len-reachAt(nc.angle,Number(o.depth))-play);
+      }
+    }
+  }
   return { start, end, packed, taken };
 }
 // Measured photo concepts use the same corner-clearance calculation.

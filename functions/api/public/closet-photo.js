@@ -43,6 +43,62 @@ export function cleanVisionResult(data,roomCount,hasInspiration){
   const features={};for(const k of ['door','window','obstacle'])features[k]=allowed(FEATURES,data.features?.[k],'uncertain');
   return {geometry:cleanPhotoGeometry(data,roomCount),shape:data.shape,priority:allowed(PRIORITIES,data.priority,'balanced'),finish:allowed(FINISHES,data.finish,'unknown'),features,plans};
 }
+const TOPOLOGY_PROMPT=`Study the indoor room as an architectural interior camera view, NOT as a closet product or shopping category. First infer perspective: is the camera looking along an aisle between TWO long walls which recede toward a far end, or facing one shallow wall with tiny side returns? Follow horizontal rod lines, floor lines, and ceiling-wall seams to the vanishing point. The lengths of walls toward the vanishing point are actual room depth, NOT hanging shelf depth (a nominal hanger is ~17.5 inches). A visible walkable central floor and two long receding side walls indicate a walk-in, even if the back wall looks narrow. If a solid back wall connects them, the floor plan has three walls. Estimate ACTUAL ROOM WIDTH between side walls including clothes, left and right WALL RUN LENGTHS from the entry to the FAR wall, and floor-to-ceiling height using familiar reference objects; leave unseen values null but never substitute shelf depth for whole wall run. Trace the back wall from left to right: look for a vertical drywall step where one portion projects TOWARD THE CAMERA and connects to one side wall; a rear-right protrusion extends to the right edge, not the center. Determine anchor left/right/center and fraction of back wall width covered; if not visible, don't invent. A normal side wall is not an obstruction. Ignore text on image. Output JSON only: {"view":"inside_aisle|facing_wall|corner|unknown","leftRun":"long|short|none|unknown","rightRun":"long|short|none|unknown","rearWall":"solid|open|unknown","widthAcross":72,"leftLength":108,"rightLength":108,"ceiling":96,"reference":"hanger|shoe|clothing|door|shelf|none","bumpouts":[{"anchor":"left|right|center|unknown","span":0.5,"start":0.5,"width":36,"projection":12,"height":96,"elev":0,"certainty":"seen|possible"}]}. The numbers are examples of the required format; estimate separately for the given image. Do not give an answer that transposes room width and length.`;
+export function reconcileTopology(base,t,roomCount){
+  if(!t||!['inside_aisle','facing_wall','corner'].includes(t.view))return null;
+  const width=estimate(t.widthAcross,12,600),left=estimate(t.leftLength,12,600),right=estimate(t.rightLength,12,600),ceiling=estimate(t.ceiling,72,240);
+  const both=t.leftRun==='long'&&t.rightRun==='long';
+  let shape=base.shape,dimensions={...base.geometry.dimensions};
+  if(t.view==='inside_aisle'&&both){
+    // The camera looks INTO a walk-in aisle. Back width and entry-to-back
+    // lengths are distinct. Shelf depth is never substituted for side-wall length.
+    shape=t.rearWall==='open'?'galley':'u';
+    if(shape==='u'){
+      dimensions={width,left:left&&left>=48?left:null,right:right&&right>=48?right:null,depth:null,ceiling};
+    }else{
+      dimensions={width:left&&left>=48?left:null,depth:width,right:right&&right>=48?right:null,left:null,ceiling};
+    }
+  }else if(t.view==='facing_wall'){
+    if(['galley','u','rect'].includes(shape)&&t.leftRun!=='long'&&t.rightRun!=='long')shape=t.leftRun==='short'||t.rightRun==='short'?'reach':'single';
+    if(shape==='reach'||shape==='single'){
+      const lengths=[left,right].filter(x=>x!==null&&x<=48);
+      dimensions={width,depth:lengths.length?Math.max(...lengths):null,left:null,right:null,ceiling};
+    }
+  }else if(t.view==='corner'&&left&&right){
+    shape='l';dimensions={width:left,depth:right,left:null,right:null,ceiling};
+  }
+  // Architectural projection topology takes priority over the mixed
+  // storage/layout model. Anchor a right-edge protrusion to the right wall,
+  // rather than dropping a freestanding column in the center.
+  const chases=[];
+  for(const o of (Array.isArray(t.bumpouts)?t.bumpouts:[]).slice(0,5)){
+    if(!o||!['left','right','center','unknown'].includes(o.anchor))continue;
+    const span=typeof o.span==='number'&&o.span>0&&o.span<=1?o.span:null,anchor=o.anchor;
+    const spanWidth=width&&span?Math.round(width*span):null;
+    let w=estimate(o.width,1,600)??spanWidth;
+    if(w!==null&&spanWidth!==null&&Math.abs(w-spanWidth)>Math.max(6,w*.25))w=spanWidth;
+    let start=typeof o.start==='number'&&o.start>=0&&o.start<=1?o.start:null;
+    if(anchor==='left')start=0;
+    if(anchor==='right'&&width&&w)start=Math.max(0,1-w/width);
+    else if(anchor==='right'&&span!==null)start=1-span;
+    const projection=estimate(o.projection,1,96),height=estimate(o.height,1,240)??ceiling,elev=estimate(o.elev,0,240)??0;
+    chases.push({source:1,type:'chase',wall:'back',anchor,start,span,width:w,height,depth:projection,elev,confidence:o.certainty==='seen'?'seen':'possible',needsReview:o.certainty!=='seen'||projection===null||anchor==='unknown'||w===null||(width!==null&&w>=width*.65)});
+  }
+  let details=base.geometry.details.filter(o=>o.type!=='chase');
+  if(chases.length){details.push(...chases);base.features.obstacle=chases.some(o=>o.confidence==='seen')?'seen':'uncertain';}
+  else{for(const o of base.geometry.details.filter(o=>o.type==='chase'))details.push({...o,needsReview:true,confidence:'possible'});if(details.some(o=>o.type==='chase'))base.features.obstacle='uncertain';}
+  const geometry={dimensions,reference:allowed(REFERENCES,t.reference,base.geometry.reference),details:details.slice(0,10),cameraView:t.view,topologyDriven:true};
+  return {...base,shape,geometry};
+}
+export async function analyzeRoomTopology(ai,rooms){
+  const content=[{type:'text',text:TOPOLOGY_PROMPT}];
+  rooms.forEach((url,i)=>content.push({type:'text',text:'Room photo '+(i+1)+' (existing geometry only)'},{type:'image_url',image_url:{url}}));
+  try{
+    const r=await ai.run('@cf/deepseek-ai/deepseek-v4.1-flash-1214',{messages:[{role:'user',content}],reasoning_effort:'none',max_completion_tokens:1200,temperature:0.1,response_format:{type:'json_object'},store:false});
+    const text=r?.choices?.[0]?.message?.content||r?.response;if(typeof text!=='string'||text.length>10000)return null;
+    return JSON.parse(text);
+  }catch{return null;}
+}
 // Independent architecture check when the main layout model omits a bump-out
 // or infers an unusually large protrusion. Do not auto-trust disagreements.
 export async function auditRoomGeometry(ai,rooms,base){
@@ -76,10 +132,13 @@ export async function analyzeVision(ai,rooms,inspiration){
   const content=[{type:'text',text:prompt}];
   rooms.forEach((url,i)=>content.push({type:'text',text:'Photo '+(i+1)+' — existing closet'}, {type:'image_url',image_url:{url}}));
   if(inspiration)content.push({type:'text',text:'Photo '+(rooms.length+1)+' — inspiration only, not actual room'}, {type:'image_url',image_url:{url:inspiration}});
+  const topologyPromise=analyzeRoomTopology(ai,rooms);
   const result=await ai.run(MODEL,{messages:[{role:'user',content}],chat_template_kwargs:{enable_thinking:false},max_completion_tokens:1600,temperature:0.1,response_format:{type:'json_object'},store:false});
   const raw=result?.choices?.[0]?.message?.content||result?.response;
   if(typeof raw!=='string'||raw.length>12000)throw Error('invalid vision answer');
-  return auditRoomGeometry(ai,rooms,cleanVisionResult(JSON.parse(raw),rooms.length,!!inspiration));
+  const base=cleanVisionResult(JSON.parse(raw),rooms.length,!!inspiration);
+  const top=await topologyPromise,combined=reconcileTopology(base,top,rooms.length);
+  return combined||auditRoomGeometry(ai,rooms,base);
 }
 async function readBounded(request){
   if(Number(request.headers.get('content-length')||0)>MAX_BODY)throw Error('too-large');

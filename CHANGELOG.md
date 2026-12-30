@@ -2190,3 +2190,6 @@ _Only the 80 most recent commits are listed; `git log` has the rest._
 - Shared photo geometry guard, original-photo and estimated-plan comparison, adjustable protrusion sliders, better room-shape inference and explicit review of suspect details.
 
 - Added focused structural vision review for missed or implausibly sized bump-outs, with explicit homeowner confirmation of discrepancies.
+
+## 2026-12-29 — Perspective-first photo walk-in topology
+- Separate architecture and storage recognition; correct long side-wall dimensions, rear-edge bump-out position, adjacent-wall fit and entrance-oriented preview. Exact publicly credited test image verified.

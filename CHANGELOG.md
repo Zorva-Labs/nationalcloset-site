@@ -2185,3 +2185,6 @@ _Only the 80 most recent commits are listed; `git log` has the rest._
 
 ## 2026-12-29 — Photo estimated geometry
 - Rough estimates from visible scale objects, detected bump-outs as editable physical obstructions, fitted storage runs around openings, explicit not-for-fabrication warning until field verification.
+
+## 2026-12-29 — Photo geometry plausibility safeguards
+- Shared photo geometry guard, original-photo and estimated-plan comparison, adjustable protrusion sliders, better room-shape inference and explicit review of suspect details.

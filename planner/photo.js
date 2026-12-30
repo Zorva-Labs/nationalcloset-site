@@ -20,8 +20,8 @@ const DIM_KEYS=['width','depth','left','right','ceiling'];
 const est=(v,lo,hi)=>typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi?Math.round(v):null;
 export function photoGeometry(raw){
   const dimensions={};for(const k of DIM_KEYS)dimensions[k]=est(raw?.dimensions?.[k],k==='ceiling'?72:12,k==='ceiling'?240:600);
-  const details=(Array.isArray(raw?.details)?raw.details:[]).slice(0,10).filter(o=>Object.hasOwn(DETAIL_LABELS,o?.type)).map(o=>({source:Number.isInteger(o.source)?Math.min(3,Math.max(1,o.source)):1,type:o.type,wall:['back','left','right','entry','unknown'].includes(o.wall)?o.wall:'unknown',start:typeof o.start==='number'&&o.start>=0&&o.start<=1?o.start:null,width:est(o.width,1,600),height:est(o.height,1,240),depth:est(o.depth,0,96),elev:est(o.elev,0,240),confidence:o.confidence==='seen'?'seen':'possible'}));
-  return {dimensions,details,reference:Object.hasOwn(REFERENCE_LABELS,raw?.reference)?raw.reference:'none'};
+  const details=(Array.isArray(raw?.details)?raw.details:[]).slice(0,10).filter(o=>Object.hasOwn(DETAIL_LABELS,o?.type)).map(o=>({source:Number.isInteger(o.source)?Math.min(3,Math.max(1,o.source)):1,type:o.type,wall:['back','left','right','entry','unknown'].includes(o.wall)?o.wall:'unknown',start:typeof o.start==='number'&&o.start>=0&&o.start<=1?o.start:null,span:typeof o.span==='number'&&o.span>0&&o.span<=1?o.span:null,needsReview:o.needsReview===true,width:est(o.width,1,600),height:est(o.height,1,240),depth:est(o.depth,0,96),elev:est(o.elev,0,240),confidence:o.confidence==='seen'?'seen':'possible'}));
+  return {dimensions,details,adjustedGalley:raw?.adjustedGalley===true,reference:Object.hasOwn(REFERENCE_LABELS,raw?.reference)?raw.reference:'none'};
 }
 export function estimatedRoomValues(shape,g){
   const d=photoGeometry(g).dimensions;
@@ -52,8 +52,10 @@ export function detailDefaults(o,ceiling){
 export function applyPhotoDetails(D,shape,g,values,verified=false){
   const details=photoGeometry(g).details;
   for(let i=0;i<details.length;i++){
-    if(values['detail-use-'+i]!=='on')continue;
-    const o=details[i],idx=Number(values['detail-wall-'+i]),w=D.walls[idx];
+    const o=details[i];
+    if(values['detail-use-'+i]!=='on'||values['detail-review-'+i]==='exclude')continue;
+    if(o.needsReview&&values['detail-review-'+i]!=='keep')throw Error('Review the unusually large or uncertain bump-out. Keep it only if the photo really shows a protruding wall section.');
+    const idx=Number(values['detail-wall-'+i]),w=D.walls[idx];
     if(!w||w.kind!=='wall')throw Error('Choose a physical wall for each feature.');
     const read=(k,lo,hi)=>measure(values['detail-'+k+'-'+i],lo,hi,k);
     let width=read('width',1,600),height=read('height',1,240),elev=read('elev',0,240),depth=read('depth',0,96);
@@ -68,7 +70,33 @@ export const PHOTO_SECTIONS={'cl-long':'Long hanging','cl-double':'Double hangin
 export function photoPlans(raw){return (Array.isArray(raw)?raw:[]).slice(0,4).filter(p=>Number.isInteger(p?.source)&&p.source>=1&&p.source<=4&&Array.isArray(p.sections)).map(p=>({source:p.source,inspiration:p.inspiration===true,sections:p.sections.slice(0,8).filter(x=>Object.hasOwn(PHOTO_SECTIONS,x?.kind)).map(x=>({kind:x.kind,weight:[1,2,3].includes(x.weight)?x.weight:2}))})).filter(p=>p.sections.length);}
 export const planLabel=p=>p.inspiration?'Inspiration picture':'Room photo '+p.source;
 export function cleanPhotoResult(raw){
-  const z={shape:SHAPES.includes(raw?.shape)?raw.shape:null,priority:Object.hasOwn(PRIORITIES,raw?.priority)?raw.priority:'balanced',finish:L.FINISHES.some(x=>x.key===raw?.finish)?raw.finish:null,features:{},plans:photoPlans(raw?.plans),geometry:photoGeometry(raw?.geometry)};
+  const g=photoGeometry(raw?.geometry),original=SHAPES.includes(raw?.shape)?raw.shape:null;
+  let shape=original;
+  // A common recognition error is to call a shallow reach-in a galley. Two
+  // facing 14"-deep sections in a 30" space would leave only 2" of clearance.
+  // Treat this as a suggested reach-in, not a verified room classification.
+  if(shape==='galley'&&g.dimensions.depth!==null&&g.dimensions.depth<54){
+    g.adjustedGalley=true;shape='reach';
+    const oldWidth=g.dimensions.width;
+    for(const o of g.details)if(o.type==='chase'&&oldWidth&&o.width>=oldWidth*.6)o.needsReview=true;
+    if(g.dimensions.right!==null)g.dimensions.width=Math.max(g.dimensions.width||0,g.dimensions.right);
+    g.dimensions.depth=Math.min(36,g.dimensions.depth);
+  }
+  for(const o of g.details){
+    if(o.type!=='chase')continue;
+    const defaults=estimatedRoomValues(shape,g),i=Number(preferredWall(shape,o.wall));
+    const lengths=shape==='reach'?[defaults.depth,defaults.width,defaults.depth]:shape==='u'?[defaults.left,defaults.width,defaults.right]:shape==='rect'?[defaults.width,defaults.depth,defaults.width,defaults.depth]:shape==='l'?[defaults.width,defaults.depth]:shape==='galley'?[defaults.width,defaults.depth,defaults.right]:[defaults.width];
+    const len=lengths[i]||defaults.width;
+    if(o.span&&len){
+      const byRatio=Math.max(1,Math.round(o.span*len));
+      // If the absolute inches and visible fraction disagree materially,
+      // flag the feature rather than inventing a confident geometry.
+      if(o.width!==null&&Math.abs(byRatio-o.width)>Math.max(6,o.width*.3)){o.needsReview=true;o.width=byRatio;}
+      if(o.width===null)o.width=byRatio;
+    }
+    if((o.width!==null&&o.width>=len*.55)||(o.span!==null&&o.span>=.55)||o.width===null||o.depth===null)o.needsReview=true;
+  }
+  const z={shape,priority:Object.hasOwn(PRIORITIES,raw?.priority)?raw.priority:'balanced',finish:L.FINISHES.some(x=>x.key===raw?.finish)?raw.finish:null,features:{},plans:photoPlans(raw?.plans),geometry:g};
   for(const k of Object.keys(PHOTO_FEATURES))z.features[k]=['seen','uncertain','not-clear'].includes(raw?.features?.[k])?raw.features[k]:'uncertain';
   return z;
 }
@@ -113,7 +141,7 @@ function fitObstructedWall(d,w,shape,mix,source){
     const count=Math.min(8,Math.max(1,Math.ceil(span/36)));let remain=span;
     for(let i=0;i<count;i++){
       let k=pattern[n%pattern.length],width=i===count-1?remain:Math.floor(span/count*16)/16;
-      if(width<12&&k==='cl-drawers')k='cl-shelves';
+      if(width<12&&k==='cl-drawers'||width<18&&['cl-long','cl-double'].includes(k))k='cl-shelves';
       if(width<8){gap(width);remain-=width;continue;}
       tw.items.push(E.newItem(k,{w:width},trial));n++;remain-=width;
     }
@@ -153,12 +181,13 @@ export function generatePhotoLayout(D,shape,preferences){
       const candidates=source?[section.kind]:[section.kind,'cl-shelves','cl-double'];
       let made=false;
       for(const k of [...new Set(candidates)]){
-        if(width<8)continue;
+        if(width<8||(['cl-long','cl-double'].includes(k)&&width<18))continue;
         try{const trial=structuredClone(d);addUnit(trial,trial.walls.find(w=>w.id===wid),k,{width});if(E.closetPlacementConflicts(trial).size||issues(trial,shape).some(x=>x.level==='err'))continue;d=trial;made=true;count++;if(source)photoCount++;break;}catch{/* rejected by geometry engine */}
       }
       if(!made){skippedSections++;if(!source)break;}
     }
   }
+  if(preferences.estimated&&plans.length&&Object.values(preferences.assignments||{}).some(v=>plans.some(p=>String(p.source)===v))&&photoCount===0)throw Error('The estimated room geometry did not leave useful space for the photo layout. Review the shape or obstruction sizes instead of generating a misleading design.');
   if(!count)throw Error('No unobstructed section could be safely fitted. Add pieces manually after reviewing the room.');
   if(E.closetPlacementConflicts(d).size||issues(d,shape).some(x=>x.level==='err'))throw Error('The suggested layout conflicts with this room. Your measured room is unchanged; use manual storage.');
   if(L.FINISHES.some(x=>x.key===preferences.finish))d.look={...L.lookOf(d),finish:preferences.finish};

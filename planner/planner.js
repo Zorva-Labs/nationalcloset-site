@@ -16,8 +16,8 @@ const labels=['Measure room','Add storage','Choose finishes','Review & share'];
 let state={type:null,shape:null,D:null,wall:null,selected:null,step:0,view:'plan',grid:false,bridgeDismissed:[]};
 let history=[],future=[],scene=null,drawVersion=0,openDoors=false,openDrawers=false,err='',localSaved=false,search='';
 let pendingType=null,pendingShape=null;
-let photoOpen=false,photoRooms=[],photoInspo=null,photoResult=null,photoBusy=false,photoConsent=false,photoMessage='',photoEpoch=0;
-function clearPhotos(){photoEpoch++;photoRooms=[];photoInspo=null;photoResult=null;photoBusy=false;photoConsent=false;photoMessage='';photoOpen=false;}
+let photoOpen=false,photoRooms=[],photoInspo=null,photoResult=null,photoBusy=false,photoConsent=false,photoMessage='',photoEpoch=0,photoFormDraft={};
+function clearPhotos(){photoEpoch++;photoRooms=[];photoInspo=null;photoResult=null;photoBusy=false;photoConsent=false;photoMessage='';photoOpen=false;photoFormDraft={};}
 
 try{
   const saved=JSON.parse(localStorage.getItem(key)||'null');
@@ -76,19 +76,31 @@ function photoStart(){
     '<label class="photo-confirm"><input id="photo-consent" type="checkbox" '+(photoConsent?'checked':'')+' '+(photoBusy?'disabled':'')+'><span>I agree to send resized photos to Cloudflare AI for this analysis. I have permission to use them and removed sensitive details. Photos are not stored.</span></label>'+
     '<button data-act="photo-scan" class="primary wide photo-main" type="button" '+(photoRooms.length&&photoConsent&&!photoBusy?'':'disabled')+'>'+(photoBusy?'Analyzing photos…':'Analyze photos &amp; preview design →')+'</button>'+
     (photoMessage?'<p class="notice" role="status">'+esc(photoMessage)+'</p>':'')+btn('Back to manual design','photo-clear','link-btn',photoBusy?'disabled':'')+'</section>';
-  const p=photoResult,sh=SHAPES[pendingShape],shapeChoices=[['','Choose a room shape'],...Object.entries(SHAPES).map(([k,v])=>[k,v.label])],g=photoGeometry(p.geometry),est=estimatedRoomValues(pendingShape,g),dims=k=>(g.dimensions[k]===null?'Assumed example':'AI estimate');
-  const details=g.details.length?'<section class="photo-details"><h4>Architecture detected in the photo</h4><p class="help">These features are incorporated in the 3D room, including wall bump-outs. Edit or remove anything incorrect. Positions and sizes are estimates unless verified.</p>'+g.details.map((o,i)=>{const v=detailDefaults(o,est.ceiling),wi=Number(preferredWall(pendingShape,o.wall)),len=sh?sh.walls(est)[wi]||est.width:est.width;v.start=Math.round(Math.max(0,Math.min(len-v.width,len*v.start/100)));return '<details class="option" open><summary>'+esc(DETAIL_LABELS[o.type])+' · '+(o.confidence==='seen'?'visible':'possible')+'</summary><label class="photo-confirm"><input name="detail-use-'+i+'" type="checkbox" checked><span>Include in layout</span></label>'+selectField('Wall','detail-wall-'+i,roomWallOptions(pendingShape),preferredWall(pendingShape,o.wall))+'<div class="grid2">'+field('From left (in)','detail-start-'+i,v.start,{num:true})+field('Width (in)', 'detail-width-'+i,v.width,{num:true})+field('Depth into room (in)','detail-depth-'+i,v.depth,{num:true})+field('Height (in)','detail-height-'+i,v.height,{num:true})+field('Height above floor (in)','detail-elev-'+i,v.elev,{num:true})+'</div></details>';}).join('')+'</section>':'<p class="help">No distinct structural feature was identified. Look for missed bump-outs, doors, vents and windows before verifying.</p>';
-  return '<section class="photo-card photo-flow"><span class="eyebrow">STEP 2 OF 2 · PHOTO ESTIMATES</span><h3>Your estimated room &amp; layout</h3><p class="notice" role="status"><strong>✓ Photos analyzed.</strong> Approximate dimensions use '+esc(REFERENCE_LABELS[g.reference].toLowerCase())+' for rough scale. All values are editable. Unknown dimensions use labeled example values. These are not field measurements.</p>'+(p.plans?.length?'<p class="photo-inline-result"><strong>Suggested storage:</strong> '+esc(p.plans[0].sections.map(x=>PHOTO_SECTIONS[x.kind]).join(' → '))+'</p>':'')+
-    '<form id="photo-create-room">'+selectField('Room layout (AI suggests '+(p.shape?SHAPES[p.shape].label:'unknown')+')','photo-shape',shapeChoices,pendingShape||'')+(sh?'<div class="grid2">'+sh.fields.map(([k,l])=>field(l,k,est[k],{num:true,required:true,help:dims(k)})).join('')+field('Ceiling height','ceiling',est.ceiling,{num:true,required:true,help:dims('ceiling')})+'</div>':'')+
-    (sh?details:'')+
-    selectField('Finish', 'finish', [['','Keep default'],...L.FINISHES.map(x=>[x.key,x.label])],p.finish||'')+
-    selectField('Other openings or obstacles?', 'opening-status', [['clear','Use detected features & generate'],['review','Add or review additional features first']], 'clear')+
-    '<label class="photo-confirm"><input name="confirmed" type="checkbox"><span>I have physically checked every wall, ceiling and obstacle size and corrected the values. Otherwise this remains an estimated concept.</span></label><button class="primary wide photo-main" type="submit" '+(sh?'':'disabled')+'>Generate my 3D closet →</button></form><div class="actions">'+btn('Try different photos','photo-retry','secondary')+btn('Back to manual design','photo-clear','link-btn')+'</div></section>';
+  const p=photoResult,sh=SHAPES[pendingShape],shapeChoices=[['','Choose a room shape'],...Object.entries(SHAPES).map(([k,v])=>[k,v.label])],g=photoGeometry(p.geometry),est=estimatedRoomValues(pendingShape,g),pv=(k,v)=>Object.hasOwn(photoFormDraft,k)?photoFormDraft[k]:v,dims=k=>(g.dimensions[k]===null?'Assumed example':'AI estimate');
+  const details=g.details.length?'<section class="photo-details"><h4>Architecture detected in the photo</h4><p class="help">These features are incorporated in the 3D room, including wall bump-outs. Edit or remove anything incorrect. Positions and sizes are estimates unless verified.</p>'+g.details.map((o,i)=>{const v=detailDefaults(o,est.ceiling),wi=Number(preferredWall(pendingShape,o.wall)),len=sh?sh.walls(est)[wi]||est.width:est.width;v.start=Math.round(Math.max(0,Math.min(len-v.width,len*v.start/100)));const slider=(label,k,min,max)=>'<label class="photo-slider"><span>'+esc(label)+' <output id="photo-value-'+k+'-'+i+'">'+esc(pv('detail-'+k+'-'+i,v[k]))+'″</output></span><input type="range" min="'+min+'" max="'+max+'" step="1" value="'+esc(pv('detail-'+k+'-'+i,v[k]))+'" data-photo-range="detail-'+k+'-'+i+'"></label>';const review=o.needsReview?'<p class="error">This protrusion is unusually wide or uncertain. Compare its outline to the photo before including it.</p>'+selectField('Confirm this feature','detail-review-'+i,[['','Review before generating'],['keep','Yes, keep the bump-out'],['exclude','No, this is a wall/cabinet, not a bump-out']],pv('detail-review-'+i,'')):'';return '<details class="option" open><summary>'+esc(DETAIL_LABELS[o.type])+' · '+(o.confidence==='seen'?'visible':'possible')+'</summary>'+review+'<label class="photo-confirm"><input name="detail-use-'+i+'" type="checkbox" '+(photoFormDraft['detail-use-'+i]==='off'?'':'checked')+'><span>Include in layout</span></label>'+selectField('Wall','detail-wall-'+i,roomWallOptions(pendingShape),pv('detail-wall-'+i,preferredWall(pendingShape,o.wall)))+(o.type==='chase'?'<div class="photo-sliders">'+slider('Position','start',0,Math.max(1,Math.floor(len)))+slider('Bump-out width','width',1,Math.max(1,Math.floor(len)))+slider('Projection into room','depth',1,Math.min(96,Math.max(1,est.depth)))+'</div>':'')+'<div class="grid2">'+field('From left (in)','detail-start-'+i,pv('detail-start-'+i,v.start),{num:true})+field('Width (in)', 'detail-width-'+i,pv('detail-width-'+i,v.width),{num:true})+field('Depth into room (in)','detail-depth-'+i,pv('detail-depth-'+i,v.depth),{num:true})+field('Height (in)','detail-height-'+i,pv('detail-height-'+i,v.height),{num:true})+field('Height above floor (in)','detail-elev-'+i,pv('detail-elev-'+i,v.elev),{num:true})+'</div></details>';}).join('')+'</section>':'<p class="help">No distinct structural feature was identified. Look for missed bump-outs, doors, vents and windows before verifying.</p>';
+  return '<section class="photo-card photo-flow"><span class="eyebrow">STEP 2 OF 2 · PHOTO ESTIMATES</span><h3>Your estimated room &amp; layout</h3><p class="notice" role="status"><strong>✓ Photos analyzed.</strong> Approximate dimensions use '+esc(REFERENCE_LABELS[g.reference].toLowerCase())+' for rough scale. All values are editable. Unknown dimensions use labeled example values. These are not field measurements.</p>'+(g.adjustedGalley?'<p class="notice"><strong>Room shape corrected:</strong> The AI suggested facing walls with a walkway too narrow for two storage rows. A reach-in layout is suggested instead. Confirm the room shape.</p>':'')+(p.plans?.length?'<p class="photo-inline-result"><strong>Suggested storage:</strong> '+esc(p.plans[0].sections.map(x=>PHOTO_SECTIONS[x.kind]).join(' → '))+'</p>':'')+
+    '<form id="photo-create-room">'+selectField('Room layout (AI suggests '+(p.shape?SHAPES[p.shape].label:'unknown')+')','photo-shape',shapeChoices,pendingShape||'')+(sh?'<div class="grid2">'+sh.fields.map(([k,l])=>field(l,k,pv(k,est[k]),{num:true,required:true,help:dims(k)})).join('')+field('Ceiling height','ceiling',pv('ceiling',est.ceiling),{num:true,required:true,help:dims('ceiling')})+'</div>':'')+
+    (sh?details+btn('+ Add a missing bump-out','photo-add-bump','secondary wide'):'')+
+    selectField('Finish', 'finish', [['','Keep default'],...L.FINISHES.map(x=>[x.key,x.label])],pv('finish',p.finish||''))+
+    selectField('Other openings or obstacles?', 'opening-status', [['clear','Use detected features & generate'],['review','Add or review additional features first']],pv('opening-status','clear'))+
+    '<p class="help">This makes an estimated concept, including only the features you choose to keep. Verify every real measurement in Measure room later before it can be marked verified.</p><button class="primary wide photo-main" type="submit" '+(sh?'':'disabled')+'>Generate my 3D closet →</button></form><div class="actions">'+btn('Try different photos','photo-retry','secondary')+btn('Back to manual design','photo-clear','link-btn')+'</div></section>';
 }
 function photoConcept(){
   if(!photoResult)return '<div class="placeholder photo-placeholder">'+(photoRooms.length?'<img src="'+esc(photoRooms[0])+'" alt="Selected closet photo"><h3>Photo selected</h3><p class="help">Give permission and select Analyze photos to see the suggested layout.</p>':shapeIcon('rect')+'<h3>Upload a closet photo.</h3><p class="help">We’ll show the storage arrangement recognized or suggested from your pictures here.</p>')+'</div>';
   const plans=photoPlans(photoResult.plans),g=photoGeometry(photoResult.geometry);
+  let footprint='';
+  try{
+    if(SHAPES[pendingShape]){
+      const form=$('photo-create-room'),v=form?Object.fromEntries(new FormData(form)):estimatedRoomValues(pendingShape,g);
+      const d=makeRoom('closet',pendingShape,v,v.ceiling);
+      for(let i=0;i<g.details.length;i++){if(v['detail-use-'+i]==='on'&&v['detail-review-'+i]!=='exclude')v['detail-review-'+i]='keep';}
+      applyPhotoDetails(d,pendingShape,g,v,false);
+      footprint='<section class="estimated-floor-plan"><h4>Estimated floor plan — review wall protrusions</h4>'+plan(d).svg+'</section>';
+    }
+  }catch{}
+
   return '<div class="photo-concept"><span class="eyebrow">AI DESIGN CONCEPT · NOT TO SCALE</span><h3>Suggested storage from your photos</h3><p class="help">These are photo-based layout ideas, not measured dimensions. Your 3D design uses the editable photo estimates unless you verify actual measurements.</p>'+(g.details.length?'<p class="notice"><b>Architecture identified:</b> '+esc(g.details.map(o=>DETAIL_LABELS[o.type]+' ('+o.wall+' wall)').join(' · '))+'</p>':'')+
+    (photoRooms.length?'<div class="photo-compare"><figure><img src="'+esc(photoRooms[0])+'" alt="Original uploaded closet photo"><figcaption>Original photo · compare the wall geometry</figcaption></figure>'+footprint+'</div>':footprint)+
     (plans.length?plans.map(p=>'<section class="concept-run"><h4>'+esc(planLabel(p))+'</h4><div class="concept-bays">'+p.sections.map(x=>'<div class="concept-bay" style="flex:'+x.weight+'">'+icon(x.kind)+'<strong>'+esc(PHOTO_SECTIONS[x.kind])+'</strong></div>').join('')+'</div></section>').join(''):'<p class="notice">The photo did not show enough detail for a specific storage layout. A measured starter design is available, or try a clearer photo.</p>')+'</div>';
 }
 function defaultPhotoAssignments(d,shape,p){
@@ -267,7 +279,8 @@ document.addEventListener('click',e=>{
   if(a==='photo-open'){photoOpen=true;render();return;}
   if(a==='photo-new'){reset();if(!D()){photoOpen=true;render();}return;}
   if(a==='photo-clear'){clearPhotos();pendingType=null;pendingShape=null;render();return;}
-  if(a==='photo-retry'){photoResult=null;pendingShape=null;photoMessage='Choose or replace photos, then analyze again.';render();return;}
+  if(a==='photo-add-bump'){if(!photoResult)return;const form=$('photo-create-room');photoFormDraft=form?Object.fromEntries(new FormData(form)):{};for(const el of form?.querySelectorAll('input[type=checkbox]')||[])if(!el.checked)photoFormDraft[el.name]='off';const g=photoGeometry(photoResult.geometry);if(g.details.length>=10){showError('Limit ten detected or manually added features.');return;}g.details.push({source:1,type:'chase',wall:'back',start:.5,width:12,depth:6,height:null,elev:0,confidence:'possible',needsReview:false});photoResult.geometry=g;render();return;}
+  if(a==='photo-retry'){photoResult=null;pendingShape=null;photoFormDraft={};photoMessage='Choose or replace photos, then analyze again.';render();return;}
   if(a==='photo-scan'){analyzePhotos();return;}
   if(a==='example'){
     const sh=SHAPES[pendingShape],ex={width:96,depth:pendingType==='closet'&&pendingShape==='reach'?24:96,left:96,right:96,ceiling:96};
@@ -324,8 +337,15 @@ document.addEventListener('click',e=>{
 const interactions=bindMeasuredInteraction($('canvas'),{context:()=>({D:D(),view:state.view,wall:activeWall(),selected:state.selected,enabled:state.step===1,scene}),place:(wall,preset,x)=>commit(()=>{state.wall=wall.id;const it=addUnit(D(),wall,preset,{at:x});state.selected=it.id;}),edit:(wall,it,k,v)=>commit(()=>{if(k==='w'&&E.projectOf(D())==='closet'){E.fitClosetWidth(wall,D(),it,v);state.wall=wall.id;state.selected=it.id;return;}const moved=k==='x'&&E.snapClosetRun(wall,D(),{item:it,at:v});if(!moved)it[k]=v;if(k==='h'&&it.stack)it.auto=false;if(k!=='x')E.snapClosetRun(wall,D(),{item:it});state.wall=wall.id;state.selected=it.id;}),error:showError,limits:{w:[1,96],h:[1,240],d:[1,96]}});
 bindCatalogDrag($('controls'),$('canvas'),interactions);
 $('canvas').addEventListener('click',e=>{const el=e.target.closest('[data-id]');if(el&&state.view!=='3d')selectItem(el.dataset.id);});
+$('controls').addEventListener('input',e=>{
+  const id=e.target.dataset.photoRange;if(!id||D())return;
+  const form=$('photo-create-room'),field=form?.elements.namedItem(id);if(!field)return;
+  field.value=e.target.value;const out=$('photo-value-'+id.replace('detail-',''));if(out)out.value=e.target.value+'″';
+  renderDrawing();
+});
 $('controls').addEventListener('change',async e=>{
-  if(e.target.name==='photo-shape'){pendingShape=SHAPES[e.target.value]?e.target.value:null;render();return;}
+  if(e.target.name==='photo-shape'){pendingShape=SHAPES[e.target.value]?e.target.value:null;photoFormDraft={};render();return;}
+  if(!D()&&e.target.closest('#photo-create-room')){renderDrawing();return;}
   if(e.target.id==='photo-consent'){photoConsent=e.target.checked;const b=$('controls').querySelector('[data-act=photo-scan]');if(b)b.disabled=!photoConsent||!photoRooms.length||photoBusy;return;}
   if(['photo-rooms','photo-inspo'].includes(e.target.id)){await setPhotos(e.target);return;}
   if(e.target.matches('[name="closet-top"]')){commit(()=>E.setClosetTopHeight(D(),e.target.value));return;}
@@ -347,7 +367,7 @@ $('controls').addEventListener('submit',e=>{
     if(id==='create-room'){create(values);return;}
     if(id==='photo-create-room'){
       if(!photoResult||!SHAPES[pendingShape]||!['clear','review'].includes(values['opening-status']))throw Error('Choose room shape and review its geometry.');
-      const measured=makeRoom('closet',pendingShape,values,values.ceiling),p=structuredClone(photoResult),shape=pendingShape,verified=values.confirmed==='on';
+      const measured=makeRoom('closet',pendingShape,values,values.ceiling),p=structuredClone(photoResult),shape=pendingShape,verified=false;
       applyPhotoDetails(measured,shape,p.geometry,values,verified);
       state={type:'closet',shape,D:measured,photo:p,photoEstimated:!verified,example:!verified,wall:(shape==='reach'?measured.walls[1]:measured.walls[0]).id,selected:null,step:0,view:'plan'};
       if(values.finish&&L.FINISHES.some(x=>x.key===values.finish)){p.finish=values.finish;measured.look={...L.lookOf(measured),finish:values.finish};}

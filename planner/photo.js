@@ -155,10 +155,54 @@ function fitObstructedWall(d,w,shape,mix,source){
   if(E.closetPlacementConflicts(trial).size||issues(trial,shape).some(q=>q.level==='err'))return null;
   return {design:trial,count:n};
 }
+// A full-height bump-out connected to a rear corner is an actual stepped
+// wall, not an appliance standing in the room. Build its exposed faces as
+// editable walls so shelves can safely use the front face. Only convert a
+// simple, unambiguous edge chase; keep partial/central/complex obstructions.
+export function steppedPhotoRoom(D,shape){
+  if(shape!=='u'||D.walls.length!==3||D.walls.some(w=>w.kind!=='wall'||w.items.length))return null;
+  const [a,b,c]=D.walls,features=b.obstacles||[];
+  if(features.length!==1||D.walls.some(w=>w.openings.length)||a.obstacles.length||c.obstacles.length)return null;
+  const o=features[0],eps=0.01;
+  if(o.type!=='chase'||Math.abs(Number(o.elev))>eps||Math.abs(Number(o.height)-D.ceiling)>eps||Number(o.depth)<12)return null;
+  const W=Number(o.width),P=Number(o.depth),R=Number(b.length)-W;
+  if(W<12||R<12||P>=Math.min(a.length,c.length)-24)return null;
+  const left=Math.abs(Number(o.from))<eps,right=Math.abs(Number(o.from)+W-Number(b.length))<eps;
+  if(left===right)return null;
+  const d=structuredClone(D),[A,B,C]=d.walls;
+  // The original wall identifiers survive; only their physically exposed
+  // lengths shorten. The front face and narrow return preserve the original
+  // rectangular envelope and the exact volume of the protrusion.
+  B.length=R;B.obstacles=[];
+  const face=E.newWall('Bump-out face',W,{photoFace:true,corner:left?'left':'right'});
+  const step=E.newWall('Bump-out return',P,{photoReturn:true,corner:left?'right':'left'});
+  if(right){C.length-=P;d.walls=[A,B,step,face,C];}
+  else{A.length-=P;d.walls=[A,face,step,B,C];}
+  d.walls.forEach((w,i)=>w.name=String.fromCharCode(65+i));
+  d.photoStepped=true;
+  // Do not create a geometrically different room: the two original entrance
+  // endpoints must be exactly the same after tracing the bump-out.
+  const end=(room)=>{const w=room.walls.at(-1),f=E.wallFrames(room).get(w.id);return E.at(f,w.length,0);};
+  const before=end(D),after=end(d);
+  if(Math.hypot(before[0]-after[0],before[1]-after[1])>eps)return null;
+  if(issues(d,'custom').some(q=>q.level==='err'))return null;
+  return d;
+}
 // Start only from a measured, verified EMPTY room. The normal engine allocates
 // exact 1/16-inch widths and rejects wall/corner/opening conflicts. Never remove
 // obstacles or modify measurements to make the suggested units fit.
 export function generatePhotoLayout(D,shape,preferences){
+  if(E.projectOf(D)!=='closet'||D.walls.some(w=>w.items.length))throw Error('Start with an empty measured closet.');
+  const stepped=steppedPhotoRoom(D,shape);
+  if(stepped){
+    try{
+      const result=generatePhotoLayoutCore(stepped,'custom',preferences);
+      if(result.design.walls.find(w=>w.photoFace)?.items.some(it=>it.kind==='closet'))return {...result,shape:'custom'};
+    }catch{/* Fallback retains original architecture and existing safe storage behavior. */}
+  }
+  return {...generatePhotoLayoutCore(D,shape,preferences),shape};
+}
+function generatePhotoLayoutCore(D,shape,preferences){
   if(E.projectOf(D)!=='closet'||D.walls.some(w=>w.items.length))throw Error('Start with an empty measured closet.');
   if(issues(D,shape).some(x=>x.level==='err'))throw Error('Fix room measurement issues first.');
   if(!preferences.estimated&&shape==='rect'&&!D.walls.some(w=>w.openings.some(o=>o.type==='door'||o.type==='opening')))throw Error('Add the entrance door or opening and its measurements before generating a walk-in layout.');
@@ -167,16 +211,19 @@ export function generatePhotoLayout(D,shape,preferences){
   let count=0,skipped=0,skippedSections=0,photoCount=0;
   // Build only into measured, usable wall runs. The homeowner chooses which
   // photo corresponds to walls A/B/C/D; never infer the camera's orientation.
-  const walls=(shape==='reach'?[d.walls[1]]:d.walls.filter(w=>w.kind==='wall')).map(w=>w.id);
+  const candidates=shape==='reach'?[d.walls[1]]:d.walls.filter(w=>w.kind==='wall'&&!w.photoReturn);
+  // In a stepped room reserve the usable face first, before packing either
+  // perpendicular wall, so clearance is measured from actual shelf faces.
+  const walls=candidates.sort((a,b)=>Number(!!b.photoFace)-Number(!!a.photoFace)).map(w=>w.id);
   const plans=photoPlans(preferences.plans);
   for(const wid of walls){
     const w=d.walls.find(w=>w.id===wid),chosen=preferences.assignments?.[wid]||'auto';
     if(chosen==='skip'||(preferences.estimated&&shape==='rect'&&!d.walls.some(v=>v.openings.some(o=>o.type==='door'||o.type==='opening'))&&w===d.walls[2])){skipped++;continue;}
-    const source=plans.find(p=>String(p.source)===chosen);
+    const source=w.photoFace?null:plans.find(p=>String(p.source)===chosen);
     if(w.openings.length||w.obstacles.length){const r=fitObstructedWall(d,w,shape,mix,source);if(r){d=r.design;count+=r.count;if(source)photoCount+=r.count;}else skipped++;continue;}
     const usable=w.length-2*E.playOf(w,d);
     const target=Math.min(10,Math.max(1,Math.ceil(usable/34)));
-    const sections=source?source.sections:Array.from({length:target},(_,i)=>({kind:mix[(count+i)%mix.length],weight:2}));
+    const sections=w.photoFace?Array.from({length:target},()=>({kind:'cl-shelves',weight:2})):source?source.sections:Array.from({length:target},(_,i)=>({kind:mix[(count+i)%mix.length],weight:2}));
     let weights=sections.reduce((n,x)=>n+x.weight,0);
     for(const section of sections){
       if(count>=24)break;
@@ -185,9 +232,24 @@ export function generatePhotoLayout(D,shape,preferences){
       let made=false;
       for(const k of [...new Set(candidates)]){
         if(width<8||(k==='cl-drawers'&&width<24)||(['cl-long','cl-double'].includes(k)&&width<18))continue;
-        try{const trial=structuredClone(d);addUnit(trial,trial.walls.find(w=>w.id===wid),k,{width});if(E.closetPlacementConflicts(trial).size||issues(trial,shape).some(x=>x.level==='err'))continue;d=trial;made=true;count++;if(source)photoCount++;break;}catch{/* rejected by geometry engine */}
+        try{const trial=structuredClone(d);const home=trial.walls.find(w=>w.id===wid),it=addUnit(trial,home,k,{width});if(['cl-long','cl-double'].includes(k)&&it.w<18){it.style='shelves';it.preset='cl-shelves';it.shelves=5;}if(E.closetPlacementConflicts(trial).size||issues(trial,shape).some(x=>x.level==='err'))continue;d=trial;made=true;count++;if(source)photoCount++;break;}catch{/* rejected by geometry engine */}
       }
       if(!made){skippedSections++;if(!source)break;}
+    }
+  }
+  // Fill genuinely usable tails after all adjacent walls have been laid out.
+  // Keep photo bay order; expand only the terminal ordinary shelf when safe.
+  for(const wid of d.photoStepped?walls:[]){
+    if(preferences.assignments?.[wid]==='skip')continue;
+    let w=d.walls.find(q=>q.id===wid);
+    if(w.openings.length||w.obstacles.length||w.items.some(q=>q.kind==='gap')||!w.items.length)continue;
+    const last=w.items.at(-1);
+    if(last.kind==='closet'&&last.style==='shelves'&&last.w<36){
+      try{const trial=structuredClone(d),tw=trial.walls.find(q=>q.id===wid),ti=tw.items.at(-1);E.fitClosetWidth(tw,trial,ti,36);if(!E.closetPlacementConflicts(trial).size&&!issues(trial,shape).some(q=>q.level==='err'))d=trial;}catch{}
+    }
+    while(count<24){
+      const trial=structuredClone(d),tw=trial.walls.find(q=>q.id===wid);
+      try{addUnit(trial,tw,'cl-shelves',{width:36});if(E.closetPlacementConflicts(trial).size||issues(trial,shape).some(q=>q.level==='err'))break;d=trial;count++;}catch{break;}
     }
   }
   if(preferences.estimated&&plans.length&&Object.values(preferences.assignments||{}).some(v=>plans.some(p=>String(p.source)===v))&&photoCount===0)throw Error('The estimated room geometry did not leave useful space for the photo layout. Review the shape or obstruction sizes instead of generating a misleading design.');

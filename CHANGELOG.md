@@ -1,5 +1,10 @@
 # Changelog — National Closet Company
 
+## 2026-12-29 — corner photo layout refit
+
+- Sync shared stepped-wall geometry for full-height edge bump-outs, usable front-face shelving and reversible refitting of existing photo layouts. Preserve 36-inch maximum, corner clearances and user-selected optional top bridge shelves.
+
+
 ## 2026-12-29 — homeowner planner manufacturing sizes
 
 - Sync shared 36-inch maximum storage span, discrete closet drawer widths (24, 28, 30), standard vertical drawer-box depths (3.5, 5, 7, 10, 12 inches), and default Shaker drawer fronts; apply to photo-assisted and manual plans.

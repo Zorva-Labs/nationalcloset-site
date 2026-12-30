@@ -138,6 +138,16 @@ def sweep(path):
     # the booking page's footer still carried the Klarna line
     f2 = re.sub(r'<p style="margin-top:\.8rem;font-size:\.9rem;line-height:1\.5">💳 <strong>Buy now, pay later with.*?</p>', PAY_STD, f2, flags=re.S)
     s = s.replace(f, f2)
+    # header click-to-call on phones and tablets (the top-bar number waits until 1100px)
+    if 'nav__call' not in s and 'class="hamburger"' in s:
+        s = s.replace(
+            '<button class="hamburger"',
+            '<a class="nav__call" href="tel:+16154883575" aria-label="Call or text 615-488-3575">'
+            '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.68 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.32 1.85.55 2.81.68A2 2 0 0 1 22 16.92z"/>'
+            '</svg></a>\n    <button class="hamburger"',
+            1)
     # cache pin
     s = re.sub(r'(styles\.css|main\.js)\?v=ncc\d+', r'\1?v=' + PIN, s)
     if s != o: open(path, 'w', encoding='utf-8').write(s)

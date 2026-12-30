@@ -26,6 +26,7 @@
   - an email address in an answer outside `<!--email_off-->…<!--/email_off-->`. Cloudflare's Email Address Obfuscation is on for the zone, as on every estate zone, and serves an unfenced address as "[email protected]", so the live page would not say what its schema says. Put the closing fence after the punctuation that follows the address, so the page's words stay as they are for `site-kit lastmod`.
 - `stage1.py`, `stage2.py` and `sections/head.html` still write FAQPage blocks. They ran once and are history, and the build refuses what they would write.
 - Until 2026-09-26 every page kept its own copy in its JSON-LD, and five had drifted from what they show (`CHANGELOG.md`).
+- **Homepage `LocalBusiness` (2026-12-22):** `geo`, `openingHoursSpecification` (Mon–Fri 08:00–17:00), `priceRange` (`$$`, not a dollar figure), `areaServed`, `sameAs` and `telephone` are on the node. `AggregateRating` stays off until Michael confirms the live Google rating and review count: the public badge says 5.0 from 7, `chrome.py` still has `REVIEW_COUNT = 6`, and `site.json → google.aggregateRating` is null on purpose.
 
 ## The words
 - **Payment terms:** never reintroduce Klarna or monthly-financing copy. There are three payments: 50% at signing, 25% when the materials are in and the install is scheduled, 25% on install day, each paid online on the invoice page (card, bank transfer or digital wallet, no added fee) or by check payable to National Closet Company (Stripe back since 2026-11-16; check-only 2026-10-21 to 11-16; the contract wording is in `docs/crm.md`).

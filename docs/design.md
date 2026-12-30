@@ -7,10 +7,11 @@
 ## The header
 - Top bar (`.nav__top-msg`, "Family-owned · Serving Nashville & all of Middle TN"; no parent company since 2026-10-01): `--nav-h` is 100px on phones and 116px from 1100px. The desktop inline nav starts at **1100px**; layout breakpoints stay at 940.
 - The nav, in order (2026-12-02, services first): Closets (`/custom-closets-nashville`), Cabinets, Pantries, Garage (`/custom-garage-storage-nashville`), Our Work, Pricing, Reviews, About. The drawer adds Gallery and Closet Cases after them; the footer keeps Closet Cases. `NAV` and `DRAWER_EXTRA` in `chrome.py` and `stage4.py`, written to every page by the chrome sweep. At 1100px the eight links fit between the logo and the Free Design button with about 12px to spare: a ninth needs shorter labels or a later breakpoint.
+- **Click-to-call in the header (2026-12-22):** below 1100px the top-bar number is hidden, so `.nav__call` (a 44px `tel:` icon) sits beside the hamburger. The sticky `.mobicta` bar (Call and "Free design") is on screen from the first paint, not after 560px of scroll.
 
 ## Components (`js/main.js` + `css/styles.css`)
 - `[data-ba]` before/after slider; `[data-ballpark]` the home hero's design-request form (space and size taps fill `project` and `msg`, then the contact fields; it shows no price since 2026-11-08, and the `[data-estimator]` widget and the price tiles are gone — their `.est__*`/`.price-tiles` CSS is left unused, `.est__chips` and `.est__actions` are still used); `[data-filters]` filter chips; `.cmp` compare table; `.gbadge` rating badge; `.tcard` review card; the `track()` layer (`docs/tracking.md`).
-- The mobile bar has two buttons, Call and "✨ Free design" (→ `/#consult`; "Book a visit" until 2026-12-02). "Text a photo" was removed 2026-11-09.
+- The mobile bar has two buttons, Call and "✨ Free design" (→ `/#consult`; "Book a visit" until 2026-12-02). "Text a photo" was removed 2026-11-09. Since 2026-12-22 the bar is visible as soon as the page paints.
 - **The buttons say "Request", not "Book"** (2026-12-02): "Request my free design visit", "Request a free design visit". There is no self-booking; the form is a request and a designer texts back, so a button never promises a time slot.
 
 ## The home page's inline stylesheet

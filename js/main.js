@@ -62,49 +62,26 @@
   }
   captureAttribution();
 
-  /* ---------- Lead-time urgency (evergreen, zero maintenance) ----------
-     The honest constraint isn't scarcity — it's build time. Our contracts
-     promise 4-8 weeks for custom materials, and the two completed jobs ran
-     24 and 25 days from signing to install. That is always true, so it never
-     needs editing, and it's stronger persuasion than a slot count: it makes
-     the cost of waiting concrete rather than inventing a shortage.
-
-     The target month is computed from today + 4 weeks. That matches the fast
-     end of the contracted 4-8 week window, and the two completed jobs ran 24
-     and 25 days from signing to install — so it is achievable, but it is the
-     optimistic end, not the safe one. Only the month is shown; it rolls over
-     the year end on its own and never needs maintenance.
-
-     Optional override: set data-slots on the element to switch to real
-     scarcity messaging ("3 spots left for July") when that genuinely applies.
-     Leave it off and the evergreen version runs. */
-  (function initUrgency() {
+  /* ---------- The line under the home hero's buttons ----------
+     Plain text in index.html, with no date (Michael, 2026-12-30: it used to end
+     "and be organized by <month>"). This runs only for the optional override:
+     data-slots on the element switches it to "3 spots left for July" when that
+     is really true. */
+  (function initSlots() {
     var bar = document.getElementById("capacity-bar");
     var out = document.getElementById("capacity-text");
-    if (!bar || !out) return;
-    // The home page fills the evergreen line inline as the hero paints; rewriting it here
-    // made a second, late paint that Lighthouse took as the LCP (2026-10-09).
-    if (bar.classList.contains("is-on")) return;
+    var raw = bar && out ? (bar.getAttribute("data-slots") || "").trim() : "";
+    var slots = raw === "" ? NaN : parseInt(raw, 10);
+    if (!(slots >= 0)) return;
 
     var MONTHS = ["January","February","March","April","May","June",
                   "July","August","September","October","November","December"];
-    var raw = (bar.getAttribute("data-slots") || "").trim();
-    var slots = raw === "" ? null : parseInt(raw, 10);
     var now = new Date();
-
-    if (slots !== null && isFinite(slots) && slots >= 0) {
-      // Manual scarcity override — only shown when a real number is set.
-      var thisM = MONTHS[now.getMonth()], nextM = MONTHS[(now.getMonth() + 1) % 12];
-      out.innerHTML = slots === 0
-        ? "<b>" + thisM + " is fully booked.</b> Now scheduling " + nextM + " installs."
-        : "We install a limited number of closets each month — <b>" + slots +
-          " spot" + (slots === 1 ? "" : "s") + " left for " + thisM + "</b>.";
-    } else {
-      // Default: build-time urgency. Never goes stale.
-      var target = new Date(now.getTime() + 28 * 86400000);   // +4 weeks
-      out.innerHTML = "Custom closets are built to order &mdash; start your free design now " +
-        "and be organized by <b>" + MONTHS[target.getMonth()] + "</b>.";
-    }
+    var thisM = MONTHS[now.getMonth()], nextM = MONTHS[(now.getMonth() + 1) % 12];
+    out.innerHTML = slots === 0
+      ? "<b>" + thisM + " is fully booked.</b> Now scheduling " + nextM + " installs."
+      : "We install a limited number of closets each month — <b>" + slots +
+        " spot" + (slots === 1 ? "" : "s") + " left for " + thisM + "</b>.";
     bar.classList.add("is-on");
   })();
 

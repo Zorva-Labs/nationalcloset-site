@@ -6,6 +6,7 @@ import * as THREE from './vendor/three.module.min.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { openPantry, noPosts, standardXs, pantryPosts, POST, layoutWall, wallFrames, at, fronts, closetParts, closetDoors, counterRuns, counterThick, construction, cornerLeg, cornerTurn, closetRunStarts, closetRightPanels, nextWall, supportParts, trimRuns, cornerReach, shelfCount, slideLen, drawerDepth, ceilingAt, ceilingLine, ceilingSpec, hasSink, sinkWidth, takesCounter, isCornerCab, cornerGeom, cornerFaces, cornerShape, legsOn, cornerToes, closetToe, floorBottom, openSides, slides, trackDepth, closetSlide, spiceRails, isSpice } from './engine.js';
 import { dimensions3d } from './measure-grid.js';
+import { navigationPad } from './resize.js';
 import { resolveLook, finishOf, counterOf, pullSpots, SINKS } from './looks.js';
 import { paintWood } from './wood.js';
 export { FINISHES, COUNTERS } from './looks.js';
@@ -113,6 +114,8 @@ export function createScene(host, { onPick } = {}) {
   controls.enableDamping = true;
   controls.maxPolarAngle = Math.PI / 2 - 0.02;
   controls.minDistance = 30;
+  controls.screenSpacePanning=true;
+  controls.enablePan=true;
 
   // a soft studio room reflected in every surface, so stainless and glass read as metal and glass
   scene.environment = (() => {
@@ -244,16 +247,47 @@ export function createScene(host, { onPick } = {}) {
   let spin = 0;
   controls.addEventListener('end', () => { spin = 20; const tick = () => { if (spin-- > 0) { paint(); requestAnimationFrame(tick); } }; tick(); });
 
-  // click to pick (a drag is not a click)
-  let down = null;
-  renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
-  renderer.domElement.addEventListener('pointerup', (e) => {
-    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
-    const r = renderer.domElement.getBoundingClientRect();
-    const ray = new THREE.Raycaster();
-    ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-    const hit = ray.intersectObjects(pickables, false).find((h) => h.object.userData.id);
-    onPick?.(hit ? hit.object.userData.id : null);
+  // Move the camera and its orbit target together in screen-space. At every
+  // zoom level a tap moves the drawing by about 14% of the canvas.
+  function panView(dx,dy){
+    const h=Math.max(1,renderer.domElement.clientHeight),w=Math.max(1,renderer.domElement.clientWidth);
+    camera.updateMatrixWorld(true);
+    const distance=camera.position.distanceTo(controls.target),unit=2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/h;
+    const right=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0);
+    const up=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
+    const delta=right.multiplyScalar(-dx*w*.14*unit).add(up.multiplyScalar(dy*h*.14*unit));
+    camera.position.add(delta);controls.target.add(delta);paint();
+  }
+  function zoomView(dir){
+    const v=camera.position.clone().sub(controls.target),distance=v.length();
+    if(!distance)return;
+    v.setLength(THREE.MathUtils.clamp(distance*(dir>0?.8:1.25),controls.minDistance,controls.maxDistance));
+    camera.position.copy(controls.target).add(v);paint();
+  }
+  let panMode=false;
+  if(onPick)navigationPad(host,{pan:panView,zoom:zoomView,reset:()=>fit(),togglePan:()=>{
+    panMode=!panMode;controls.mouseButtons.LEFT=panMode?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE;
+    controls.touches.ONE=panMode?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE;
+    renderer.domElement.style.cursor=panMode?'grab':'';
+    return panMode;
+  }});
+
+  // A genuine primary click selects a unit or deselects on empty space. Right
+  // drags, orbit/pan gestures, and pinch gestures never change the selection.
+  const fingers=new Set();let down=null;
+  const surface=renderer.domElement;
+  surface.addEventListener('pointerdown',e=>{fingers.add(e.pointerId);down=fingers.size===1&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;});
+  surface.addEventListener('pointermove',e=>{if(down&&e.pointerId===down.id&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)down=null;});
+  surface.addEventListener('pointercancel',e=>{fingers.delete(e.pointerId);down=null;});
+  surface.addEventListener('pointerup',e=>{
+    const was=down;down=null;fingers.delete(e.pointerId);
+    if(!was||was.id!==e.pointerId||e.button!==0||fingers.size||Math.hypot(e.clientX-was.x,e.clientY-was.y)>5)return;
+    const r=surface.getBoundingClientRect();if(!r.width||!r.height)return;
+    scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+    const ray=new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);
+    const hit=ray.intersectObjects(pickables,false).find(h=>h.object.userData.id);
+    onPick?.(hit?hit.object.userData.id:null);
   });
 
   /* A box from plan rect (s0..s1 along the wall, t0..t1 out from it) and height z0..z1, turned with the wall. */

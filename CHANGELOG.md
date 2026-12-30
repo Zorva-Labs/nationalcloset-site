@@ -1,5 +1,10 @@
 # Changelog — National Closet Company
 
+## 2026-12-29 — planner navigation
+
+- Sync pan arrows, zoom controls, reset and drag-to-pan in 3D; click empty background to deselect. Tested 2D and 3D interactions with no change to stored dimensions.
+
+
 ## 2026-12-29 — corner photo layout refit
 
 - Sync shared stepped-wall geometry for full-height edge bump-outs, usable front-face shelving and reversible refitting of existing photo layouts. Preserve 36-inch maximum, corner clearances and user-selected optional top bridge shelves.

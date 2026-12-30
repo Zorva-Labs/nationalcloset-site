@@ -2,7 +2,7 @@ import * as E from './cab/engine.js';
 import {plan,elevation,view3d} from './cab/draw.js';
 import {measurementDetails} from './cab/measure-grid.js';
 import * as L from './cab/looks.js';
-import {bindMeasuredInteraction,bindCatalogDrag} from './cab/resize.js';
+import {bindMeasuredInteraction,bindCatalogDrag,createSvgNavigator} from './cab/resize.js';
 import {PROJECTS,SHAPES,catalog,itemLabel,measure,makeRoom,updateWall,opening,obstacle,addUnit,editUnit,issues,usedOnWall,importDesign} from './model.js';
 import {PRIORITIES,PHOTO_FEATURES,preparePhoto,scanPhotos,generatePhotoLayout,isPhotoTest,PHOTO_SECTIONS,photoPlans,steppedPhotoRoom,planLabel,photoGeometry,estimatedRoomValues,DETAIL_LABELS,REFERENCE_LABELS,roomWallOptions,preferredWall,detailDefaults,applyPhotoDetails} from './photo.js';
 const $=id=>document.getElementById(id);
@@ -227,12 +227,12 @@ async function renderDrawing(){
       if(!scene){canvas.innerHTML='<div class="scene" id="scene"></div>';const mod=await import('./cab/scene3d.js');if(n!==drawVersion)return;scene=mod.createScene($('scene'),{onPick:id=>selectItem(id)});}
       if(n!==drawVersion)return;
       scene.build(d,{sel:state.step===1?state.selected:null,grid:!!state.grid});scene.setOpen({doors:openDoors,drawers:openDrawers,items:{}});
-      $('view-tools').innerHTML=btn('Reset view','fit','secondary compact')+btn(openDoors?'Close doors':'Open doors','doors','secondary compact')+btn(openDrawers?'Close drawers':'Open drawers','drawers','secondary compact')+'<span>Drop storage on a wall · drag to rotate · pinch or scroll to zoom</span>';
-    }catch(e){if(n!==drawVersion)return;scene?.dispose();scene=null;canvas.innerHTML=view3d(d,{sel:state.selected,grid:!!state.grid}).svg;$('view-tools').textContent='Interactive 3D is unavailable on this device. Showing the measured isometric drawing.';}
+      $('view-tools').innerHTML=btn('Reset view','fit','secondary compact')+btn(openDoors?'Close doors':'Open doors','doors','secondary compact')+btn(openDrawers?'Close drawers':'Open drawers','drawers','secondary compact')+'<span>Drop storage on a wall · drag to rotate · pinch or scroll to zoom · arrows or Pan mode to move the view · click empty space to deselect</span>';
+    }catch(e){if(n!==drawVersion)return;scene?.dispose();scene=null;canvas.innerHTML=view3d(d,{sel:state.selected,grid:!!state.grid}).svg;svgNav.attach('iso');$('view-tools').textContent='Interactive 3D is unavailable on this device. Showing the measured isometric drawing.';}
   }else{
     if(scene){scene.dispose();scene=null;}
     canvas.innerHTML=(state.view==='elev'?elevation(d,activeWall(),{sel:state.selected,grid:!!state.grid}):plan(d,{sel:state.selected,grid:!!state.grid})).svg;
-    $('view-tools').innerHTML=state.view==='elev'?wallTabs()+'<span>Drag to move · green handles resize width and height</span>':'<div class="plan-orientation"><button type="button" data-plan-rotate="-90" class="secondary compact" aria-label="Rotate plan left 90 degrees">↶ Rotate left</button><button type="button" data-plan-rotate="90" class="secondary compact" aria-label="Rotate plan right 90 degrees">Rotate right ↷</button><button type="button" data-plan-rotate="reset" class="secondary compact">Reset</button><span role="status">'+((Number(d.planRot)||0)%360+360)%360+'°</span></div><span>'+ (state.step===1?'Drop on a wall · green handles change width and depth':'Rotate the view without changing measurements.')+'</span>';if(state.step===1)interactions.decorate();
+    $('view-tools').innerHTML=state.view==='elev'?wallTabs()+'<span>Drag to move · green handles resize width and height</span>':'<div class="plan-orientation"><button type="button" data-plan-rotate="-90" class="secondary compact" aria-label="Rotate plan left 90 degrees">↶ Rotate left</button><button type="button" data-plan-rotate="90" class="secondary compact" aria-label="Rotate plan right 90 degrees">Rotate right ↷</button><button type="button" data-plan-rotate="reset" class="secondary compact">Reset</button><span role="status">'+((Number(d.planRot)||0)%360+360)%360+'°</span></div><span>'+ (state.step===1?'Drop on a wall · green handles change width and depth':'Rotate the view without changing measurements.')+'</span>';svgNav.attach(state.view+':'+(state.view==='elev'?activeWall().id:d.planRot||0));if(state.step===1)interactions.decorate();
   }
   if(n!==drawVersion)return;
   const all=issues(d,state.shape),bad=all.filter(x=>x.level==='err'),info=all.filter(x=>x.level!=='err');
@@ -240,7 +240,7 @@ async function renderDrawing(){
 }
 function render(){renderControls();renderDrawing();}
 function selectItem(id){
-  if(!id)return;
+  if(!id){if(state.selected!==null){state.selected=null;persist();render();}return;}
   const w=D()?.walls.find(w=>w.items.some(i=>i.id===id));if(!w)return;
   state.wall=w.id;state.selected=id;state.step=1;persist();render();
 }
@@ -342,8 +342,9 @@ document.addEventListener('click',e=>{
   });
 });
 const interactions=bindMeasuredInteraction($('canvas'),{context:()=>({D:D(),view:state.view,wall:activeWall(),selected:state.selected,enabled:state.step===1,scene}),place:(wall,preset,x)=>commit(()=>{state.wall=wall.id;const it=addUnit(D(),wall,preset,{at:x});state.selected=it.id;}),edit:(wall,it,k,v)=>commit(()=>{if(k==='w'&&E.storageUnit(it)){E.fitClosetWidth(wall,D(),it,v);state.wall=wall.id;state.selected=it.id;return;}const moved=k==='x'&&E.snapClosetRun(wall,D(),{item:it,at:v});if(!moved)it[k]=v;if(k==='h'&&it.stack)it.auto=false;if(k!=='x')E.snapClosetRun(wall,D(),{item:it});state.wall=wall.id;state.selected=it.id;}),error:showError,limits:{w:[1,96],h:[1,240],d:[1,96]}});
+const svgNav=createSvgNavigator($('canvas'),()=>interactions.decorate());
 bindCatalogDrag($('controls'),$('canvas'),interactions);
-$('canvas').addEventListener('click',e=>{const el=e.target.closest('[data-id]');if(el&&state.view!=='3d')selectItem(el.dataset.id);});
+$('canvas').addEventListener('click',e=>{const el=e.target.closest('[data-id]');if(state.view!=='3d'||!scene)selectItem(el?.dataset.id||null);});
 $('controls').addEventListener('input',e=>{
   const id=e.target.dataset.photoRange;if(!id||D())return;
   const form=$('photo-create-room'),field=form?.elements.namedItem(id);if(!field)return;

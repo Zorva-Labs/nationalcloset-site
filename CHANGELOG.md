@@ -2188,3 +2188,5 @@ _Only the 80 most recent commits are listed; `git log` has the rest._
 
 ## 2026-12-29 — Photo geometry plausibility safeguards
 - Shared photo geometry guard, original-photo and estimated-plan comparison, adjustable protrusion sliders, better room-shape inference and explicit review of suspect details.
+
+- Added focused structural vision review for missed or implausibly sized bump-outs, with explicit homeowner confirmation of discrepancies.

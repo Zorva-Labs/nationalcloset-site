@@ -3,8 +3,8 @@
 ## 2026-12-30 — December P&L for Terry
 - **Asked (Michael):** "Terry is asking for a P&L for December. Get all info from CRM, Gusto and Closet parts for expenses etc. include the comments for the scheduled installs." Terry's email of the same day asks for all business charges on the credit cards too.
 - **Where:** `~/fleet/reports/monthly/nationalcloset/2026-12-pl.pdf`, two pages, cash basis, through December 30. NCC and NLC together. No CRM row, Gusto item or code changed.
-- **Figures:** collected $11,560.66 (CRM and Stripe agree); job costs $14,080.18; overhead $17,223.07; operating loss $19,742.59. Shown apart: January pay leaving the bank December 31 ($7,250) and the Closet Business payment of December 22 ($4,500, third of eight), $31,492.59 with both.
-- **Counted once:** Red River's $696.50 invoice is Michael's December 2 warehouse reimbursement. **Left out:** the Lowe's receipts (standing rule) and a Home Depot order of December 9 ($1,297.25, PO "Blair").
+- **Figures:** collected $11,560.66 (CRM and Stripe agree); job costs $14,080.18; overhead $15,533.73; operating loss $18,053.25. Shown apart: January pay leaving the bank December 31 ($7,250) and the Closet Business payment of December 22 ($4,500, third of eight), $29,803.25 with both.
+- **Counted once:** Red River's $696.50 invoice is Michael's December 2 warehouse reimbursement. **Left out:** the Lowe's receipts (standing rule) and a Home Depot order of December 9 ($1,297.25, PO "Blair"). **Taken out (Michael: "remove websites and google workspace"):** the $1,150 and $500 website plans and the $39.34 Google Workspace charge, $1,689.34 together; page 2 says website and email plans are not counted.
 - **Closet Parts:** $0.00 owed. New $0 order 38763, the remake of Studzinski's panel #313.
 - **Still owed:** December's card statements; amounts for the van, CallRail, Thumbtack, Houzz, insurance and the magazine; Google Ads for December 30 and 31. Confirm the parts Closet Parts listed as backordered on December 18 are in: Costanza's drawer boxes (install January 2) and Gapstur's rod ends (January 5).
 

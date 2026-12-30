@@ -1,5 +1,13 @@
 # Changelog — National Closet Company
 
+## 2026-12-30 — Noah Blair back in the CRM as a sales rep
+- **Asked (Michael):** "add Noah Blair back to the crm as a salesperson."
+- **CRM:** team member #13 "Noah Blair", title "Sales Rep", noah@blaircustominteriors.com (his address on the roster until 2026-10-07), 615-982-0074, added through `/api/team`, and a `sales` login (#11) through `/api/logins`. Sign-in checked live: it opens, his leads and jobs are empty until an admin assigns him something, and the sign-ins list refuses him.
+- **Not changed:** the assignments deleted on 2026-10-07 (consult 40, jobs 48 and 49) are not restored, the "Blair Custom Interiors" installer row (#8) stays deactivated, and Gusto is untouched. No code change, so no deploy.
+- **Good to know:** as an active roster member he is mailed the crew brief for any visit with nobody assigned, like everyone on the roster.
+- **Still owed:** Michael hands Noah the CRM password (not kept in `~/.env`).
+
+
 ## 2026-12-29 — customize storage controls
 
 - Sync one-click More Double Hang, More Long Hang, More Shoe Storage and More Drawers actions. Preserve dimensions, standard sections, existing doors and corners; support repeatable changes and Undo/Redo.

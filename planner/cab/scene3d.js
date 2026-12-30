@@ -893,7 +893,8 @@ export function createScene(host, { onPick } = {}) {
       } else if (q.type === 'cup') cup(f, q.c, q.len, t, M.pull2);
       else if (q.type === 'edge') {
         const [s0, z] = q.a, s1 = q.b[0];
-        if (q.top) { box(f, s0, s1, t - 0.75, t + 0.45, z, z + 0.1, M.pull); box(f, s0, s1, t + 0.35, t + 0.45, z - 0.8, z + 0.1, M.pull); }
+        if(q.vertical){const z1=q.b[1],edge=q.side==='left'?s0:s0-.8;box(f,edge,edge+.8,t+.35,t+.45,z,z1,M.pull);box(f,s0-.05,s0+.05,t-.75,t+.45,z,z1,M.pull);}
+        else if (q.top) { box(f, s0, s1, t - 0.75, t + 0.45, z, z + 0.1, M.pull); box(f, s0, s1, t + 0.35, t + 0.45, z - 0.8, z + 0.1, M.pull); }
         else { box(f, s0, s1, t - 0.75, t + 0.45, z - 0.1, z, M.pull); box(f, s0, s1, t + 0.35, t + 0.45, z - 0.1, z + 0.8, M.pull); }
       }
     }

@@ -251,12 +251,20 @@ export function pullSpots(style, x0, x1, y0, y1, { door = false, hinge = 'L', up
   const w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cz = (y0 + y1) / 2;
   if (style === 'none' || w < 3 || h < 2) return [];
   if (door && !lift) {
-    const s = hinge === 'R' ? x0 + 1.75 : x1 - 1.75;
-    const len = style === 'long' ? Math.max(5, Math.min(18, h * 0.5)) : Math.min(5, h - 3);
-    const zc = upper ? y0 + 2.5 + len / 2 : y1 - 2.5 - len / 2;
-    if (style === 'knob') return [{ type: 'knob', c: [s, upper ? y0 + 2.5 : y1 - 2.5] }];
-    if (style === 'edge') { const a = hinge === 'R' ? x0 + 0.75 : x1 - 3.75; return [{ type: 'edge', a: [a, upper ? y0 : y1], b: [a + 3, upper ? y0 : y1], top: !upper }]; }
-    return [{ type: 'bar', a: [s, zc - len / 2], b: [s, zc + len / 2] }];
+    // All rendering callers supply finished-floor elevations. A full-height
+    // door needs its grip at a reachable height, not at the top of the unit.
+    const s = hinge === 'R' ? x0 + Math.min(1.75,w*.25) : x1 - Math.min(1.75,w*.25);
+    const tall=h>=44&&y0<42&&y1>48, high=upper||y0>=42;
+    const len=style==='long'?Math.min(18,Math.max(1.25,h*.5),h-1):Math.min(5,Math.max(1,h-1));
+    const clampZ=(z,half=0)=>Math.max(y0+half+.3,Math.min(y1-half-.3,z));
+    const zc=clampZ(tall?42:high?y0+2.5+len/2:y1-2.5-len/2,len/2);
+    if(style==='knob')return [{type:'knob',c:[s,clampZ(tall?42:high?y0+2.5:y1-2.5,.4)]}];
+    if(style==='edge'){
+      if(tall){const x=hinge==='R'?x0+.05:x1-.05,z=clampZ(42,1.5);return [{type:'edge',a:[x,z-1.5],b:[x,z+1.5],vertical:true,side:hinge==='R'?'left':'right'}];}
+      const span=Math.min(3,w-1),a=hinge==='R'?x0+.5:x1-span-.5;
+      return [{type:'edge',a:[a,high?y0:y1],b:[a+span,high?y0:y1],top:!high}];
+    }
+    return [{type:'bar',a:[s,zc-len/2],b:[s,zc+len/2]}];
   }
   const z = lift ? y0 + 2.5 : cz, two = w >= 30;
   if (style === 'knob') return two ? [{ type: 'knob', c: [x0 + w / 4, z] }, { type: 'knob', c: [x1 - w / 4, z] }] : [{ type: 'knob', c: [cx, z] }];

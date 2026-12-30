@@ -18,7 +18,12 @@ export const SHAPES = {
   custom:{ label:'Custom walls', fields:[['width','First wall A length']], walls:a=>[a.width] }
 };
 export const catalog = new Map(E.PRESETS.flatMap(g=>g.items.map(p=>[p.key,p])));
-export const itemLabel = it=>catalog.get(it.preset)?.label || E.kindLabel(it) || 'Storage unit';
+export const itemLabel = it=>{
+ const label=catalog.get(it.preset)?.label||E.kindLabel(it)||'Storage unit';
+ if(it.kind!=='closet'||['corner','bridge'].includes(it.style))return label;
+ const base=it.preset==='cl-tower-doors'?'Shelf tower':it.preset==='cl-tower-drawers'?'Drawer tower':label;
+ return it.fronts&&it.fronts!=='none'?base+' · doors':base;
+};
 export function measure(raw, min, max, label='Measurement', optional=false) {
   if (String(raw??'').trim()==='' && optional) return null;
   const str=String(raw??'').trim();
@@ -163,6 +168,12 @@ export function importDesign(doc){
       const it=E.newItem(item.preset,{},D);
       editUnit(it,Object.fromEntries(['w','h','d','x','elev','leg','shelves','drawers','drawerBoxH'].filter(k=>item[k]!==undefined&&item[k]!==null).map(k=>[k,item[k]])),D);
       if(item.hand==='left'||item.hand==='right')it.hand=item.hand;
+      if(item.fronts!==undefined&&E.quickDoorModes(it,D).some(([k])=>k===item.fronts))E.setQuickDoorMode(it,D,item.fronts);
+      if(['none','full','lower','upper'].includes(item.lastDoorMode))it.lastDoorMode=item.lastDoorMode;
+      if(item.doors!==undefined&&[1,2,...(item.doorType==='slide'?[3]:[])].includes(Number(item.doors)))it.doors=Number(item.doors);
+      if(['L','R'].includes(item.hinge))it.hinge=item.hinge;
+      if(Number.isFinite(Number(item.split))&&Number(item.split)>0&&Number(item.split)<it.h)it.split=Number(item.split);
+      if(item.doorType==='slide'&&E.canSlide(it))it.doorType='slide';
       if(doc.type==='closet'&&it.style==='bridge'&&['left','right'].includes(item.cornerBridge)){it.cornerBridge=item.cornerBridge;if(item.cornerBridgePair===true)it.cornerBridgePair=true;}
       if(typeof item.id==='string')sourceIds.set(item.id,it.id);
       if(it.stack&&typeof item.upperFor==='string')upperLinks.push([it,item.upperFor]);

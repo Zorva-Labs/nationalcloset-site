@@ -1,5 +1,10 @@
 # Changelog — National Closet Company
 
+## 2026-12-29 — door controls and handle positions
+
+- Sync one-click doors directly above the selected drawing; coverage, count and hinge settings, protected drawer banks and reachable tall-door hardware. Preserve settings in saved design files.
+
+
 ## 2026-12-29 — whole-room storage optimizer
 
 - Sync layout comparisons, corner shelving and physical clearance scoring, width redistribution, old-draft sizing warnings, and non-destructive release refresh alerts. Optimized exact reported closet draft and verified browser behavior.

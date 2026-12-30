@@ -81,5 +81,9 @@
 
 .planner-update{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;border:1px solid #bca15b;background:#fff8df}
 
+.quick-doors{padding:10px;border:1px solid #cbdad1;background:#f8fbf9;border-radius:9px;margin:8px 0 12px}.quick-doors h4{margin:0 0 7px;font-size:.9rem}.quick-doors .grid2{margin-top:8px}.quick-doors .help{margin:6px 0 0}
+
+.selected-door-tools:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border:1px solid #cdded3;margin:0 10px 8px;border-radius:7px;background:#f0f7f3;color:#204b3c;font-size:.82rem}.selected-door-tools button{white-space:nowrap}
+
 /* National Closet Company brand treatment */
 .brand .ncc-logo{width:62px;max-height:42px}.brand>span{font-size:1rem}.brand>span small{display:block;font-size:.68rem;font-weight:500;color:var(--muted)}@media(max-width:850px){.brand>span{display:block;font-size:.75rem;padding-left:8px}.brand .ncc-logo{width:45px}}

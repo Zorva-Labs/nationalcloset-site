@@ -1491,6 +1491,50 @@ export const sinkWidth = (it) => {
   return v > 0 ? Math.min(v, Math.max(8, W - 3)) : Math.max(12, Math.min(W - 6, 33));
 };
 export const canFront = (it) => !hasRows(it) && (it.kind === 'closet' ? !['bridge', 'corner'].includes(it.style) && !openPantry(it) : ['base', 'wall', 'tall'].includes(it.kind) && !DOORLESS.includes(it.style) && !isCornerCab(it));
+// Quick homeowner/pro controls retain the section, its shelves and drawers;
+// only its door fronts change. Custom cabinet row layouts remain in the
+// detailed front editor, rather than silently rewriting their composition.
+export function quickDoorModes(it,D){
+ if(!it||!canFront(it))return [];
+ if(it.kind==='closet'){
+   if(it.style==='drawers')return [['none','No doors'],...(Number(it.h)-closetBottom(it,D)-closetBank(it,D)>=6?[['upper','Doors above drawers']]:[])];
+   return [['none','No doors'],['full','Full height'],['lower','Lower only'],['upper','Upper only']];
+ }
+ if(!['doors','drawer-door','open','pantry','glass','hutch','sink','lift'].includes(it.style))return [];
+ return [['none','No doors'],['full','Full coverage'],...(Number(it.h)>=18&&it.style!=='lift'?[['lower','Lower only'],['upper','Upper only']]:[])];
+}
+export function quickDoorMode(it,D){
+ const modes=quickDoorModes(it,D);if(!modes.length)return null;
+ if(it.fronts==='none')return 'none';
+ if(it.kind==='closet')return it.fronts&&it.fronts!=='none'?(it.style==='drawers'?'upper':it.fronts):'none';
+ if(it.fronts&&modes.some(([k])=>k===it.fronts))return it.fronts;
+ return fronts(it,D).fronts.some(f=>f.type==='door')?'full':'none';
+}
+export function setQuickDoorMode(it,D,mode){
+ const modes=quickDoorModes(it,D);if(!modes.some(([k])=>k===mode))throw Error('Doors do not fit on this section in that configuration.');
+ if(mode==='none'){
+   const old=quickDoorMode(it,D);if(old&&old!=='none')it.lastDoorMode=old;
+   it.fronts='none';return;
+ }
+ if(it.kind==='closet'&&it.style==='drawers'&&mode==='upper'){
+   // Never cover the drawer bank, including a previously customized split.
+   const bank=closetBottom(it,D)+closetBank(it,D);
+   if(Number(it.h)-bank<6)throw Error('Allow at least 6″ of open space above the drawers.');
+   if(Number(it.split)<bank)delete it.split;
+ }
+ // Preserve the lift/glass/appliance style when enabling its ordinary doors;
+ // an open shelf cabinet receives a full front.
+ if(it.kind!=='closet'&&mode==='full'&&['doors','drawer-door','pantry','glass','hutch','sink','lift'].includes(it.style))delete it.fronts;
+ else it.fronts=mode;
+ it.lastDoorMode=mode;
+}
+export function toggleQuickDoors(it,D){
+ const old=quickDoorMode(it,D),modes=quickDoorModes(it,D);
+ if(old===null||modes.length<2)throw Error('No doors fit on this storage section.');
+ if(old!=='none')return setQuickDoorMode(it,D,'none');
+ const pick=modes.some(([k])=>k===it.lastDoorMode&&k!=='none')?it.lastDoorMode:modes[1][0];
+ return setQuickDoorMode(it,D,pick);
+}
 const closetDrawerH = (it,D) => CLOSET_DRAWER_HEIGHTS.includes(Number(it.drawerBoxH)) ? r16(Number(it.drawerBoxH)+Number(D.shop.drawerTopClear)+Number(D.shop.gap)) : clamp(Number(it.drawerH) || 10, 4, 18);
 const closetBank = (it,D) => clamp(Number(it.drawers) || 4, 1, 8) * closetDrawerH(it,D);
 /* Where lower / upper doors change to open, from the bottom of the item. */
@@ -1920,12 +1964,14 @@ export function closetParts(it, D) {
 /* Doors on a closet section (it.fronts), in its own coordinates. Each section's doors
    stop half a gap short of its edges, so side-by-side sections read as one run. */
 export function closetDoors(it, D, own = true) {
-  const f = it.fronts;
+  const f = it.style==='drawers'&&it.fronts&&it.fronts!=='none'?'upper':it.fronts;
   if (it.kind !== 'closet' || !f || f === 'none' || !canFront(it)) return [];
   if (slides(it)) return closetSlide(it, D, own).doors;
   const mesh = meshDoors(it);
   const S = D.shop, w = Number(it.w) || 0, h = Number(it.h) || 0, y0 = closetBottom(it, D), g = S.gap;
-  const split = clamp(frontSplit(it, D), y0 + 6, h - 6);
+  const bank=it.style==='drawers'?y0+closetBank(it,D):y0;
+  if(it.style==='drawers'&&h-bank<6)return [];
+  const split = clamp(it.style==='drawers'?Math.max(bank,Number(it.split)||bank):frontSplit(it, D), y0 + 6, h - 6);
   const [a, b] = f === 'full' ? [y0, h] : f === 'lower' ? [y0, split] : [split, h];
   const n = it.doors ? Number(it.doors) : w > 24 ? 2 : 1, each = (w - g - (n - 1) * g) / n;
   return Array.from({ length: n }, (_, k) => ({ type: 'door', x: r16(g / 2 + k * (each + g)), y: r16(a + g / 2), w: r16(each), h: r16(b - a - g), hinge: n === 2 ? (k === 0 ? 'L' : 'R') : it.hinge || 'L', ...(mesh ? { mesh: true } : {}) }));

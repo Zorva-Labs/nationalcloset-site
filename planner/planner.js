@@ -10,7 +10,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const f=v=>E.frac(Number(v));
 const inch=v=>f(v)+'″';
 const key='homeowner-planner-v1';
-const PLANNER_RELEASE='2026-12-29-space-optimizer-1';
+const PLANNER_RELEASE='2026-12-29-quick-doors-1';
 const brand=document.body.dataset.brand||'Cabinet Maker Pro';
 const review=document.body.dataset.review||'/contact/';
 const labels=['Measure room','Add storage','Choose finishes','Review & share'];
@@ -167,6 +167,13 @@ function upperTrimCard(w,d,it){
   (['ceiling','both'].includes(T.crown)?trimDim('crownH','Ceiling crown height (inches)'):'')+
   '<label class="field">Trim finish<select data-quick-trim-finish>'+L.TRIMS.map(x=>'<option value="'+esc(x.key)+'" '+(l.trim===x.key?'selected':'')+'>'+esc(x.label)+'</option>').join('')+'</select></label><p class="help">Trim applies to the room. Cabinet base molding fits the existing toe height and is omitted from floating sections.</p></div></details>';
 }
+function doorQuickControls(it,d){
+  const modes=E.quickDoorModes(it,d);if(modes.length<2)return '';
+  const mode=E.quickDoorMode(it,d),on=mode!=='none',single=Number(it.doors||0)===1||(!it.doors&&it.w<=24);
+  const options=(key,values,cur,label)=>'<label class="field">'+esc(label)+'<select '+key+'>'+values.map(([v,l])=>'<option value="'+esc(v)+'" '+(String(v)===String(cur)?'selected':'')+'>'+esc(l)+'</option>').join('')+'</select></label>';
+  return '<section class="quick-doors"><h4>Cabinet doors</h4>'+btn(on?'Remove doors':'Add doors','toggle-unit-doors',on?'secondary wide':'primary wide')+
+    (on?'<div class="grid2">'+options('data-quick-door-mode',modes.filter(([k])=>k!=='none'),mode,'Door coverage')+options('data-quick-door-count',E.slides(it)?[['','Auto'],['2','Two sliding doors'],['3','Three sliding doors']]:[['','Auto'],['1','Single door'],['2','Pair of doors']],it.doors||'','Door count')+(single&&!E.slides(it)?options('data-quick-door-hinge',[['L','Hinge left'],['R','Hinge right']],it.hinge||'L','Door swing'):'')+'</div><p class="help">Handles automatically sit opposite the hinge at a reachable height.</p>':'<p class="help">Keep shelves and hanging space open, or enclose them without changing the unit.</p>')+'</section>';
+}
 function storageControls(){
   const d=D(),w=activeWall(),it=selected(),list=PROJECTS[state.type].keys;
   const unitCount=d.walls.reduce((n,w)=>n+w.items.length,0);
@@ -180,7 +187,7 @@ function storageControls(){
   '<div class="actions catalog-actions">'+(!w.items.length&&w.kind==='wall'&&!w.openings.length&&!w.obstacles.length?btn('Suggested layout','starter','secondary wide'):'')+'</div><div class="module-grid">'+palette.map(p=>'<button class="module" type="button" draggable="true" data-add="'+esc(p.key)+'">'+icon(p.key)+'<span><strong>'+esc(p.label)+'</strong><small>'+inch(p.w)+' wide</small></span></button>').join('')+'</div>'+
   '<details class="option"><summary>More storage, appliances & fillers</summary><form id="catalog-form">'+selectField('Search the full catalog','preset',E.presetsFor(d).flatMap(g=>g.items.map(p=>[p.key,g.group+' — '+p.label])),palette[0]?.key)+'<button class="secondary wide" type="submit">Add selected piece</button></form></details>')+
   '<h3>On this wall · '+w.items.length+'</h3>'+(w.items.length?w.items.map(v=>'<div class="item '+(it?.id===v.id?'pick':'')+'"><button data-item="'+esc(v.id)+'" type="button"><strong>'+esc(itemLabel(v))+'</strong><small>'+inch(v.w)+' W × '+inch(v.h)+' H × '+inch(v.d)+' D</small></button><button type="button" class="x" data-remove="'+esc(v.id)+'" aria-label="Remove '+esc(itemLabel(v))+'">×</button></div>').join(''):'<p class="help">Add a storage piece from above.</p>')+
-  (it?.upperFor?'<section class="notice"><h3>Attached upper</h3><p>'+inch(it.w)+' W × '+inch(it.h)+' H × '+inch(it.d)+' D</p><p class="help">Follows the section and fits below crown. Unlock it to edit the dimensions.</p>'+btn('Unlock dimensions','unlock-upper','secondary')+'</section>':it?.cornerBridge?'<section class="notice"><h3>Corner bridge shelf</h3><p class="help">Automatically fits the corner. Edit the neighboring sections to resize it.</p></section>':it?'<section class="notice unit-editor"><h3 style="margin:0 0 5px">Edit '+esc(itemLabel(it))+'</h3><form id="unit-form"><div class="grid3">'+(E.standardDrawer(it)?selectField('Drawer section width','w',E.CLOSET_DRAWER_WIDTHS.map(n=>[n,n+'″']),it.w):field('Width','w',f(it.w),{num:true,required:true,help:E.storageUnit(it)?'Maximum 36″ per section':''}))+(E.closetTopEligible(it,d)?field('Top shelf height','top',f(E.closetTopOf(it,d)),{num:true,required:true,help:'Above finished floor'}):field('Height','h',f(it.h),{num:true,required:true}))+field('Depth','d',f(it.d),{num:true,required:true})+'</div><div class="grid2">'+field('From left','x',it.x==null?'':f(it.x),{num:true,placeholder:'Auto-pack in row',help:'Blank = pack in row'})+(E.rowOf(it)!=='lower'?field('Bottom above floor','elev',it.elev==null?'':f(it.elev),{num:true,placeholder:'Automatic'}):'')+((E.isCornerCab(it)||it.style==='corner')?field('Corner return','leg',f(it.leg??it.w),{num:true,required:true}):'')+(it.kind==='closet'&&!['double-hang','long-hang','bridge'].includes(it.style)||it.style==='open'?field('Shelves','shelves',it.shelves??5,{num:true,required:true}):'')+(it.style==='drawers'?field('Drawers','drawers',it.drawers??4,{num:true,required:true}):'')+(E.standardDrawer(it)?selectField('Drawer box depth (vertical)', 'drawerBoxH', E.CLOSET_DRAWER_HEIGHTS.map(n=>[n,n+'″']), E.drawerBoxHeight(it,d)):'')+'</div><button type="submit" class="primary wide">Apply exact dimensions</button></form><div class="actions">'+btn('Duplicate','duplicate','secondary')+btn('Move left','move-left','secondary')+btn('Move right','move-right','secondary')+'</div></section>':'')+
+  (it?.upperFor?'<section class="notice"><h3>Attached upper</h3><p>'+inch(it.w)+' W × '+inch(it.h)+' H × '+inch(it.d)+' D</p><p class="help">Follows the section and fits below crown. Unlock it to edit the dimensions.</p>'+doorQuickControls(it,d)+btn('Unlock dimensions','unlock-upper','secondary')+'</section>':it?.cornerBridge?'<section class="notice"><h3>Corner bridge shelf</h3><p class="help">Automatically fits the corner. Edit the neighboring sections to resize it.</p></section>':it?'<section class="notice unit-editor"><h3 style="margin:0 0 5px">Edit '+esc(itemLabel(it))+'</h3>'+doorQuickControls(it,d)+'<form id="unit-form"><div class="grid3">'+(E.standardDrawer(it)?selectField('Drawer section width','w',E.CLOSET_DRAWER_WIDTHS.map(n=>[n,n+'″']),it.w):field('Width','w',f(it.w),{num:true,required:true,help:E.storageUnit(it)?'Maximum 36″ per section':''}))+(E.closetTopEligible(it,d)?field('Top shelf height','top',f(E.closetTopOf(it,d)),{num:true,required:true,help:'Above finished floor'}):field('Height','h',f(it.h),{num:true,required:true}))+field('Depth','d',f(it.d),{num:true,required:true})+'</div><div class="grid2">'+field('From left','x',it.x==null?'':f(it.x),{num:true,placeholder:'Auto-pack in row',help:'Blank = pack in row'})+(E.rowOf(it)!=='lower'?field('Bottom above floor','elev',it.elev==null?'':f(it.elev),{num:true,placeholder:'Automatic'}):'')+((E.isCornerCab(it)||it.style==='corner')?field('Corner return','leg',f(it.leg??it.w),{num:true,required:true}):'')+(it.kind==='closet'&&!['double-hang','long-hang','bridge'].includes(it.style)||it.style==='open'?field('Shelves','shelves',it.shelves??5,{num:true,required:true}):'')+(it.style==='drawers'?field('Drawers','drawers',it.drawers??4,{num:true,required:true}):'')+(E.standardDrawer(it)?selectField('Drawer box depth (vertical)', 'drawerBoxH', E.CLOSET_DRAWER_HEIGHTS.map(n=>[n,n+'″']), E.drawerBoxHeight(it,d)):'')+'</div><button type="submit" class="primary wide">Apply exact dimensions</button></form><div class="actions">'+btn('Duplicate','duplicate','secondary')+btn('Move left','move-left','secondary')+btn('Move right','move-right','secondary')+'</div></section>':'')+
   '<div class="actions">'+next('Choose finishes',2)+btn('Back to measurements','back-room','link-btn')+'</div><p class="help">'+unitCount+' total pieces in the design.</p>';
 }
 function finishControls(){
@@ -218,7 +225,13 @@ cornerPrompt.addEventListener('click',e=>{
   if(b.dataset.bridgeFit){state.wall=b.dataset.bridgeFit;E.fitPackedClosetWall(activeWall(),D());}});
 });
 async function renderDrawing(){
-  const n=++drawVersion,canvas=$('canvas'),d=D();renderCornerPrompt();measureTools.hidden=!d;measureToggle.setAttribute('aria-pressed',String(!!state.grid));measureToggle.textContent='Measurements: '+(state.grid?'on':'off');measureTools.querySelector('.measure-legend').hidden=!state.grid;const md=$('measurement-details');md.hidden=!d||!state.grid;md.innerHTML=md.hidden?'':measurementDetails(d);
+  const n=++drawVersion,canvas=$('canvas'),d=D();renderCornerPrompt();
+  const doorTools=$('selected-door-tools'),doorItem=state.step===1&&d?selected():null;
+  if(doorTools){
+    const visible=doorItem&&E.quickDoorModes(doorItem,d).length>1;
+    doorTools.hidden=!visible;
+    doorTools.innerHTML=visible?'<strong>Selected: '+esc(itemLabel(doorItem))+'</strong>'+btn(E.quickDoorMode(doorItem,d)==='none'?'Add doors':'Remove doors','toggle-unit-doors','secondary compact'):'';
+  }measureTools.hidden=!d;measureToggle.setAttribute('aria-pressed',String(!!state.grid));measureToggle.textContent='Measurements: '+(state.grid?'on':'off');measureTools.querySelector('.measure-legend').hidden=!state.grid;const md=$('measurement-details');md.hidden=!d||!state.grid;md.innerHTML=md.hidden?'':measurementDetails(d);
   $('views').innerHTML=d?[['plan','Floor plan'],['elev','Wall view'],['3d','3D view']].map(([k,l])=>'<button type="button" data-view="'+k+'" aria-pressed="'+(state.view===k)+'">'+l+'</button>').join(''):'';
   $('view-title').textContent=d?(state.view==='elev'?'Wall '+activeWall().name:state.view==='3d'?'Walk around your design':'Floor plan'):'Your room';
   $('view-tools').innerHTML='';
@@ -301,6 +314,7 @@ document.addEventListener('click',e=>{
   if(a==='doors'||a==='drawers'){if(a==='doors')openDoors=!openDoors;else openDrawers=!openDrawers;renderDrawing();return;}
   commit(()=>{
     const w=activeWall(),it=selected(),d=D();
+    if(a==='toggle-unit-doors'&&it){E.toggleQuickDoors(it,d);return;}
     if(a==='refit-photo-corner'||a==='refill-photo-storage'){
       const empty=structuredClone(d);empty.walls.forEach(w=>w.items=[]);
       const r=generatePhotoLayout(empty,state.shape,{priority:state.photo?.priority||'balanced',finish:L.lookOf(d).finish,plans:state.photo?.plans||[],estimated:state.photoEstimated===true,assignments:defaultPhotoAssignments(empty,state.shape,state.photo)});
@@ -357,6 +371,13 @@ $('controls').addEventListener('change',async e=>{
   if(e.target.id==='photo-consent'){photoConsent=e.target.checked;const b=$('controls').querySelector('[data-act=photo-scan]');if(b)b.disabled=!photoConsent||!photoRooms.length||photoBusy;return;}
   if(['photo-rooms','photo-inspo'].includes(e.target.id)){await setPhotos(e.target);return;}
   if(e.target.matches('[name="closet-top"]')){commit(()=>E.setClosetTopHeight(D(),e.target.value));return;}
+  if(e.target.matches('[data-quick-door-mode],[data-quick-door-count],[data-quick-door-hinge]')){
+    commit(()=>{const it=selected();if(!it)return;const v=e.target.value;
+      if(e.target.hasAttribute('data-quick-door-mode'))E.setQuickDoorMode(it,D(),v);
+      if(e.target.hasAttribute('data-quick-door-count')){if(v==='')delete it.doors;else if([1,2,3].includes(Number(v)))it.doors=Number(v);}
+      if(e.target.hasAttribute('data-quick-door-hinge')&&['L','R'].includes(v))it.hinge=v;
+    });return;
+  }
   if(e.target.matches('[data-quick-trim]')){commit(()=>E.setQuickTrim(D(),e.target.dataset.quickTrim,e.target.type==='checkbox'?e.target.checked:e.target.value));return;}
   if(e.target.matches('[data-quick-trim-finish]')){commit(()=>{D().look={...L.lookOf(D()),trim:e.target.value};});return;}
   if(e.target.matches('[data-corner-bridge]')){commit(()=>{const it=E.toggleCornerBridge(D(),e.target.dataset.cornerBridge,e.target.dataset.hand,e.target.checked);state.selected=it?.id||null;if(it)state.wall=e.target.dataset.cornerBridge;});return;}

@@ -1,5 +1,11 @@
 # Changelog — National Closet Company
 
+## 2026-12-30 — BRM (the new bookkeepers): CRM sign-ins for Adam and David Bednowitz
+- **Asked (Michael):** "email from Adam Bednowitz, the new book keeper. setup he and his father David Bednowitz with all access for crm, stripe and gusto. Email them the logins and passwords." Adam's email of the same day (#3005, after their Zoom) asks for the same three. BRM, LLC (brmcompany.com) is the outside accounting firm Terry brought in (his email of 2026-12-21).
+- **CRM:** two `admin` logins through `/api/logins`: abedno@brmcompany.com (#12) and dbedno@brmcompany.com (#13), both checked live. They are not on the team roster, so they get no crew briefs and show under "Other sign-ins" on `/crm/team`. Each was mailed his own password from hello@ (messages #3006 and #3007); the passwords are masked in the CRM's saved copies and not kept in `~/.env`. No code change, so no deploy.
+- **Still owed, Stripe:** the invitation (role Administrator, both addresses) is filled in on Team and security and waits for Michael's passkey. Administrator, not Super administrator, which can also close the account.
+- **Still owed, Gusto:** Michael's "All access" role there cannot add or remove admins; only the account owner, Terry, can (Settings → Permissions). Both letters say the Stripe and Gusto invitations come separately.
+
 ## 2026-12-30 — December P&L for Terry
 - **Asked (Michael):** "Terry is asking for a P&L for December. Get all info from CRM, Gusto and Closet parts for expenses etc. include the comments for the scheduled installs." Terry's email of the same day asks for all business charges on the credit cards too.
 - **Where:** `~/fleet/reports/monthly/nationalcloset/2026-12-pl.pdf`, two pages, cash basis, through December 30. NCC and NLC together. No CRM row, Gusto item or code changed.

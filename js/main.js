@@ -354,6 +354,48 @@
 
   function gaCookie(re) { try { var m = document.cookie.match(re); return m ? m[1] : ""; } catch (e) { return ""; } }
   document.querySelectorAll("form[data-lead]").forEach(function (form) {
+    // Aggregate-only diagnostics for the five paid landing pages. A fresh
+    // random form-instance id deduplicates each stage, never follows a person
+    // between pages, and is not sent to Google. No contact data or click ids.
+    // Only the existing generate_lead path below is a conversion.
+    var funnelPath = location.pathname.replace(/\/$/, "");
+    var funnelEnabled = ["/free-design", "/custom-pantry-nashville", "/custom-garage-storage-nashville", "/custom-closet-cost-nashville", "/luxury-closets-nashville"].indexOf(funnelPath) !== -1;
+    var funnelSent = Object.create(null);
+    var funnelId = Date.now().toString(36) + Math.random().toString(36).slice(2, 13);
+    var funnelSource = "other";
+    if (funnelEnabled) {
+      try {
+        var q = new URLSearchParams(location.search);
+        if (q.get("gclid") || q.get("wbraid") || q.get("gbraid") || ((q.get("utm_source") || "").toLowerCase() === "google" && /^(cpc|ppc|paidsearch)$/i.test(q.get("utm_medium") || ""))) funnelSource = "google_ads_entry";
+        else if (getAttribution().gclid) funnelSource = "google_ads_attributed";
+      } catch (err) {}
+    }
+    function funnel(stage) {
+      if (!funnelEnabled || funnelSent[stage]) return;
+      funnelSent[stage] = true;
+      try {
+        var body = JSON.stringify({ p: funnelPath, i: funnelId, s: stage, c: funnelSource });
+        if (!navigator.sendBeacon || !navigator.sendBeacon("/api/lead-funnel", body)) {
+          fetch("/api/lead-funnel", { method: "POST", body: body, keepalive: true }).catch(function () {});
+        }
+      } catch (err) {}
+      // Non-conversion analytics only. Never share the local random id here.
+      track("ncc_lead_" + stage, { form_location: funnelPath });
+    }
+    if (funnelEnabled) {
+      form.addEventListener("focusin", function () { funnel("start"); });
+      form.addEventListener("input", function () { funnel("start"); });
+      form.addEventListener("change", function () { funnel("start"); });
+      form.addEventListener("invalid", function () {
+        funnel("start"); funnel("attempt"); funnel("validation_error");
+      }, true);
+      if ("IntersectionObserver" in window) {
+        var funnelIO = new IntersectionObserver(function (entries) {
+          if (entries.some(function (entry) { return entry.isIntersecting; })) { funnel("visible"); funnelIO.disconnect(); }
+        }, { threshold: .1 });
+        funnelIO.observe(form);
+      }
+    }
     // Stamp when the form became available; the submit carries elapsed ms.
     var _renderTs = Date.now();
     // Hidden honeypot — display:none (a browser can't focus it, so it doesn't
@@ -377,6 +419,7 @@
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      funnel("start"); funnel("attempt");
       var card = form.closest(".form-card") || form.parentElement;
       var success = card.querySelector(".form-success");
       var btn = form.querySelector('button[type="submit"]');
@@ -456,7 +499,11 @@
           // Only a real save returns success:true (functions/api/contact.js), so that is
           // the discriminator: without it, no conversion is reported and the visitor is
           // shown the failure message rather than a false "You're all set!".
-          if (!res || res.success !== true) { fail(res && res.invalid); return; }
+          if (!res || res.success !== true) {
+            funnel(res && res.invalid ? "validation_error" : "save_failed");
+            fail(res && res.invalid); return;
+          }
+          funnel("saved");
 
           // Enhanced Conversions (setUserData, above).
           setUserData(payload);
@@ -472,7 +519,7 @@
             { value: 1.0, currency: "USD" });
           done(res && res.update_token);
         })
-        .catch(function (err) { console.warn("lead save failed after retry", err); fail(); });
+        .catch(function (err) { funnel("save_failed"); console.warn("lead save failed after retry", err); fail(); });
     });
   });
 

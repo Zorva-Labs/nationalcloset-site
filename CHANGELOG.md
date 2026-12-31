@@ -1,5 +1,15 @@
 # Changelog — National Closet Company
 
+## 2026-12-31 – Paid landing pages: service intent and visit-to-lead diagnostics
+
+- Five search pages now emphasize professional design and installation, free written quotes and a no-obligation request instead of booking; contact requirements, lead routing and the saved-lead conversion remain unchanged. A direct call option and early homeowner-review link support visitors needing a question answered first.
+- Anonymous form-instance stage telemetry on the five paid pages: visible, start, attempt, validation_error, save_failed and saved. The browser sends only an allowlisted path/stage/source category and random per-form id; no click IDs, contact fields, raw URLs or visitor identities. Diagnostic stages are NOT Google Ads conversions. The CRM is authoritative for leads.
+- Read-only diagnostic query (D1): `SELECT date(created_at, '-6 hours') AS day, path, source, stage, count(*) FROM lead_funnel_events GROUP BY day,path,source,stage ORDER BY day,path,source,stage`. Stage counts are distinct form instances, not unique prospects or a complete event log. Use the CRM's saved paid inquiries separately; do not count planner or call taps as leads.
+- Browser test at 320px and 390px on all five destinations with a mocked contact endpoint: required fields, invalid attempt, rejected save, actual mock-success, one existing generate_lead and no unrelated diagnostic conversion; no overflow or script exceptions. Endpoint validation also covered by `node scripts/lead-funnel.test.mjs`.
+- Separately in Google Ads (same user-approved NCC fix): six research-prone phrase keywords paused, 66 commercial-intent exact/phrase additions, 17 exact negatives, broad wire exclusion replaced with exact product-shopping exclusions (509 total negatives); 12 active sitelinks and five new ads under review, five existing approved ads retained. $170/day, Maximize Clicks $24 cap and saved-lead-only goal unchanged.
+- Apply only additive migration 0107 before deploying. Existing contact and anti-spam endpoints, all required form fields, sales routing and public booking state untouched. No synthetic production lead.
+
+
 ## 2026-12-31 — Jeremy Hale, $586.36 for repairs on Steve Studzinski's job: set up in Gusto, not submitted
 - **Asked (Michael):** pay Jeremy Hale $586.36 Instant in Gusto for the Studzinski repairs and record it in the CRM.
 - **Gusto:** one payment is saved on the review page: $586.36, direct deposit, Firstbank …8451, note "Repairs - Steve Studzinski". **Instant was not offered** (nor Same-day), on two loads of the review page, though it was on 12-23 and 12-28. Gusto doesn't say why. As it stands it is regular speed: withdrawn 12-31, payday Mon 1-4-2027. Not submitted.

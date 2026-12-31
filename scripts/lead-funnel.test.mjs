@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import { onRequestPost } from '../functions/api/lead-funnel.js';
+const writes=[];
+const env={DB:{prepare(sql){assert.match(sql,/INSERT OR IGNORE INTO lead_funnel_events/);return {bind(...args){return {run(){writes.push(args);return Promise.resolve({success:true})}}}}}}};
+const request=(body,headers={Origin:'https://nationalclosetco.com','Sec-Fetch-Site':'same-origin'})=>new Request('https://nationalclosetco.com/api/lead-funnel',{method:"POST",body:JSON.stringify(body),headers});
+const valid={p:'/free-design',i:'abc123def456',s:'visible',c:'google_ads_entry'};
+const post=async(body,headers)=>{const before=writes.length;let wait=[];let res=await onRequestPost({request:request(body,headers),env,waitUntil(p){wait.push(p)}});await Promise.all(wait);assert.equal(res.status,204);return writes.length-before};
+assert.equal(await post(valid),1);
+assert.deepEqual(writes[0],[valid.i,valid.p,valid.s,valid.c]);
+for(const s of ['start','attempt','validation_error','save_failed','saved'])assert.equal(await post({...valid,s}),1);
+for(const partial of [{p:'/crm'},{p:'/free-design?email=test@x.com'},{i:'email@test.com'},{s:'generate_lead'},{c:'someone@example.com'},{i:'x'.repeat(800)}])assert.equal(await post({...valid,...partial}),0);
+assert.equal(await post(valid,{Origin:'https://other.test','Sec-Fetch-Site':'cross-site'}),0);
+assert.equal(await post(valid,{}),0);
+assert.equal(await post({...valid,'ignored':'fictional@example.invalid'}),1);assert.equal(writes.at(-1).length,4);
+console.log('lead funnel: stage allowlist, origin, payload bounds and four-column non-PII storage passed');

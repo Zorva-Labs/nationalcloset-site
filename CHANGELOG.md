@@ -1,5 +1,12 @@
 # Changelog — National Closet Company
 
+## 2026-12-31 — Michael Blair reimbursed $696.50 for Red River Warehousing, January 2027
+- **Asked (Michael):** reimburse Michael Blair $696.50 for the January Red River Warehousing payment, Instant in Gusto, and record it in the CRM.
+- **Gusto:** one payment, $696.50, entered as a reimbursement (wages $0), direct deposit, Firstbank …8451, note "Reimbursement - Red River Warehousing, January 2027". **Instant was not offered** (nor Same-day), on two loads of the review page, the same as Jeremy Hale's payment earlier the same day. **Michael submitted it 12-31 at regular speed:** withdrawn 12-31, payday Mon 1-4-2027. The draft was prepared through the connector (`pay_contractors`) and opened on gusto.com for the speed choice.
+- **CRM:** bill #43, category Reimbursement, no job, marked paid with the payday, 1-4-2027, as its date, the Gusto payment's id in `gusto_ref` and the `gusto_payments` row linked. Gusto still read Unfunded; the daily sync updates the status and adds no second bill. If the payment is canceled or fails, the bill has to be reopened by hand.
+- **Not a duplicate:** the other $696.50 (bill #22, paid 12-02) was December's warehouse reimbursement.
+- **Still owed:** nothing.
+
 ## 2026-12-31 — Final invoice email: the "last N% of your project" line is gone
 - **Why (Michael, on Steve Studzinski's invoice):** with a discount on the final payment, the email called it "Final payment (25%)" and then "the last 18% of your project, due on installation day".
 - **Done:** `sendInvoiceEmail()` (`functions/_lib/invoices.js`) adds no note to a final invoice, for every job; its description already says what it is. The second-payment and "Remaining balance" emails keep theirs. Rendered locally with the network off: all three read right.

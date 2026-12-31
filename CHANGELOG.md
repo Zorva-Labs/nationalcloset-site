@@ -9,12 +9,11 @@
 - Separately in Google Ads (same user-approved NCC fix): six research-prone phrase keywords paused, 66 commercial-intent exact/phrase additions, 17 exact negatives, broad wire exclusion replaced with exact product-shopping exclusions (509 total negatives); 12 active sitelinks and five new ads under review, five existing approved ads retained. $170/day, Maximize Clicks $24 cap and saved-lead-only goal unchanged.
 - Apply only additive migration 0107 before deploying. Existing contact and anti-spam endpoints, all required form fields, sales routing and public booking state untouched. No synthetic production lead.
 
-
-## 2026-12-31 — Jeremy Hale, $586.36 for repairs on Steve Studzinski's job: set up in Gusto, not submitted
+## 2026-12-31 — Jeremy Hale, $586.36 for repairs on Steve Studzinski's job, paid through Gusto at regular speed
 - **Asked (Michael):** pay Jeremy Hale $586.36 Instant in Gusto for the Studzinski repairs and record it in the CRM.
-- **Gusto:** one payment is saved on the review page: $586.36, direct deposit, Firstbank …8451, note "Repairs - Steve Studzinski". **Instant was not offered** (nor Same-day), on two loads of the review page, though it was on 12-23 and 12-28. Gusto doesn't say why. As it stands it is regular speed: withdrawn 12-31, payday Mon 1-4-2027. Not submitted.
-- **CRM:** bill #42, Crew pay, job #82, note "Repairs", marked ready to submit in Gusto. The daily sync closes it once Gusto funds the payment.
-- **Owed:** Michael's call on the speed, then his Submit in Gusto.
+- **Gusto:** one payment, $586.36, direct deposit, Firstbank …8451, note "Repairs - Steve Studzinski". **Instant was not offered** (nor Same-day), on three loads of the review page, though it was on 12-23 and 12-28. Gusto doesn't say why; it refused a 12-31 payday, and Pay settings are already at Next-day, the fastest. **Michael submitted it 12-31 at regular speed:** withdrawn 12-31, payday Mon 1-4-2027.
+- **CRM:** bill #42, Crew pay, job #82, marked paid with the payday, 1-4-2027, as its date, the Gusto payment's id in `gusto_ref` and the `gusto_payments` row linked. Gusto still read Unfunded; the daily sync updates the status and adds no second bill. If the payment is canceled or fails, the bill has to be reopened by hand.
+- **Still owed:** nothing.
 
 ## 2026-12-30 — Crawlers no longer count as visits on /traffic
 - **Asked (Michael):** "fix all sites traffic pages."

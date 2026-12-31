@@ -1,5 +1,11 @@
 # Changelog — National Closet Company
 
+## 2026-12-31 — Jeremy Hale, $586.36 for repairs on Steve Studzinski's job: set up in Gusto, not submitted
+- **Asked (Michael):** pay Jeremy Hale $586.36 Instant in Gusto for the Studzinski repairs and record it in the CRM.
+- **Gusto:** one payment is saved on the review page: $586.36, direct deposit, Firstbank …8451, note "Repairs - Steve Studzinski". **Instant was not offered** (nor Same-day), on two loads of the review page, though it was on 12-23 and 12-28. Gusto doesn't say why. As it stands it is regular speed: withdrawn 12-31, payday Mon 1-4-2027. Not submitted.
+- **CRM:** bill #42, Crew pay, job #82, note "Repairs", marked ready to submit in Gusto. The daily sync closes it once Gusto funds the payment.
+- **Owed:** Michael's call on the speed, then his Submit in Gusto.
+
 ## 2026-12-30 — Crawlers no longer count as visits on /traffic
 - **Asked (Michael):** "fix all sites traffic pages."
 - **Was:** the site's own log counted crawlers from data-center networks as people.

@@ -22,7 +22,7 @@ Part 2's update_homepage() stops on the old home title).
 
 Run from anywhere: python3 tools/site-build/stage4.py
 """
-import datetime, re, os, json, glob, html
+import datetime, re, os, sys, json, glob, html
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # the checkout this file is in (a worktree edits itself)
 os.chdir(ROOT)
 
@@ -315,6 +315,7 @@ if __name__ == '__main__':
     sweep_posts()
     sweep_short_answers()
     sweep_page_tldrs()
+    sys.path.insert(0, 'tools/site-build'); from studio import sweep_studio; sweep_studio()   # the 3D studio's calls to action (2026-12-31)
     sync_inline_css(); print('homepage inline CSS re-synced')
 
 

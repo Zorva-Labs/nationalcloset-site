@@ -9,6 +9,7 @@
 
 ## The design studio alert
 - **Every use of `/planner/` ("Design it yourself") mails hello@** (Michael, 2026-12-30): `planner/notify.js` posts to `/api/public/planner-used` on the first saved change to a design or the first photo analysis, once per visit (a `sessionStorage` flag). Opening the page, or reopening a saved draft without changing it, sends nothing.
+- **Taps on a link to the studio** are the GA4 event `studio_cta_click` (2026-12-31), with `placement` (header, topbar, menu, bar, footer, hero, home, home-picture, band, band-picture, post, text) and `page_path`. A tap, never a lead or an Ads conversion.
 - The studio asks for no contact details, so the alert says when, the source, the device and the estimated area, and never who. It carries nothing of the design or the photos: the page promises the design stays on the device. It is not a lead: no `leads` row, no conversion.
 - Capped at 10 a day per network and 100 a day in all (`planner_uses`, migration 0106: a day and a daily hash, deleted after two days). If the mail fails, the slot is given back and the visitor's next change tries again, three times at most.
 

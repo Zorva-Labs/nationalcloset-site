@@ -198,6 +198,27 @@
     a.addEventListener("click", function () { track("consult_cta_click", { cta: a.getAttribute("href") }); });
   });
 
+  /* The 3D design studio's CTAs (/planner/): a funnel signal in GA4 with where it was
+     tapped, never a lead or an Ads conversion (2026-12-31; tools/site-build/studio.py). */
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href="/planner/"]');
+    if (a) track("studio_cta_click", { placement: a.getAttribute("data-studio") || "text", page_path: location.pathname });
+  }, true);
+
+  /* The home page's finish picker: the same closet, rendered in the studio in each finish. */
+  document.querySelectorAll("[data-finishes]").forEach(function (box) {
+    var img = box.querySelector(".studio-shot img"), dots = box.querySelectorAll("[data-finish]");
+    dots.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var f = "/img/studio-closet-" + b.getAttribute("data-finish");
+        img.srcset = f + "-640.webp 640w, " + f + ".webp 1200w";
+        img.src = f + "-640.webp";
+        img.alt = b.getAttribute("data-alt");
+        dots.forEach(function (d) { d.setAttribute("aria-pressed", d === b ? "true" : "false"); });
+      });
+    });
+  });
+
   /* ---------- Nav scroll state ---------- */
   var nav = document.querySelector(".nav");
   var mobicta = document.querySelector(".mobicta");

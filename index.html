@@ -517,7 +517,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 800; line-height: 1.0
 /* ---------- Sticky mobile CTA ---------- */
 .mobicta {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
-  display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line);
+  display: grid; grid-auto-flow: column; grid-auto-columns: auto; grid-template-columns: auto; justify-content: stretch; gap: 1px; background: var(--line);
   box-shadow: 0 -8px 24px -16px rgba(0,0,0,.4);
   transform: translateY(110%); transition: transform .4s var(--ease);
 }
@@ -922,7 +922,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 800; line-height: 1.0
   body .ask-nudge { bottom: calc(56px + 4.5rem + env(safe-area-inset-bottom, 0px)); }
 }
 
-/* Home: the multi-room line under the service tiles */
+/* Home: the three payments as a bar (2026-12-02, conversion pass) and the multi-room line under the service tiles */
 .pay3 { max-width: 70ch; margin-top: 1.2rem; }
 .pay3__bar { display: flex; gap: 4px; height: 12px; border-radius: 100px; overflow: hidden; }
 .pay3__bar span, .pay3__steps li { flex: 1; }
@@ -933,6 +933,79 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 800; line-height: 1.0
 .pay3__steps { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; gap: 4px; font-size: .9rem; line-height: 1.35; color: var(--ink-soft); }
 .pay3__steps b { display: block; font-family: var(--display); font-size: 1.35rem; font-weight: 800; color: var(--ink); }
 .svc-multi { margin: 1.8rem auto 0; max-width: 62ch; text-align: center; color: var(--ink-soft); line-height: 1.6; }
+
+/* Paid-search landing heroes: visible local proof and a less committal request. */
+.paid-lp-early-proof { display:flex;flex-wrap:wrap;gap:.3rem .85rem;align-items:center;font-size:.84rem;line-height:1.4;font-weight:600;margin:.75rem 0 0;color:var(--ink-soft); }
+.paid-lp-early-proof a,.paid-lp-question a { text-decoration:underline;text-underline-offset:3px;color:var(--ink);font-weight:600; }
+.paid-lp-question { text-align:center;font-size:.86rem;line-height:1.5;margin:.25rem 0 0;color:var(--muted); }
+@media(max-width:360px){.paid-lp-early-proof{gap:.25rem .6rem}.phero-lp:has(.paid-lp-cta) .field--row,.lp-hero .field--row{grid-template-columns:minmax(0,1fr)}}
+
+/* The 3D design studio's calls to action (2026-12-31; tools/site-build/studio.py): header, menu, phone bar,
+   the home section with its finish picker, the band on every page and the card inside each post. */
+.cube { flex: none; }
+.nav__studio, .nav__top-studio { display: none; }
+@media (min-width: 1100px) and (max-width: 1239px) {
+  .nav__top-studio { display: inline-flex; align-items: center; gap: .4rem; min-height: 30px; padding: 0 .85rem; border-radius: 100px; background: #fff; color: var(--ink); font-weight: 700; font-size: .85rem; }
+}
+@media (min-width: 1240px) {
+  .nav__cta .nav__studio { display: inline-flex; padding: .75rem .9rem; gap: .4rem; }
+  .nav__cta .btn--primary { padding: .85rem 1rem; }
+  .nav__link { padding-left: .4rem; padding-right: .4rem; font-size: .9rem; }
+  .nav__link::after { left: .4rem; right: .4rem; }
+  .nav__links { gap: .1rem; }
+}
+.drawer a.drawer__studio { display: flex; align-items: center; gap: .7rem; padding: 1rem 1.1rem; margin-bottom: .6rem; border-radius: var(--radius); background: var(--ink); color: #fff; font-weight: 800; font-size: 1.1rem; }
+.drawer__studio .arr { margin-left: auto; }
+.footer__col a.footer__studio { color: #fff; font-weight: 700; }
+.mobicta a { padding: 1rem .7rem; white-space: nowrap; }
+.mobicta a.studio { background: #fff; color: var(--ink); }
+@media (max-width: 599px) { .mobicta a { font-size: .86rem; padding: 1rem .5rem; gap: .35rem; } }
+.hero__more { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+.studio-shot { position: relative; display: block; overflow: hidden; border-radius: 12px; background: #f3ede7; }
+.studio-shot img { display: block; width: 100%; height: auto; transition: transform .6s var(--ease); }
+.studio-shot:hover img { transform: scale(1.025); }
+.studio-shot__tag { position: absolute; right: .8rem; bottom: .8rem; display: inline-flex; align-items: center; gap: .4rem; padding: .55rem .9rem; border-radius: 100px; background: var(--ink); color: #fff; font-weight: 700; font-size: .88rem; }
+
+.studio-home { background: var(--ink); color: #fff; }
+.studio-home .eyebrow { color: var(--sand); }
+.studio-home .eyebrow::before { background: var(--sand); }
+.studio-home .h2 { margin-top: 1rem; color: #fff; }
+.studio-home .lead { margin-top: 1rem; color: #d9d5cc; }
+.studio-home { padding: 4rem 0; }
+.studio-home__grid { display: grid; gap: 1.6rem; }
+.studio-home__grid > * { min-width: 0; }
+@media (min-width: 940px) { .studio-home__grid { grid-template-columns: .85fr 1.15fr; grid-template-rows: 1fr auto auto 1fr; gap: 0 3.5rem; } .studio-home__head { grid-area: 2 / 1; } .studio-home__body { grid-area: 3 / 1; } .studio-home__stage { grid-area: 1 / 2 / 5 / 3; } .studio-home .studio-steps { margin-top: 1.5rem; } }
+.studio-steps { list-style: none; counter-reset: st; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.studio-steps li { counter-increment: st; position: relative; padding-left: 2.6rem; line-height: 1.8rem; color: #d9d5cc; }
+.studio-steps li::before { content: counter(st); position: absolute; left: 0; top: 0; width: 1.8rem; height: 1.8rem; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--sand); color: var(--sand); font-weight: 800; font-size: .85rem; }
+.studio-steps b { color: #fff; }
+.studio-home__go { margin-top: 1.8rem; }
+.btn--xl { padding: 1.15rem 1.9rem; font-size: 1.1rem; }
+.studio-home__note { margin-top: .9rem; font-size: .92rem; color: #cbc6bc; }
+.studio-home__note a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.finishes { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1rem; }
+.finishes__label { font-weight: 700; margin-right: .2rem; }
+.finish { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .3rem .8rem .3rem .35rem; border: 1.5px solid #4a453c; border-radius: 100px; background: transparent; color: #fff; font: inherit; font-size: .86rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.finish:hover { border-color: #fff; }
+.finish[aria-pressed="true"] { border-color: #fff; background: #fff; color: var(--ink); }
+.finish__dot { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(0,0,0,.25); }
+.studio-home__cap { margin-top: .7rem; font-size: .84rem; color: #b6b1a7; }
+
+article + .studio-band { padding-top: 0; }
+.studio-band__card { display: grid; overflow: hidden; border-radius: 14px; background: #f3ede7; border: 1px solid var(--line); }
+.studio-band__card > * { min-width: 0; }
+.studio-band .studio-shot { border-radius: 0; }
+.studio-band__copy { padding: 1.6rem 1.4rem 1.9rem; }
+.studio-band__copy .h2 { text-wrap: balance; margin: .7rem 0 .7rem; font-size: clamp(1.5rem, 3vw, 2.2rem); }
+.studio-band__copy p { margin-bottom: 1.3rem; max-width: 46ch; color: var(--ink-soft); line-height: 1.6; }
+@media (min-width: 800px) { .studio-band__card { grid-template-columns: 1fr 1fr; align-items: center; } .studio-band__copy { padding: 2rem 2.6rem; } }
+
+.studio-card { display: grid; gap: 1.1rem; align-items: center; margin: 2.2rem 0; padding: 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: #f3ede7; }
+.studio-card img { width: 100%; height: auto; border-radius: 8px; }
+.prose .studio-card p { margin: 0 0 .9rem; }
+.prose .studio-card .studio-card__t { margin-bottom: .3rem; font-family: var(--display); font-weight: 800; font-size: 1.2rem; line-height: 1.25; color: var(--ink); }
+@media (min-width: 700px) { .studio-card { grid-template-columns: 240px 1fr; } }
 </style>
 
 <!-- ============ JSON-LD: Organization + LocalBusiness + WebSite ============ -->
@@ -985,6 +1058,7 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
     <div class="nav__top-inner">
       <span class="nav__top-msg">Family-owned · Serving Nashville &amp; all of Middle TN</span>
       <div class="nav__top-right">
+        <a class="nav__top-studio" href="/planner/" data-studio="topbar"><svg class="cube" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.7 20.5 7M12 11.7v9.8"/></svg> Design in 3D</a>
         <a class="nav__phone" href="tel:+16154883575" aria-label="Call or text 615-488-3575">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.68 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.32 1.85.55 2.81.68A2 2 0 0 1 22 16.92z"/></svg>
         615-488-3575
@@ -1001,9 +1075,7 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
 
     <nav class="nav__links" aria-label="Primary"><a class="nav__link" href="/custom-closets-nashville">Closets</a><a class="nav__link" href="/custom-cabinets-nashville">Cabinets</a><a class="nav__link" href="/custom-pantry-nashville">Pantries</a><a class="nav__link" href="/custom-garage-storage-nashville">Garage</a><a class="nav__link" href="/our-work">Our Work</a><a class="nav__link" href="/custom-closet-cost-nashville">Pricing</a><a class="nav__link" href="/reviews">Reviews</a><a class="nav__link" href="/about">About</a></nav>
 
-    <div class="nav__cta">
-
-      
+    <div class="nav__cta"><a class="btn btn--ghost nav__studio" href="/planner/" data-studio="header"><svg class="cube" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.7 20.5 7M12 11.7v9.8"/></svg> Design in 3D</a>
       <a class="btn btn--primary" href="/#consult">Free Design <span class="arr">→</span></a>
     </div>
 
@@ -1015,6 +1087,7 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
 
 <!-- mobile drawer -->
 <div class="drawer" id="drawer">
+  <a class="drawer__studio" href="/planner/" data-studio="menu"><svg class="cube" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.7 20.5 7M12 11.7v9.8"/></svg> <span>Design it yourself in 3D</span> <span class="arr">→</span></a>
   <a class="drawer__link" href="/#top"><span>Home</span><span class="n">01</span></a>
   <a class="drawer__link" href="/custom-closets-nashville"><span>Closets</span><span class="n">02</span></a>
   <a class="drawer__link" href="/custom-cabinets-nashville"><span>Cabinets</span><span class="n">03</span></a>
@@ -1026,7 +1099,6 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
   <a class="drawer__link" href="/about"><span>About</span><span class="n">09</span></a>
   <a class="drawer__link" href="/gallery"><span>Gallery</span><span class="n">10</span></a>
   <a class="drawer__link" href="/closet-cases"><span>Closet Cases</span><span class="n">11</span></a>
-<a class="drawer__link" href="/planner/"><span>Design it yourself</span><span class="n">12</span></a>
 <div class="drawer__foot">
     <div class="drawer__contact">
       <a href="tel:+16154883575">📞 615-488-3575</a>
@@ -1055,8 +1127,8 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
         
         <div class="hero__actions">
           <a class="btn btn--primary" href="/#consult">Request my free design visit <span class="arr">→</span></a>
-          <a class="btn btn--ghost" href="/our-work">See Real Projects</a>
-          <a class="btn btn--ghost" href="/planner/">Design it yourself in 3D</a>
+          <a class="btn btn--ink" href="/planner/" data-studio="hero"><svg class="cube" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.7 20.5 7M12 11.7v9.8"/></svg> Design it yourself in 3D</a>
+          <a class="hero__more" href="/our-work">See real projects <span class="arr">→</span></a>
         </div>
         <p class="capacity is-on" id="capacity-bar">
           <span class="dot"></span><span id="capacity-text">Custom closets are built to order &mdash; start your free design now.</span>
@@ -1145,7 +1217,27 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
     <span class="marquee__item">Media Centers <span class="star">✦</span></span>
   </div>
 </div>
-
+<!-- studio -->
+<section class="section studio-home" id="design-in-3d">
+  <div class="wrap studio-home__grid">
+    <div class="studio-home__head">
+      <span class="eyebrow">Free 3D design studio</span>
+      <h2 class="h2">Build your own closet in&nbsp;3D.</h2>
+      <p class="lead">Type in your wall measurements, drop in hanging, shelves and drawers, then turn the room around and look at it from every side. Pantries and kitchens work too.</p>
+    </div>
+    <div class="studio-home__stage" data-finishes>
+      <a class="studio-shot" href="/planner/" data-studio="home-picture" aria-label="Open the 3D design studio"><img src="/img/studio-closet-white-640.webp" srcset="/img/studio-closet-white-640.webp 640w, /img/studio-closet-white.webp 1200w" sizes="(min-width: 940px) 640px, 92vw" alt="3D design of a white L-shaped walk-in closet with drawers, shelves and hanging, drawn in the design studio" width="1200" height="800" loading="lazy" decoding="async" /><span class="studio-shot__tag"><svg class="cube" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.7 20.5 7M12 11.7v9.8"/></svg> Open the studio</span></a>
+      <div class="finishes" role="group" aria-label="Try a finish on this closet"><span class="finishes__label">Try a finish:</span><button type="button" class="finish" data-finish="white" data-alt="3D design of a white L-shaped walk-in closet with drawers, shelves and hanging, drawn in the design studio" aria-pressed="true"><span class="finish__dot" style="background:#f1f0ec"></span>Bright white</button><button type="button" class="finish" data-finish="oak" data-alt="3D design of a natural oak L-shaped walk-in closet drawn in the design studio" aria-pressed="false"><span class="finish__dot" style="background:#cfac7c"></span>White oak</button><button type="button" class="finish" data-finish="sage" data-alt="3D design of a sage green L-shaped walk-in closet drawn in the design studio" aria-pressed="false"><span class="finish__dot" style="background:#9ba58a"></span>Sage</button><button type="button" class="finish" data-finish="navy" data-alt="3D design of a navy L-shaped walk-in closet drawn in the design studio" aria-pressed="false"><span class="finish__dot" style="background:#2b3c55"></span>Navy</button><button type="button" class="finish" data-finish="walnut" data-alt="3D design of a walnut L-shaped walk-in closet drawn in the design studio" aria-pressed="false"><span class="finish__dot" style="background:#6b3f28"></span>Walnut</button></div>
+      <p class="studio-home__cap">Drawn in the studio itself. Finishes are a preview, not a sample.</p>
+    </div>
+    <div class="studio-home__body">
+      <ol class="studio-steps"><li><b>Measure</b> your walls, or start from a photo</li><li><b>Add</b> the storage you want</li><li><b>Pick</b> a finish and see it in 3D</li></ol>
+      <div class="studio-home__go"><a class="btn btn--primary btn--xl" href="/planner/" data-studio="home"><svg class="cube" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.7 20.5 7M12 11.7v9.8"/></svg> Start my 3D design <span class="arr">→</span></a>
+      <p class="studio-home__note">Free, with no account to make. Prefer that we draw it? <a href="/#consult">Request a design visit</a>.</p></div>
+    </div>
+  </div>
+</section>
+<!-- /studio -->
 <!-- ================= SERVICES ================= -->
 <section class="section" id="services">
   <div class="wrap">
@@ -1660,6 +1752,7 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
       <div class="footer__cols">
         <div class="footer__col">
           <h4>Services</h4>
+          <a class="footer__studio" href="/planner/" data-studio="footer">Design it yourself in 3D</a>
           <a href="/custom-closets-nashville">Custom Walk-In Closets</a>
           <a href="/custom-closets-nashville">Reach-In Closet Systems</a>
           <a href="/custom-cabinets-nashville">Custom Cabinets</a>
@@ -1710,9 +1803,10 @@ src="https://www.facebook.com/tr?id=904015652453670&ev=PageView&noscript=1"
 <!-- ================= STICKY MOBILE CTA ================= -->
 <div class="mobicta">
   <a class="call" href="tel:+16154883575">📞 Call</a>
+  <a class="studio" href="/planner/" data-studio="bar"><svg class="cube" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.7 20.5 7M12 11.7v9.8"/></svg> Design in 3D</a>
   <a class="quote" href="/#consult">✨ Free design</a>
 </div>
 
-<script src="/js/main.js?v=ncc137" defer></script>
+<script src="/js/main.js?v=ncc138" defer></script>
 </body>
 </html>

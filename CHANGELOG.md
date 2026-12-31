@@ -1,5 +1,14 @@
 # Changelog — National Closet Company
 
+## 2026-12-31 — The 3D design studio is promoted across the whole site
+- **Asked (Michael):** "make the build your own design 3d more prominent and more attention. add cta to it all over the site." Until now it had a third button in the home hero, the last line of the home menu, and a plain text band on four pages.
+- **Home:** a dark section above the services, "Build your own closet in 3D", with a real 3D view from the studio and a finish picker (white, white oak, sage, navy, walnut). The hero's studio button is now solid and second; "See real projects" became a text link.
+- **Every page:** "Design in 3D" in the header, first in the menu, in the middle of the phone bar and in the footer. 44 pages get a band with their own heading (each town by name); the 29 posts get a card mid-article. The four old bands were replaced.
+- **Kept:** the free design visit is still the primary button. `/free-design` (paid landing page) is unchanged apart from the shared stylesheet; `/privacy` and `/work-with-us` have no band.
+- **Pictures:** `img/studio-*.webp` are 3D views exported from the studio, not generated.
+- **Measured:** GA4 event `studio_cta_click` with the placement; a tap, not a lead. The office still gets its alert when someone starts a design.
+- **How:** `tools/site-build/studio.py`, run by `stage4.py`; cache pin ncc138. Checked at 375, 1100, 1240 and 1280px.
+
 ## 2026-12-31 — Michael Blair reimbursed $696.50 for Red River Warehousing, January 2027
 - **Asked (Michael):** reimburse Michael Blair $696.50 for the January Red River Warehousing payment, Instant in Gusto, and record it in the CRM.
 - **Gusto:** one payment, $696.50, entered as a reimbursement (wages $0), direct deposit, Firstbank …8451, note "Reimbursement - Red River Warehousing, January 2027". **Instant was not offered** (nor Same-day), on two loads of the review page, the same as Jeremy Hale's payment earlier the same day. **Michael submitted it 12-31 at regular speed:** withdrawn 12-31, payday Mon 1-4-2027. The draft was prepared through the connector (`pay_contractors`) and opened on gusto.com for the speed choice.

@@ -3,6 +3,7 @@
 ## 2026-12-31 — Final invoice email: the "last N% of your project" line is gone
 - **Why (Michael, on Steve Studzinski's invoice):** with a discount on the final payment, the email called it "Final payment (25%)" and then "the last 18% of your project, due on installation day".
 - **Done:** `sendInvoiceEmail()` (`functions/_lib/invoices.js`) adds no note to a final invoice, for every job; its description already says what it is. The second-payment and "Remaining balance" emails keep theirs. Rendered locally with the network off: all three read right.
+- **Deployed, then sent:** INV-2026-0056 emailed to Steve again (CRM message #3030), $1,450.24 due, with the whole-job breakdown and no percentages.
 
 ## 2026-12-31 — Steve Studzinski: $787.00 off his final balance
 - **Asked (Michael):** "Discount Steve Studzinski's final balance $787.00."

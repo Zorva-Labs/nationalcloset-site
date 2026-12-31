@@ -2,13 +2,13 @@
   "host": "nationalclosetco.com",
   "endpoint": "https://www.bing.com/indexnow",
   "version": 2,
-  "submitted": "2026-12-31T16:56:15.930Z",
+  "submitted": "2026-12-31T18:11:50.062Z",
   "google": {
     "property": "sc-domain:nationalclosetco.com",
     "sitemaps": [
       "https://nationalclosetco.com/sitemap.xml"
     ],
-    "submitted": "2026-12-31T16:56:16.615Z"
+    "submitted": "2026-12-31T18:11:50.784Z"
   },
   "bing": {
     "site": "https://nationalclosetco.com/",
@@ -19,279 +19,279 @@
   },
   "urls": {
     "https://nationalclosetco.com/": {
-      "hash": "e67c909b7e7b1c97",
+      "hash": "1d3865d554e009c1",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-cabinets-nashville": {
-      "hash": "9b7e3eece88b006b",
+      "hash": "caf2e7aaf78a9a64",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-pantry-nashville": {
-      "hash": "438f6214707f421f",
+      "hash": "de3d22bd93c380ee",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/closetmaid-alternative": {
-      "hash": "a413d2f8a5f43b25",
+      "hash": "e6a2b88208f1f09f",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-closet-cost-nashville": {
-      "hash": "4fcf531e29854cc4",
+      "hash": "281f02dcbfc61e2f",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/california-closets-alternative": {
-      "hash": "5cd06324bb1a61be",
+      "hash": "7f5c46bc54107d2c",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/closets-by-design-alternative": {
-      "hash": "2fdd59b970574a78",
+      "hash": "d400d866973f9c54",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/tailored-closet-alternative": {
-      "hash": "54e6fec0bd5506d4",
+      "hash": "3f75e443d3f48d3c",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/up-closets-alternative": {
-      "hash": "f35b603ffa3b18f0",
+      "hash": "2760825edf01d0a7",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/the-closet-company-alternative": {
-      "hash": "f632b2ad4c3eafa9",
+      "hash": "13650d04d3f3f9b5",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/inspired-closets-alternative": {
-      "hash": "7c2873d38ef031a4",
+      "hash": "4a7327010d73f34c",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/closet-factory-alternative": {
-      "hash": "ca482b41855d3aa9",
+      "hash": "6c74c355b92e64c5",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/closet-cases": {
-      "hash": "129978ef0576e179",
+      "hash": "9f3d004277b6bcec",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/keith-irena-office-storage-wall": {
-      "hash": "5ab14ee22d60498d",
-      "changed": "2026-12-02"
+      "hash": "623aa3e6e6a9eb73",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/fraley-pantry-master-closet-makeover": {
-      "hash": "bfb796d1b201a422",
-      "changed": "2026-12-02"
+      "hash": "467746a8a0aca527",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/custom-closets-middle-tennessee": {
-      "hash": "3944a8bfc30e2d5b",
-      "changed": "2026-12-02"
+      "hash": "700061f77fe9132c",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/closet-organization-ideas": {
-      "hash": "cfce436e6f165c94",
-      "changed": "2026-12-02"
+      "hash": "940abeea1995dc63",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/affordable-custom-closet-systems": {
-      "hash": "ba5b84db9be557f9",
+      "hash": "1644535d514d6c01",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/affordable-custom-closet-company": {
-      "hash": "33d70a8194c39c5d",
+      "hash": "333b3d86c6c3a988",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/closet-systems-compared": {
-      "hash": "4ed0067614076781",
-      "changed": "2026-12-02"
+      "hash": "c433f1314d68b95c",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/floor-based-closet-systems": {
-      "hash": "b9a6111e5911d888",
-      "changed": "2026-12-02"
+      "hash": "837f79d3da18bccd",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/modular-closet-systems": {
-      "hash": "f119f870241c4080",
-      "changed": "2026-12-02"
+      "hash": "037d2390ad29723c",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/rail-closet-systems": {
-      "hash": "c4b066c12aa15f7c",
-      "changed": "2026-12-02"
+      "hash": "acc2414dd8fd8fee",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/closet-shelf-depth-12-vs-14": {
-      "hash": "19555a3707440216",
-      "changed": "2026-11-18"
+      "hash": "e2d3020aeba79a29",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/fake-discounts-65-percent-off": {
-      "hash": "949235909dc695dc",
-      "changed": "2026-11-30"
+      "hash": "f915bf635a67bee8",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/custom-closet-cost": {
-      "hash": "f27f09536d318e2a",
-      "changed": "2026-12-02"
+      "hash": "d339eb990b9cda02",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/california-closets-cost": {
-      "hash": "b342a3a6c0060139",
-      "changed": "2026-12-02"
+      "hash": "cc007053b41b27c0",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/california-closets-vs-local": {
-      "hash": "ba977f13c60919db",
+      "hash": "3424ae4800696183",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/reach-in-vs-walk-in-closet": {
-      "hash": "e600ab755a222fab",
-      "changed": "2026-12-02"
+      "hash": "9983953a0540b426",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/pantry-organization-ideas": {
-      "hash": "3b2fb9bf0067da15",
-      "changed": "2026-12-02"
+      "hash": "cca828bd1574ab71",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/walk-in-closet-design-ideas": {
-      "hash": "ab9cbbb52177a534",
-      "changed": "2026-12-02"
+      "hash": "9617feba6699170e",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/maximize-small-reach-in-closet": {
-      "hash": "8d84d347b3dde9fd",
-      "changed": "2026-12-02"
+      "hash": "a9251ed421517819",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/garage-storage-systems-guide": {
-      "hash": "1297a8a72640158e",
-      "changed": "2026-12-02"
+      "hash": "a46a70c8a8903f25",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/service-areas": {
-      "hash": "e890a2f1308aa335",
-      "changed": "2026-11-18"
+      "hash": "46baaea10bcda168",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/work-with-us": {
       "hash": "4bdb29056504c704",
       "changed": "2026-12-21"
     },
     "https://nationalclosetco.com/custom-closets-nashville": {
-      "hash": "0e145a03ea7eb3ec",
+      "hash": "fa33f375b7e63a70",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-closets-franklin": {
-      "hash": "6267bf4b37f9d3e7",
+      "hash": "ec3f788b9966413d",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-closets-brentwood": {
-      "hash": "4178ff9da1a45657",
+      "hash": "5b4b2508be1c78e3",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-closets-hendersonville": {
-      "hash": "e240a2dea9a706b4",
+      "hash": "f46277bec19c53e9",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-closets-mt-juliet": {
-      "hash": "6ff6b5e71e1c2c98",
+      "hash": "59c11b90879f853e",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-closets-murfreesboro": {
-      "hash": "301057d834e870e3",
+      "hash": "231ff48886d7ad1e",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-closets-gallatin": {
-      "hash": "4fcf65144e871d36",
+      "hash": "59050e3543e42b04",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-closets-lebanon": {
-      "hash": "323dbf5df01305d0",
+      "hash": "1c5952c188513438",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-closets-smyrna": {
-      "hash": "6c9f90e0c3a1ac58",
+      "hash": "70b2fe2db17375db",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-closets-nolensville": {
-      "hash": "5fa58f8bb9162092",
+      "hash": "e9b5347939b8129d",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-closets-spring-hill": {
-      "hash": "37f9854431bd721f",
+      "hash": "3296f04583181ba3",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-closets-belle-meade": {
-      "hash": "c482de9fac1c4ee4",
+      "hash": "06fcc1445b9df9ba",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-closets-goodlettsville": {
-      "hash": "469a10da89fb9e47",
+      "hash": "6067bf4183701386",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-closets-white-house": {
-      "hash": "206d50bd9d766e79",
+      "hash": "537975a56036db2d",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-closets-portland": {
-      "hash": "e7aef8ff45e05f34",
+      "hash": "a0905eafb80671ba",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-closets-la-vergne": {
-      "hash": "a48d4e6b59af5433",
+      "hash": "e192f41f40e354be",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-closets-green-hills": {
-      "hash": "aac6034541c8cbc1",
+      "hash": "ac9aae61ea3bd175",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-closets-hermitage": {
-      "hash": "1c9405fc3243b4a6",
+      "hash": "8d2a40d0b0a9d991",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-closets-old-hickory": {
-      "hash": "93e691d5dab0f3bf",
+      "hash": "3938d3af412dd7b4",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/warranty": {
-      "hash": "40bf3fedf8f41201",
-      "changed": "2026-12-02"
+      "hash": "6e4462769f07e2fd",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/wall-mounted-vs-floor-based-closet-systems": {
-      "hash": "d77a2c179a4fad35",
-      "changed": "2026-12-02"
+      "hash": "52c0a696de4bbff5",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/large-walk-in-closet-6700": {
-      "hash": "cacc817b6f41b519",
-      "changed": "2026-12-02"
+      "hash": "397b7ea6b9672e71",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/see-your-closet-in-3d": {
-      "hash": "1337ebe7230a7a02",
-      "changed": "2026-11-30"
+      "hash": "846d2d3f6a894948",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/gallery": {
-      "hash": "27085f92bcc24152",
+      "hash": "c2fd5c81ccab7bae",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/our-work": {
-      "hash": "aca6084d26ac5103",
+      "hash": "24f06b1b70a7150d",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/about": {
-      "hash": "3588953e5e1ae8a1",
+      "hash": "c4f4e953d5cbd98f",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/reviews": {
-      "hash": "2a874b0e812b90e3",
+      "hash": "f87bef5af7edec29",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/faq": {
-      "hash": "77f4e65069a6255c",
+      "hash": "10c87af77cfccd71",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/best-closet-company": {
-      "hash": "aede86dcb0948daa",
+      "hash": "75637d20cf624a12",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/closet-installation-cost": {
-      "hash": "817572a43f28dc1a",
-      "changed": "2026-11-18"
+      "hash": "ca6693908248c373",
+      "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/contractor-cost-to-build-a-closet": {
-      "hash": "ba7dc175992a2851",
+      "hash": "6a2abce331358439",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/custom-pantry-design": {
-      "hash": "c7dc85688cc58dd8",
+      "hash": "e82aec4b27d9393c",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/home-depot-lowes-closet-installation": {
-      "hash": "3b4f56d57b5e69f0",
+      "hash": "b528379b47b03aed",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/blog/what-closet-company-does-costco-use": {
-      "hash": "228ed2f7df23dcc0",
+      "hash": "07689e3971e1eca1",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/privacy": {
@@ -299,23 +299,23 @@
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-garage-storage-nashville": {
-      "hash": "168f186ad4edd9cc",
+      "hash": "8737db4a8f3d2d18",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/luxury-closets-nashville": {
-      "hash": "0df0fddcda162587",
+      "hash": "6b66fda4ee3cb7c1",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-kitchen-cabinets-nashville": {
-      "hash": "87fbb27fa81f5408",
+      "hash": "966abfcf78ffbfbb",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-bathroom-vanities-nashville": {
-      "hash": "ce5273988f3b6197",
+      "hash": "3d0e56c262887aa6",
       "changed": "2026-12-31"
     },
     "https://nationalclosetco.com/custom-built-ins-nashville": {
-      "hash": "e01aae83cad5bf08",
+      "hash": "f7d1b07bc28d94b1",
       "changed": "2026-12-31"
     }
   }

@@ -6,7 +6,8 @@
 - **`CONSULT_FOLLOWUP_TO` is empty:** Riley was the only rep asked how a consult went. Nobody is asked until an address is added.
 - **The mailbox:** all 65 messages (61 inbox, 3 sent, 1 draft) copied to `~/riley-mailbox-2026-12-31` on Michael's Mac, not in the repo. The service account's delegation covers riley@, so the copy ran through a temporary read-only endpoint in production (`/api/internal/mailbox-export`, Bearer `CRON_SECRET`, that one mailbox only), gone with this deploy.
 - **The Google account (the same day, on Michael's yes, in the admin console as hello@):** the user riley@nationalclosetco.com deleted, Drive and Calendar transferred to hello@, and riley@ added as an alias of hello@, so its mail arrives there. Google can restore the deleted user until about 2027-01-20. Checked first against Google's mail log: 41 messages received since Dec 2, all 41 in the copy, and none sent. Google's own count for the mailbox was 71, not 65; the six are older than that or a counting difference.
-- **Owed:** someone for appointment 89, and for nine open leads with nobody else on a visit: #110, #114, #116, #118, #119, #123, #126, #128, #130.
+- **Appointment 89 (Jonathan Mathews, Jan 16, 2:00 pm) is Noah's (Michael, the same day: "Noah, Jan 16 only", "send him the info"):** assigned in the CRM and the crew brief sent to Noah at 11:54 am; nothing went to the customer.
+- **Left unassigned on Michael's word:** Riley's eight other open leads, #110, #114, #116, #118, #119, #123, #128, #130.
 
 ## 2026-12-31 — Neutral public payment copy
 

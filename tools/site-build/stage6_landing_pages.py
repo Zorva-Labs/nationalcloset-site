@@ -163,7 +163,7 @@ g_body = '<article>\n' + phero(
 
       <h2>How is a garage designed, priced and installed?</h2>
       <p>A designer measures the garage in person and draws it in 3D, so you see the cabinets, slatwall and racks on your own walls before you commit to anything. The price is set by the mix of those pieces and the countertop, and by how much of the garage you build out. A single wall of slatwall is a far smaller job than cabinets down the full length of a bay with a counter on top. Either way, you leave the visit with the exact figure.</p>
-      <p>If you go ahead, payment comes in three parts: 50% when you sign, 25% when the install is scheduled and 25% on install day. Most garages are installed by our own crew in about a day, depending on size. We build on the walls as they are, so clear the floor along those walls before we arrive and do any patching or paint ahead of time. See <a {A} href="/custom-closet-cost-nashville">what sets the price of custom storage</a> for the rest.</p>
+      <p>You’ll receive a written quote and payment schedule before you decide. Most garages are installed by our own crew in about a day, depending on size. We build on the walls as they are, so clear the floor along those walls before we arrive and do any patching or paint ahead of time. See <a {A} href="/custom-closet-cost-nashville">what sets the price of custom storage</a> for the rest.</p>
 
       {cta_box('Park inside again.', 'Garage cabinets, racks, slatwall and workbenches, designed free in your home.', 'Book my free garage design')}
 
@@ -250,7 +250,7 @@ l_body = '<article>\n' + phero(
 
       <h2>What sets the price of a luxury walk-in?</h2>
       <p>Its size, and how much of it is drawers, shoe storage and island rather than hanging and open shelves. After that, the finish, the lighting and accessories such as jewelry drawers, valet rods and specialty inserts each add to the total. A walk-in with double-hang and shelving and a dressing room with an island and lit glass fronts are different projects, which is why we don't publish a number.</p>
-      <p>You get one exact, written price at the free in-home design, and it doesn't creep up afterward. If you go ahead, it's paid in three parts: half when you sign, a quarter when the install is scheduled and the last quarter on install day. The <a {A} href="/custom-closet-cost-nashville">custom closet cost guide</a> goes through each thing that moves the price.</p>
+      <p>You get one exact, written price at the free in-home design, and it doesn't creep up afterward. You’ll receive a written quote and payment schedule before you decide. The <a {A} href="/custom-closet-cost-nashville">custom closet cost guide</a> goes through each thing that moves the price.</p>
 
       <h2>Who installs it, and how long does the warranty last?</h2>
       <p>Our own installers, never subcontractors. The team that measured the room has the system manufactured to the half inch and stands it up on install day. From the design visit to installation usually takes three to six weeks, most of it manufacturing, and a standard closet is usually installed in a single day. The components, soft-close hinges and drawer slides included, carry a lifetime warranty for as long as you own the home, and the workmanship has a one-year guarantee.</p>

@@ -74,8 +74,7 @@ PARENT_SUBS = [
     (r' A division of Blair Custom Interiors\.', ''),
 ]
 
-PAY_STD = ('<p style="margin-top:.8rem;font-size:.9rem;line-height:1.5">💳 <strong>Three simple payments</strong> — 50% at signing, '
-           '25% when your installation is scheduled, 25% on install day. No interest, and no penalty for paying early or in full.</p>')
+PAY_STD = ('<p style="margin-top:.8rem;font-size:.9rem;line-height:1.5">💳 You’ll receive a written quote and payment schedule before you decide.</p>')
 
 def strip_parent(page_html):
     """Remove the parent company: the chrome and copy (PARENT_SUBS) and parentOrganization on
@@ -378,7 +377,7 @@ def build_cabinets_page(C):
                    'The custom closet company you know now builds <strong>custom cabinets</strong>. Kitchen cabinets and islands, bathroom vanities, laundry and mudroom cabinetry, built-in hutches, media walls and home offices — designed free in your home, built to the inch, and installed by our own team across Nashville and Middle Tennessee.') + f'''
 <section class="section section--tight">
   <div class="wrap">
-    <p class="proof-chips" style="margin-bottom:1.6rem"><span>Free in-home 3D design</span><span>One honest price</span><span>Lifetime warranty</span><span>Installed by our own team</span><span>Pay in three installments</span></p>
+    <p class="proof-chips" style="margin-bottom:1.6rem"><span>Free in-home 3D design</span><span>One honest price</span><span>Lifetime warranty</span><span>Installed by our own team</span><span>Written quote and payment schedule</span></p>
     <div class="prose">
       <figure><img src="/img/cab-kitchen-800.webp" srcset="/img/cab-kitchen-480.webp 480w, /img/cab-kitchen-800.webp 800w, /img/cab-kitchen.webp 1600w" sizes="(min-width: 900px) 720px, 100vw" alt="Cream shaker kitchen cabinets with a walnut island, honed marble counters and brushed brass hardware" width="1600" height="1066" fetchpriority="high" /><figcaption>Painted shaker cabinets, a paneled range hood and brass hardware — one of the looks we design in 3D before anything is built.</figcaption></figure>
 
@@ -408,7 +407,7 @@ def build_cabinets_page(C):
       <p>Shaker, flat-panel and inset door styles; painted colors or wood-grain finishes; brass, black, nickel or bronze hardware; soft-close doors and full-extension drawers throughout. Inside the boxes you choose the fittings: deep pot drawers, pull-out trash, spice pull-outs, tray dividers, drawer organizers and lighting. We bring samples to your design visit so you can hold them up in your own light.</p>
 
       <h2>How much do custom cabinets cost?</h2>
-      <p>Custom cabinets are priced per project — by the linear footage, the door style, the finish and the fittings inside — so we don\'t quote them from a range the way we publish <a class="inline" href="/custom-closet-cost-nashville">starting prices for closets and pantries</a>. A painted laundry-room run and a full kitchen with an island are very different jobs. What you get instead is an <strong>exact, written price at your free in-home design</strong>, priced option by option so the decisions stay yours, and paid the same simple way as every project we do: <strong>50% at signing, 25% when installation is scheduled, 25% on install day</strong>, with no interest.</p>
+      <p>Custom cabinets are priced per project — by the linear footage, the door style, the finish and the fittings inside — so we don\'t quote them from a range the way we publish <a class="inline" href="/custom-closet-cost-nashville">starting prices for closets and pantries</a>. A painted laundry-room run and a full kitchen with an island are very different jobs. What you get instead is an <strong>exact, written price at your free in-home design</strong>, priced option by option so the decisions stay yours. You’ll receive a written quote and payment schedule before you decide.</p>
 
       <blockquote>Custom cabinets don\'t just fit the wall — they fit the way you cook, fold, work and put things away.</blockquote>
 
@@ -422,7 +421,7 @@ def build_cabinets_page(C):
       <p>Tell us about the room. We come out, measure, listen, and bring back a 3D rendering and a written price — no cost, no obligation. Your in-home <a class="inline" href="/#consult">design visit</a> is free, and most of our customers say the price is the best surprise of the process.</p>
 
       <div style="margin-top:2rem;padding:1.6rem;background:var(--fog);border-radius:var(--radius);display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between">
-        <div><strong style="font-family:var(--display);font-size:1.3rem">Custom cabinets, designed free in your home.</strong><br><span class="muted">Kitchens, baths, laundry, mudrooms &amp; built-ins. One honest price, three simple payments.</span></div>
+        <div><strong style="font-family:var(--display);font-size:1.3rem">Custom cabinets, designed free in your home.</strong><br><span class="muted">Kitchens, baths, laundry, mudrooms &amp; built-ins. One honest price, a written payment schedule.</span></div>
         <a class="btn btn--primary" href="/#consult">Book my free design visit <span class="arr">→</span></a>
       </div>
     </div>
@@ -460,7 +459,7 @@ def build_cabinets_page(C):
                "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Custom Cabinets", "itemListElement": [
                    {"@type": "Offer", "itemOffered": {"@type": "Service", "name": n}} for n in
                    ["Custom Kitchen Cabinets & Islands", "Bathroom Vanities", "Laundry Room Cabinets", "Mudroom Lockers & Benches", "Built-In Hutches & Bookcases", "Media Walls & Entertainment Centers", "Home Office Cabinetry", "Garage & Utility Cabinets"]]},
-               "offers": {"@type": "Offer", "description": "Free in-home design consultation with a written price; 50% at signing, 25% when installation is scheduled, 25% on install day.", "priceCurrency": "USD", "availability": "https://schema.org/InStock"}}
+               "offers": {"@type": "Offer", "description": "Free in-home design consultation. You’ll receive a written quote and payment schedule before you decide.", "priceCurrency": "USD", "availability": "https://schema.org/InStock"}}
     org_ref = {"@context": "https://schema.org", "@type": "Organization", "@id": "https://nationalclosetco.com/#org", "name": "National Closet Company", "url": "https://nationalclosetco.com/"}
     schemas = [service, C.breadcrumb([('Home', 'https://nationalclosetco.com/'), ('Custom Cabinets', CAB_URL)]),
                C.webpage('custom-cabinets-nashville', 'Custom Cabinets in Nashville, TN', html.unescape(desc), '/img/custom-cabinets-og.jpg'), org_ref]
@@ -610,7 +609,7 @@ def update_sitemap_llms_forms():
         s = sub1(s, '## Services (Custom Closet Systems)\n- Custom Walk-In Closets\n- Reach-In Closet Systems\n',
                  '## Services (Custom Closets & Custom Cabinets)\n- Custom Walk-In Closets\n- Reach-In Closet Systems\n- Custom Cabinets — kitchen cabinets and islands, bathroom vanities, laundry room and mudroom cabinetry, built-in hutches and bookcases, media walls and entertainment centers, home office cabinetry, garage and utility cabinets (https://nationalclosetco.com/custom-cabinets-nashville)\n', p)
         s = sub1(s, '- Free, no-obligation exact price at the in-home consultation. Deposit reserves your install date; balance due at completion. Financing options available.',
-                 '- Custom cabinets: priced per project (linear footage, door style, finish, interior fittings) — no published range; an exact written price comes with the free in-home design\n- Free, no-obligation exact price at the in-home consultation. Every project is paid in three simple installments: 50% at signing, 25% when installation is scheduled, 25% on install day — no interest, no penalty for paying early', p)
+                 '- Custom cabinets: priced per project (linear footage, door style, finish, interior fittings) — no published range; an exact written price comes with the free in-home design\n- Free, no-obligation exact price at the in-home consultation. You’ll receive a written quote and payment schedule before you decide.', p)
         s = sub1(s, '- Do you build more than closets? Yes — garages, pantries, home offices, laundry/mudrooms, and media/wall units.',
                  '- Do you build more than closets? Yes — custom cabinets (kitchens, baths, laundry, mudrooms, built-ins, media walls), garages, pantries, home offices, laundry/mudrooms, and media/wall units.\n- Do you build custom cabinets? Yes — kitchen cabinets and islands, bathroom vanities, laundry and mudroom cabinetry, built-in hutches and media walls, designed free in your home and installed by our own team.\n- How much do custom cabinets cost? Priced per project by linear footage, door style, finish and fittings; an exact written price comes with the free in-home design.', p)
         s = sub1(s, '- Pricing guide: https://nationalclosetco.com/custom-closet-cost-nashville', '- Custom cabinets (kitchens, baths, laundry, mudrooms, built-ins): https://nationalclosetco.com/custom-cabinets-nashville\n- Custom pantries: https://nationalclosetco.com/custom-pantry-nashville\n- Pricing guide: https://nationalclosetco.com/custom-closet-cost-nashville', p)

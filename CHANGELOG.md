@@ -1,5 +1,13 @@
 # Changelog — National Closet Company
 
+## 2026-12-31 — Neutral public payment copy
+
+- Michael approved marketing-only wording: “You’ll receive a written quote and payment schedule before you decide.” Removed blanket three-payment percentages, interest/fee promises and the homepage payment split graphic from public site marketing copy, footers, comparison tables, service pages, price guide, FAQs and blog copy.
+- Updated structured data, `llms.txt`, marketing generator source, public site-assistant marketing rule and the copy standards to keep generated pages and customer answers consistent. Existing actual payment terms, contract templates, proposal/invoice and CRM logic, payment calculator, lead routing, form fields and diagnostics unchanged.
+- Separately, NCC Ads copy: existing RSAs 833272161517 and 833353452719 use Written Payment Schedule and the neutral approved explanation; old campaign callout 444592855494 paused and new 452566209361 linked. Existing five ads remained approved; no other Ads settings or bidding changes.
+- Public marketing scan after build: no fixed schedule/interest promises in HTML, generated assistant/structured data, llms text or public marketing assets. Staff calculator `/calc` is noindex and retains existing payment calculation unchanged.
+
+
 ## 2026-12-31 – Paid landing pages: service intent and visit-to-lead diagnostics
 
 - Five search pages now emphasize professional design and installation, free written quotes and a no-obligation request instead of booking; contact requirements, lead routing and the saved-lead conversion remain unchanged. A direct call option and early homeowner-review link support visitors needing a question answered first.

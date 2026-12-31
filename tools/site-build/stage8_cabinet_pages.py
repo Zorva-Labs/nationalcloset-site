@@ -180,7 +180,7 @@ k_body = '<article>\n' + phero(
 
       <h2>What sets the price of a custom kitchen?</h2>
       <p>How many cabinets the room takes, the construction and material, the door style and finish, the fittings inside, an island if there is one, and the countertops. A run of new uppers and a full kitchen with an island are very different projects, so we don't put a number on this page. The free in-home design ends with one exact, written price for your kitchen, and that is the figure you pay.</p>
-      <p>If you go ahead, it is paid in three parts: half when you sign, a quarter when the materials are in and installation is scheduled, and the last quarter on install day. <a {A} href="/custom-closet-cost-nashville">How we price a project</a> explains the rest.</p>
+      <p>You’ll receive a written quote and payment schedule before you decide. <a {A} href="/custom-closet-cost-nashville">How we price a project</a> explains the rest.</p>
 
       <h2>Who stands behind the cabinets?</h2>
       <p>We do, for as long as you own the home. The cabinet boxes, doors, drawer boxes and fronts, shelving, hinges, slides and hardware carry a lifetime warranty against defects, and our installation work is guaranteed for a year. National Closet Company is licensed and insured, and the same crew that installs the cabinets is the one you call if a door ever needs adjusting. The <a {A} href="/warranty">warranty page</a> has the full terms.</p>
@@ -259,7 +259,7 @@ v_body = '<article>\n' + phero(
 
       <h2>How long does a custom vanity take, and what sets the price?</h2>
       <p>Building usually takes two to four weeks after you approve the drawings, a little longer in our busiest seasons, and you get the install date in writing. The price follows the width, the construction and finish, the number of drawers and doors, a linen tower or medicine cabinet, and the top. Since no two bathrooms add up the same, the free design visit ends with an exact written price for yours.</p>
-      <p>Payment comes in three parts: half at signing, a quarter when the materials are in and the install is scheduled, and the rest on install day. The boxes, doors, drawers, hinges, slides and hardware carry our lifetime warranty, the installation a one-year guarantee, and we are licensed and insured. The <a {A} href="/warranty">warranty page</a> has the details.</p>
+      <p>You’ll receive a written quote and payment schedule before you decide. The boxes, doors, drawers, hinges, slides and hardware carry our lifetime warranty, the installation a one-year guarantee, and we are licensed and insured. The <a {A} href="/warranty">warranty page</a> has the details.</p>
 
       {cta_box('A vanity that fits the room.', 'Measured in your bathroom, drawn in 3D, priced once in writing.', 'Request my free vanity design')}
 
@@ -345,7 +345,7 @@ b_body = '<article>\n' + phero(
 
       <h2>How long do built-ins take, and what sets the price?</h2>
       <p>Most built-ins take two to four weeks to build after you approve the drawings, longer in our busiest seasons, and you get the install date in writing. The price follows the length and height of the wall, how much of it is doors and drawers rather than open shelving, the construction and finish, and extras such as a desk or a counter. You get an exact written price at the free in-home design.</p>
-      <p>Payment is half at signing, a quarter when the materials are in and the install is scheduled, and a quarter on install day. We build on the walls as they are, so clear the wall and do any patching or paint before we arrive. The lifetime warranty covers the cabinetry and its hardware, and we are licensed and insured; the <a {A} href="/warranty">warranty page</a> has the terms.</p>
+      <p>You’ll receive a written quote and payment schedule before you decide. We build on the walls as they are, so clear the wall and do any patching or paint before we arrive. The lifetime warranty covers the cabinetry and its hardware, and we are licensed and insured; the <a {A} href="/warranty">warranty page</a> has the terms.</p>
 
       {cta_box('Make one wall do more.', 'Built-ins, offices and media walls, drawn free in 3D in your home.', 'Request my free built-in design')}
 

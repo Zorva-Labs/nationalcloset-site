@@ -5,6 +5,7 @@
 - **Done (live CRM):** a $787.00 discount on the final payment through the CRM's own `POST /api/projects/82/discount` (`final_discount_cents` 78700, no note). The final payment was already invoiced, so INV-2026-0056 went from $2,237.24 to $1,450.24, still open, same pay link.
 - **Read back:** job total $8,161.97 (was $8,948.97), paid $6,711.73, balance $1,450.24. The contract and proposal totals stay as signed; the discount sits on the job.
 - **Then (Michael: "installer damage is the reason. and yes resend it"):** the reason "Installer damage" put on the discount (it shows on the invoice page and in the email), and INV-2026-0056 resent to stevestudz@yahoo.com (CRM message #3029): $1,450.24 due, including the $787.00 discount.
+- **Then (Michael: "make it all one final invoice"):** INV-2026-0056's description, "Final payment (25%) — due the day of installation", now reads "Final invoice: project total $8,948.97, less $6,711.73 already paid and a $787.00 discount". Amount ($1,450.24), number and pay link unchanged; the two paid invoices stay as they are. Not resent after this edit.
 
 ## 2026-12-31 — Riley Woodhouse removed from the CRM; riley@ is now an alias of hello@
 - **Asked (Michael):** remove Riley's access to the CRM, remove the riley@ email, send all future mail for it to hello@, and see its current and sent mail.

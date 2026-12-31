@@ -1,5 +1,11 @@
 # Changelog — National Closet Company
 
+## 2026-12-31 — Steve Studzinski: $787.00 off his final balance
+- **Asked (Michael):** "Discount Steve Studzinski's final balance $787.00."
+- **Done (live CRM):** a $787.00 discount on the final payment through the CRM's own `POST /api/projects/82/discount` (`final_discount_cents` 78700, no note). The final payment was already invoiced, so INV-2026-0056 went from $2,237.24 to $1,450.24, still open, same pay link.
+- **Read back:** job total $8,161.97 (was $8,948.97), paid $6,711.73, balance $1,450.24. The contract and proposal totals stay as signed; the discount sits on the job.
+- **Not sent:** the discount emails nobody, and the invoice was not resent.
+
 ## 2026-12-31 — Riley Woodhouse removed from the CRM; riley@ is now an alias of hello@
 - **Asked (Michael):** remove Riley's access to the CRM, remove the riley@ email, send all future mail for it to hello@, and see its current and sent mail.
 - **Done in the live CRM:** the login (`admin_users` #6) and all its sessions deleted through `/api/logins`; roster row #6 deactivated, which also stops the personal calendar link; taken off the one future visit (appointment 89, Jonathan Mathews, Jan 16 at 2:00 pm), which now has nobody on it. Past visits keep the name as history.

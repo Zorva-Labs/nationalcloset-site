@@ -1,5 +1,14 @@
 # Changelog — National Closet Company
 
+## 2026-12-31 — The 3D studio now ends in "Send to a designer", with name, phone and email
+- **Asked (Michael):** "Yes and make it capture name email and phone at that point", then "Make it so that they can design but the main goal is to send it to the designer not download." Until now a finished design could only be printed or downloaded, and we never knew whose it was.
+- **In the studio:** a "Send to a designer" button stays in view from the first drawing on, and the last step opens with a form (first name, last name, phone, email, an optional note). Print and download are small links under it. Someone who already sent one can send a changed version without filling it in again.
+- **What we get:** a normal lead with the drawing on it. The alert to hello@ links to it; the lead and the job show "Their 3D design"; `/crm/design.html` draws it in 3D with the floor plan, every wall, the finishes, the fit checks and the storage list.
+- **Counted as a lead** in GA4, Google Ads and Meta, once, on `/thank-you` (the studio page runs no tags). A changed version is not a second lead.
+- **Copy:** every mention of the studio on the site, `llms.txt` and the privacy page now says to send the design to a designer instead of saving a PDF.
+- **How:** `planner/send.js`, `functions/_lib/lead-design.js`, `/api/contact-design`, migration 0108 (`lead_designs`); cache pins ncc139 and, for the CRM, ncc131.
+- **Tested** on a local database with the mail off: 21 API checks, and the whole path in the browser at 375 and 1280px. The alert and welcome mail have not been seen in a real inbox yet; the first real design will be the first.
+
 ## 2026-12-31 — The 3D design studio is promoted across the whole site
 - **Asked (Michael):** "make the build your own design 3d more prominent and more attention. add cta to it all over the site." Until now it had a third button in the home hero, the last line of the home menu, and a plain text band on four pages.
 - **Home:** a dark section above the services, "Build your own closet in 3D", with a real 3D view from the studio and a finish picker (white, white oak, sage, navy, walnut). The hero's studio button is now solid and second; "See real projects" became a text link.

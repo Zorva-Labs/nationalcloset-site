@@ -12,6 +12,7 @@
 // first alert's Message-ID, which is derived from the lead id.
 import { sendStaffAlert } from "./email.js";
 import { sourceTag } from "./visit.js";
+import { designUrl } from "./lead-design.js";
 
 const CRM_URL = "https://nationalclosetco.com/crm/";
 const alertMessageId = (leadId) => `<lead-${leadId}.alert@nationalclosetco.com>`;
@@ -64,12 +65,21 @@ export async function sendLeadAlert(env, lead, { update = false } = {}) {
   if (lead.interest) rows.push(["Space", lead.interest, esc(lead.interest)]);
   if (addr.length) rows.push(["Address", addr.join(", "),
     `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr.join(", "))}" style="color:#D2683F">${addr.map(esc).join("<br/>")}</a>`]);
+  // lead.design: a drawing sent from the 3D studio; no id means it didn't save.
+  if (lead.design) {
+    const d = lead.design, url = d.id ? designUrl(lead.id, d.id) : "";
+    rows.push(url
+      ? ["3D design", `${d.summary}\n${url}`, `${esc(d.summary)}<br/><a href="${esc(url)}" style="color:#D2683F">Open the design</a>`]
+      : ["3D design", "They sent a drawing, but it could not be saved. Ask them to send it again.", "They sent a drawing, but it could not be saved. Ask them to send it again."]);
+  }
   if (src && !via) rows.push(["Form", src, esc(src)]);
 
   const intro = via
     ? `New lead from ${via}, posted straight into the CRM.`
     : update
     ? `${name} added details on the website after sending the request. Everything we have now:`
+    : lead.design
+      ? `${name} designed a space in the 3D studio and sent it to a designer.`
     : email
       ? `New free consultation request from the website.`
       : `New free consultation request from the website. They gave a name and phone number — text or call them to set the visit.`;

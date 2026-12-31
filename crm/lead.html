@@ -13,7 +13,7 @@
   <link rel="icon" href="/img/favicon-nc.png" />
 </head>
 <body>
-<script src="/crm/crm-app.js?v=ncc130"></script>
+<script src="/crm/crm-app.js?v=ncc131"></script>
 <script>
 // Lead pipeline ends at "Proposal" or "Lost". Once the contract is signed
 // the lead is auto-bumped to "booked" by the contract-sign handler — at
@@ -222,6 +222,7 @@ function renderOverviewTab() {
       </div>
     </div>
     <div class="lead-grid__side">
+      ${SSCrm.designCard(state.designs, "margin-bottom:14px")}
       <div class="card">
         <div class="card-head"><h2>Quick actions</h2></div>
         <div style="display:grid;gap:8px">

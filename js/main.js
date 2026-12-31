@@ -185,6 +185,33 @@
     }
   }
 
+  /* A design sent from the 3D studio (planner/send.js) lands on /thank-you. The studio
+     runs no tags, so the conversion for that saved lead (success:true, checked there)
+     fires here, once: the note it left for this tab is removed first. */
+  (function studioLead() {
+    if (!/^\/thank-you(\.html)?\/?$/.test(location.pathname)) return;
+    var lead = null;
+    try { lead = JSON.parse(sessionStorage.getItem("ncc_studio_lead") || "null"); sessionStorage.removeItem("ncc_studio_lead"); } catch (e) {}
+    if (!lead || !lead.email || Date.now() - lead.at > 600000) return;
+    setUserData(lead);
+    track("generate_lead",
+      { value: 1.0, currency: "USD", form_location: "website/planner" },
+      "lead",
+      { value: 1.0, currency: "USD" });
+    // The tags load on the first touch or after a few seconds; load them now.
+    try { window.dispatchEvent(new Event("scroll")); } catch (e) {}
+    var box = document.querySelector("#main .section .wrap");
+    if (!box) return;
+    var h = box.querySelector("h1"), p = box.querySelector(".lead"), more = box.querySelector(".btn--ghost");
+    if (h) h.textContent = lead.design_saved ? "Your design is in." : "Your request is in.";
+    if (p) p.textContent = lead.design_saved
+      ? "A National Closet Company designer will open it, then text or call within one business day to set up your free design visit."
+      : "Your contact details came through, but the drawing didn\u2019t. Your design is still saved in the studio, so your designer can go over it with you.";
+    if (more) { more.href = "/planner/"; more.textContent = "Back to my design"; }
+    document.querySelectorAll(".studio-band").forEach(function (b) { b.remove(); });
+    if (lead.token) mountDetailsStep(box, lead.token, { email: lead.email, interest: "design" });
+  })();
+
   /* Click-to-call conversion — any tel: link (delegated, capture phase so it
      still counts even if another handler stops propagation). Never blocks the call. */
   document.addEventListener("click", function (e) {

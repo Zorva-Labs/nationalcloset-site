@@ -58,7 +58,7 @@ const JOB_STATUSES_NAV = [
 // which is what enforces them — this only keeps each role's screens tidy).
 // The pages each role may open; anything else sends them to their home.
 const ROLE_PAGES = {
-  sales: ["/crm/", "/crm/index.html", "/crm/pipeline.html", "/crm/leads.html", "/crm/lead.html", "/crm/calls.html",
+  sales: ["/crm/", "/crm/index.html", "/crm/pipeline.html", "/crm/leads.html", "/crm/lead.html", "/crm/design.html", "/crm/calls.html",
     "/crm/contacts.html", "/crm/contact.html", "/crm/projects.html", "/crm/project.html",
     "/crm/calendar.html", "/crm/proposals.html", "/crm/proposal.html", "/crm/contracts.html",
     "/crm/contract.html", "/crm/invoices.html", "/crm/invoice.html", "/crm/estimates.html",
@@ -482,6 +482,8 @@ function fmtDay(iso) {
   return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }
 function fmtDateTime(iso) { if (!iso) return ""; const d = new Date((iso + "").replace(" ", "T")); return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); }
+// A row's created_at (datetime('now'), so UTC) as the Central time it happened.
+function fmtStamp(utc) { if (!utc) return ""; return new Date(String(utc).replace(" ", "T") + "Z").toLocaleString("en-US", { timeZone: "America/Chicago", dateStyle: "medium", timeStyle: "short" }); }
 function fmtTime(iso) { if (!iso) return ""; const [, t] = iso.split("T"); const [h, m] = (t || "00:00").split(":").map((n) => parseInt(n, 10)); const ap = h < 12 ? "am" : "pm"; return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${ap}`; }
 function esc(s) {
   if (s == null) return "";
@@ -554,6 +556,20 @@ const SERVICES = [
 ];
 function serviceDatalist(id = "service-options") {
   return `<datalist id="${id}">${SERVICES.map((s) => `<option value="${esc(s)}"></option>`).join("")}</datalist>`;
+}
+
+// The drawings a lead sent from the 3D design studio (lead_designs), newest first:
+// a card for the lead's and the job's Overview, or nothing.
+function designCard(designs, style = "") {
+  if (!designs || !designs.length) return "";
+  return `<div class="card" style="${style}">
+    <div class="card-head"><h2>Their 3D design</h2>${designs.length > 1 ? `<span class="muted" style="font-size:12px">${designs.length} versions</span>` : ""}</div>
+    ${designs.map((d, i) => `<div style="${i ? "border-top:1px solid var(--line);margin-top:12px;padding-top:12px" : ""}">
+      <p style="font-size:13px;margin:0 0 8px;line-height:1.5">${esc(d.summary)}</p>
+      <p class="muted" style="font-size:12px;margin:0 0 10px">Sent ${fmtStamp(d.created_at)}</p>
+      <a class="btn ${i ? "secondary" : "primary"}" style="width:100%;justify-content:center" href="/crm/design.html?lead=${d.lead_id}&id=${d.id}">Open the design →</a>
+    </div>`).join("")}
+  </div>`;
 }
 
 const PROJECT_STATUSES = [
@@ -1883,6 +1899,6 @@ window.SSCrm = {
   mountSchedule, fetchSchedule, schedUpcoming,
   mountPeople, editPeople,
   team, assigneePicker, readAssigneePicker, wireAssigneePicker, assigneeChips, initialsOf, shortName,
-  PROJECT_STATUSES, SERVICES, serviceDatalist, brandTag, fmtPhone, callChoice, callResult, callIntake,
+  PROJECT_STATUSES, SERVICES, serviceDatalist, designCard, fmtStamp, brandTag, fmtPhone, callChoice, callResult, callIntake,
   me: () => ME, role: () => (ME && ME.role) || null,
 };

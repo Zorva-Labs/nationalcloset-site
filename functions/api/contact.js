@@ -12,6 +12,7 @@ import { logOutboundEmail } from "../_lib/email-log.js";
 import { spamReason, botReason, turnstileReason, scriptlessReason } from "../_lib/spam.js";
 import { visitOf, sourceText, sourceHtml } from "../_lib/visit.js";
 import { saveLeadVisit } from "../_lib/lead-visit.js";
+import { cleanDesign, saveLeadDesign } from "../_lib/lead-design.js";
 
 
 export async function onRequestPost({ request, env }) {
@@ -61,7 +62,10 @@ export async function onRequestPost({ request, env }) {
   const addressState = (data.address_state || "").toString().trim().toUpperCase().slice(0, 2);
   const addressZip = (data.address_zip || "").toString().trim().slice(0, 10);
   const location = (data.location || "").toString().trim();
-  const interest = (data.interest || "").toString().trim();
+  // A lead from the 3D design studio (planner/send.js) carries the drawing. The
+  // space is read off it when the form didn't say.
+  const design = data.design ? cleanDesign(data.design) : null;
+  const interest = (data.interest || design?.interest || "").toString().trim();
   const message = (data.message || "").toString().trim();
   const source = (data.source || "unknown").toString().trim().slice(0, 32);
 
@@ -143,6 +147,7 @@ Message: ${message || "(none)"}
   let leadId = null;
   let contactId = null;
   let updateToken = null;
+  let savedDesign = null;
   if (env.DB) {
     try {
       const ipRaw = request.headers.get("CF-Connecting-IP") || "";
@@ -215,6 +220,8 @@ Message: ${message || "(none)"}
       // Where the lead came from: the visit cookie and the edge, on the row.
       // Its own statement, so a failure here keeps the lead (_lib/lead-visit.js).
       await saveLeadVisit(env.DB, leadId, visit);
+      // The drawing, in its own statement too: it never costs the lead.
+      if (design) savedDesign = await saveLeadDesign(env.DB, leadId, design);
     } catch (e) {
       console.error("D1 lead insert failed:", e?.message || e);
       dbError = e?.message || "db_unknown";
@@ -231,11 +238,12 @@ Message: ${message || "(none)"}
   await sendLeadAlert(env, {
     id: leadId, name, phone, email, interest, message, source, visit, sourceText: sourceText(visit), sourceHtml: sourceHtml(visit),
     address_street: addressStreet, address_city: addressCity, address_state: addressState, address_zip: addressZip,
+    design: data.design ? { id: savedDesign?.id || null, summary: design?.summary || "" } : null,
   });
 
   // 2b) Welcome email, to the address every form now requires. Logged to the lead's timeline.
   if (dbOk && email) {
-    await sendLeadAck(env, { name, email, interest, leadId, contactId }).catch((e) => console.error("[contact.js] lead acknowledgment failed:", e?.message || e));
+    await sendLeadAck(env, { name, email, interest, leadId, contactId, design: !!savedDesign }).catch((e) => console.error("[contact.js] lead acknowledgment failed:", e?.message || e));
   }
 
   // 3) Surface the outcome. A lead that didn't save is truly lost, so we NEVER
@@ -249,7 +257,10 @@ Message: ${message || "(none)"}
     );
   }
   // The token lets the page ask for a service address as a second step.
-  return json({ success: true, update_token: dbOk ? updateToken : null }, 200);
+  return json({
+    success: true, update_token: dbOk ? updateToken : null,
+    ...(data.design ? { design_saved: !!savedDesign, design_token: savedDesign?.token || null } : {}),
+  }, 200);
 }
 
 async function sha256B64Trunc(s, n) {

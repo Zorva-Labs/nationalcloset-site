@@ -1,0 +1,20 @@
+/* National Closet Company only: "Send to a designer" (planner/send.js). */
+.send-top{white-space:nowrap}
+.send-card{border:2px solid var(--pine);border-radius:14px;padding:16px;margin:14px 0 18px;background:#fff}
+.send-card h3{margin:0 0 4px;font-size:1.15rem;line-height:1.25}
+.send-card .help{margin:0 0 12px}
+.send-card .grid2{margin:0 0 10px}
+.send-card .field{margin:0 0 10px}
+.send-card .grid2 .field{margin:0}
+.send-card textarea{width:100%;min-height:64px;border:1px solid #bfcac1;border-radius:9px;padding:8px 9px;font:inherit;font-size:1rem;font-weight:450;resize:vertical}
+.send-card .primary{min-height:50px;font-size:1rem}
+.send-card .send-fine{margin:10px 0 0;font-size:.78rem}
+.send-card .send-error{color:var(--danger);font-size:.88rem;font-weight:600;margin:10px 0 0}
+.send-card .send-ok{color:var(--pine);font-size:.92rem;font-weight:650;margin:10px 0 0}
+.send-hp{display:none!important}
+.send-copies{font-size:.82rem;color:var(--muted);margin:4px 0 14px}
+.send-copies .link-btn{font-size:.82rem;font-weight:600;padding:7px 4px}
+@media(max-width:850px){.top-actions .send-top{display:none}.mobile-tools>.send-bar{flex:1.5}}
+@media(min-width:851px){.mobile-tools>.send-bar{display:none}}
+@media print{.send-card,.send-copies{display:none!important}}
+[data-send-go][hidden]{display:none!important}

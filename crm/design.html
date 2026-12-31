@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D design · National Closet Company CRM</title>
+  <meta name="robots" content="noindex, nofollow" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="/crm/crm-app.css?v=ncc133" />
+  <link rel="icon" href="/img/favicon-nc.png" />
+<style>
+  .dz-scene { width: 100%; height: clamp(320px, 58vh, 640px); position: relative; background: #f1f3ee; border-radius: var(--r-sm); overflow: hidden; }
+  .dz-scene canvas { display: block; width: 100%; height: 100%; }
+  .dz-draw svg { display: block; width: 100%; height: auto; max-height: 70vh; }
+  .dz-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+  .dz-table { overflow-x: auto; }
+  .dz-table table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .dz-table th, .dz-table td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  @media (max-width: 900px) { .dz-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media print { .tnav, .dz-noprint, .page-head .btn { display: none !important; } .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<script src="/crm/crm-app.js?v=ncc131"></script>
+<script type="module">
+// A design a lead sent from the 3D studio (/planner/ → "Send to a designer"), drawn by the
+// studio's own engine. The file came from a public page: the server cleaned it
+// (functions/_lib/lead-design.js) and importDesign() rebuilds every piece from numbers.
+import * as E from "/planner/cab/engine.js";
+import * as L from "/planner/cab/looks.js";
+import { plan, elevation, view3d } from "/planner/cab/draw.js";
+import { PROJECTS, SHAPES, importDesign, itemLabel, issues } from "/planner/model.js";
+
+const q = new URLSearchParams(location.search);
+const leadId = parseInt(q.get("lead"), 10), designId = parseInt(q.get("id"), 10);
+const DRAFT = "homeowner-planner-v1";
+const esc = SSCrm.esc, inch = (n) => esc(E.frac(Number(n))) + "″";
+
+const user = await SSCrm.mount({
+  title: "3D design", wide: true,
+  actions: `<a class="btn ghost" href="/crm/lead.html?id=${leadId || ""}">← Back to the lead</a>`,
+});
+if (user) {
+  const page = document.getElementById("page");
+  try { await show(page); }
+  catch (e) {
+    console.error(e);
+    page.innerHTML = `<div class="card"><p style="margin:0">This design could not be opened. ${esc(e.message || "")}</p></div>`;
+  }
+}
+
+async function show(page) {
+  if (!leadId || !designId) throw new Error("The link is missing the lead or the design.");
+  const row = await SSCrm.fetchJSON(`/api/leads/${leadId}/designs?design=${designId}`);
+  const file = row.file;
+  let D;
+  // An unusual piece the file reader refuses still draws from the cleaned file.
+  try { D = importDesign(file).design; } catch (e) { console.warn("importDesign:", e.message); D = E.normalize(file.design); }
+  SSCrm.setCrumbs([{ label: "Leads", href: "/crm/leads.html" }, { label: row.lead_name, href: `/crm/lead.html?id=${leadId}` }, { label: "3D design" }]);
+  document.getElementById("page-title").textContent = `${row.lead_name}'s 3D design`;
+
+  const look = L.lookOf(D), label = (list, key) => (list.find((x) => x.key === key) || {}).label || key || "—";
+  const walls = D.walls.filter((w) => w.kind !== "open");
+  const rows = D.walls.flatMap((w) => E.layoutWall(w, D).map((p) => `<tr><td>${esc(w.name)}</td><td>${esc(itemLabel(p.it))}</td>${[p.w, p.h, p.d, p.x, p.y].map((n) => `<td>${inch(n)}</td>`).join("")}</tr>`));
+  const checks = issues(D, file.shape);
+  const looks = [["Finish", label(L.FINISHES, look.finish)], ["Doors", label(L.DOORS, look.door)], ["Drawer fronts", label(L.DRAWERS, look.drawer)], ["Hardware", label(L.METALS, look.pullColor)], ["Countertop", label(L.COUNTERS, look.counter)]];
+
+  page.innerHTML = `
+    <div class="card">
+      <div class="card-head"><h2>${esc(PROJECTS[file.type].label)} · ${esc(SHAPES[file.shape].label)}</h2><span class="muted" style="font-size:12px">Sent ${SSCrm.fmtStamp(row.created_at)}</span></div>
+      ${file.example ? `<p style="margin:0 0 12px;padding:10px 12px;border-radius:8px;background:var(--accent-soft);font-size:13px"><strong>The measurements are estimated.</strong> They came from a photo or the example room, and the customer has not confirmed them.</p>` : ""}
+      <div class="dz-scene" id="scene"></div>
+      <div class="dz-noprint" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+        <button class="btn secondary" id="b-doors">Open doors</button>
+        <button class="btn secondary" id="b-drawers">Open drawers</button>
+        <button class="btn secondary" id="b-edit">Edit a copy in the studio</button>
+        <button class="btn ghost" id="b-file">Download design file</button>
+        <button class="btn ghost" id="b-print">Print</button>
+      </div>
+    </div>
+    <div class="dz-grid">
+      <div class="card"><div class="card-head"><h2>Floor plan</h2><span class="muted" style="font-size:12px">Ceiling ${inch(D.ceiling)}</span></div><div class="dz-draw">${plan(D).svg}</div></div>
+      ${walls.map((w) => `<div class="card"><div class="card-head"><h2>${esc(w.kind === "island" ? "Island" : "Wall " + w.name)}</h2><span class="muted" style="font-size:12px">${inch(w.length)}</span></div><div class="dz-draw">${elevation(D, w).svg}</div></div>`).join("")}
+      <div class="card"><div class="card-head"><h2>What they picked</h2></div>
+        <div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 14px;font-size:13px">${looks.map(([k, v]) => `<div class="muted">${k}</div><div>${esc(v)}</div>`).join("")}</div></div>
+      <div class="card"><div class="card-head"><h2>Fit checks</h2></div>
+        ${checks.length ? checks.map((c) => `<p style="font-size:13px;margin:0 0 8px">${c.level === "err" ? "<strong>To fix:</strong> " : ""}${esc(c.text)}</p>`).join("") : `<p class="muted" style="font-size:13px;margin:0">The studio found no conflicts. Measure on site before anything is ordered.</p>`}</div>
+    </div>
+    <div class="card" style="margin-top:14px"><div class="card-head"><h2>Storage list</h2><span class="muted" style="font-size:12px">${rows.length} ${rows.length === 1 ? "piece" : "pieces"}</span></div>
+      ${rows.length ? `<div class="dz-table"><table><thead><tr><th>Wall</th><th>Piece</th><th>Width</th><th>Height</th><th>Depth</th><th>From left</th><th>Above floor</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>` : `<p class="muted" style="font-size:13px;margin:0">They drew the room and left the storage to us.</p>`}</div>`;
+
+  const host = document.getElementById("scene"), open = { doors: false, drawers: false, items: {} };
+  let scene = null;
+  try {
+    scene = (await import("/planner/cab/scene3d.js")).createScene(host, {});
+    scene.build(D, {}); scene.setOpen(open);
+  } catch (e) {
+    console.warn("3D:", e.message);
+    host.className = "dz-draw"; host.innerHTML = view3d(D, {}).svg;
+  }
+  for (const k of ["doors", "drawers"]) {
+    const b = document.getElementById("b-" + k);
+    if (!scene) { b.remove(); continue; }
+    b.onclick = () => { open[k] = !open[k]; scene.setOpen(open); b.textContent = `${open[k] ? "Close" : "Open"} ${k}`; };
+  }
+  document.getElementById("b-print").onclick = () => window.print();
+  document.getElementById("b-file").onclick = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = `${row.lead_name.replace(/[^\w-]+/g, "-")}-design-${row.id}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  // The studio works on one draft per device, so opening theirs replaces it: ask first.
+  document.getElementById("b-edit").onclick = () => {
+    if (localStorage.getItem(DRAFT) && !confirm("The studio already has a design open on this device. Replace it with this one?")) return;
+    localStorage.setItem(DRAFT, JSON.stringify({ type: file.type, shape: file.shape, example: file.example, D, wall: walls[0]?.id, selected: null, step: 1, view: "elev" }));
+    try { sessionStorage.setItem("ncc-planner-notified", "1"); } catch {}   // not a visitor: no "just used" alert
+    location.href = "/planner/";
+  };
+}
+</script>
+</body>
+</html>

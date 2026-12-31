@@ -131,6 +131,7 @@ export async function deleteLeadCascade(DB, leadId, opts = {}) {
     await deleteProjectCascade(DB, pid, { purge });
   }
   await run(DB, `DELETE FROM lead_notes WHERE lead_id=?1`, leadId);
+  await run(DB, `DELETE FROM lead_designs WHERE lead_id=?1`, leadId);
   await run(DB, `DELETE FROM assignments WHERE entity_type='lead' AND entity_id=?1`, leadId);
   await run(DB, `DELETE FROM record_vendors WHERE entity_type='lead' AND entity_id=?1`, leadId);
   if (purge) {

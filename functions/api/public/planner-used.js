@@ -2,9 +2,10 @@
 // (/planner/, "Design it yourself"). planner/notify.js calls it once per visit, and
 // hello@ gets a staff alert (Michael, 2026-12-30).
 //
-// The studio asks for no name, phone or email, so the alert can only say that it was
-// used and what the visit itself shows: the source, the device, the estimated area.
-// It never carries the design: the page promises that it stays on the device.
+// The studio asks for a name, phone and email only at "Send to a designer"
+// (planner/send.js → /api/contact), so this alert can only say that it was used and
+// what the visit itself shows: the source, the device, the estimated area. It never
+// carries the design: the page promises that it stays on the device until it is sent.
 // This is not a lead: nothing is written to `leads` and no ad tag fires.
 //
 // The endpoint is public and sends mail, so it is capped per network and per day
@@ -31,7 +32,7 @@ export function plannerAlert(visit, now = new Date()) {
   const rows = [["Started", `${when} Central`], ...sourceRows(visit)
     .map(([k, v]) => [k, k === "Landed on" ? v.replace(" · sent the form ", " · started designing ") : v])];
   const intro = "Someone just started a design with Design it yourself on the website.";
-  const note = "The design tool doesn't ask for a name or a phone number, so we can't tell who it is. If they send the request form, the lead arrives as usual.";
+  const note = "The studio asks for a name, phone and email only when someone sends the design to a designer, so we can't tell who this is yet. If they send it, the lead arrives on its own with the drawing on it.";
   return {
     subject: `Design it yourself was just used${visit.geoCity ? ` — ${visit.geoCity}` : ""}${sourceTag(visit)}`,
     text: `${intro}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${note}\n`,

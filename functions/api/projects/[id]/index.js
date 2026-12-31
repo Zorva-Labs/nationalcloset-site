@@ -1,3 +1,4 @@
+import { leadDesigns } from "../../../_lib/lead-design.js";
 import { requireAuth, json } from "../../../_lib/auth.js";
 import { sendStageEmail, STAGE_EMAIL_KIND } from "../../../_lib/stage-emails.js";
 import { createInvoice, billOnCompletion, getProjectBilling } from "../../../_lib/invoices.js";
@@ -106,7 +107,7 @@ export async function onRequestGet(context) {
   const apptCrew = await getAssigneeMap(context.env.DB, "appointment", appointments.map((a) => a.id));
   for (const a of appointments) a.assignees = apptCrew[a.id] || [];
 
-  return json({ project, windows, estimates, proposals, contracts, appointments, lead, lead_notes: leadNotes, email_count: emailCount, drawings, job_notes: jobNotes, notes: projectNotes, billing, ...people });
+  return json({ project, windows, estimates, proposals, contracts, appointments, lead, lead_notes: leadNotes, email_count: emailCount, drawings, job_notes: jobNotes, lead_designs: await leadDesigns(context.env.DB, project.lead_id), notes: projectNotes, billing, ...people });
 }
 
 export async function onRequestPatch(context) {
@@ -297,6 +298,7 @@ export async function onRequestDelete(context) {
       summary.lead_notes = (await DB.prepare(`SELECT COUNT(*) AS n FROM lead_notes WHERE lead_id=?1`).bind(proj.lead_id).first())?.n || 0;
       await DB.prepare(`DELETE FROM activity_log WHERE entity_type='lead' AND entity_id=?1`).bind(proj.lead_id).run();
       await DB.prepare(`DELETE FROM lead_notes WHERE lead_id=?1`).bind(proj.lead_id).run();
+      await DB.prepare(`DELETE FROM lead_designs WHERE lead_id=?1`).bind(proj.lead_id).run();
       await DB.prepare(`DELETE FROM email_messages WHERE lead_id=?1`).bind(proj.lead_id).run();
       await DB.prepare(`DELETE FROM leads WHERE id=?1`).bind(proj.lead_id).run();
       summary.lead_removed = true;

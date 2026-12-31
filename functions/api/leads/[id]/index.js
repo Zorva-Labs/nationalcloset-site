@@ -1,6 +1,7 @@
 import { requireAuth, json } from "../../../_lib/auth.js";
 import { getPeople } from "../../../_lib/people.js";
 import { deleteLeadCascade } from "../../../_lib/cascade.js";
+import { leadDesigns } from "../../../_lib/lead-design.js";
 import { upsertContact } from "../../../_lib/db.js";
 
 const ALLOWED_STATUSES = new Set([
@@ -37,7 +38,7 @@ export async function onRequestGet(context) {
     .bind(id)
     .all();
 
-  return json({ lead, notes, ...(await getPeople(context.env.DB, "lead", id)) });
+  return json({ lead, notes, designs: await leadDesigns(context.env.DB, id), ...(await getPeople(context.env.DB, "lead", id)) });
 }
 
 export async function onRequestPatch(context) {

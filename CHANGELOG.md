@@ -1,5 +1,9 @@
 # Changelog — National Closet Company
 
+## 2026-12-31 — Final invoice email: the "last N% of your project" line is gone
+- **Why (Michael, on Steve Studzinski's invoice):** with a discount on the final payment, the email called it "Final payment (25%)" and then "the last 18% of your project, due on installation day".
+- **Done:** `sendInvoiceEmail()` (`functions/_lib/invoices.js`) adds no note to a final invoice, for every job; its description already says what it is. The second-payment and "Remaining balance" emails keep theirs. Rendered locally with the network off: all three read right.
+
 ## 2026-12-31 — Steve Studzinski: $787.00 off his final balance
 - **Asked (Michael):** "Discount Steve Studzinski's final balance $787.00."
 - **Done (live CRM):** a $787.00 discount on the final payment through the CRM's own `POST /api/projects/82/discount` (`final_discount_cents` 78700, no note). The final payment was already invoiced, so INV-2026-0056 went from $2,237.24 to $1,450.24, still open, same pay link.

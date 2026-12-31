@@ -411,8 +411,8 @@ export async function sendInvoiceEmail(env, invoice, project) {
     const billing = await getProjectBilling(db, invoice.project_id).catch(() => ({ totalCents: 0 }));
     /* Same rule as the description: state the share this invoice actually
        represents rather than the one the standard schedule assumes. An install
-       booked for the same day bills the last two payments together, so the
-       "final payment" below is 50% of the job, not 25%. */
+       booked for the same day bills the last two payments together, so that
+       balance is 50% of the job, not 25%. */
     const pctOf = (cents) => ((billing.totalCents || 0) > 0 ? Math.round((cents / billing.totalCents) * 100) : null);
     const thisPct = pctOf(invoice.amount_cents);
     const CARD = "background:#FDF0EA;border-left:3px solid #C0552B;padding:12px 14px;border-radius:6px;margin:14px 0;font-size:14px;line-height:1.5";
@@ -439,12 +439,10 @@ export async function sendInvoiceEmail(env, invoice, project) {
       note = `<p style="${CARD}">
         <strong>This is your remaining balance</strong> — ${share}. Once it's paid, nothing else is due.</p>`;
       noteText = `This is your remaining balance — ${share}. Once it's paid, nothing else is due.`;
-    } else {
-      const share = thisPct == null ? "the remainder of your project" : `the last ${thisPct}% of your project`;
-      note = `<p style="${CARD}">
-        <strong>This is your final payment</strong> — ${share}, due on installation day.</p>`;
-      noteText = `This is your final payment — ${share}, due on installation day.`;
     }
+    // A plain final invoice carries no note: its description already says what
+    // it is, and a share worked out after a discount contradicted it
+    // ("25%" beside "the last 18%"; Michael, 2026-12-31).
   }
 
   const html = brandedEmail({

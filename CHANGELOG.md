@@ -1,5 +1,12 @@
 # Changelog — National Closet Company
 
+## 2027-01-01 — Gusto: Michael is the account owner, BRM added with view-only access
+- **Asked (Michael):** "terry has changed the ownership of gusto so that we cand give brm access". Terry answered "Done" that morning in the "Lion's Lab & BRM" thread. Closes what the 2026-12-30 BRM entry left owed.
+- **Ownership:** Gusto's Permissions page shows Michael Blair (hello@) as Account owner and Terry with All access, on the real company (national-closet-company-4313).
+- **Added as collaborators (External bookkeeper):** Adam Bednowitz (abedno@brmcompany.com), on a new role "Bookkeeper (view only)", and David Bednowitz (dbedno@brmcompany.com), with the same three permissions set on him directly, because the form stopped offering the saved role once Adam had it. A change to the role therefore does not reach David: change both.
+- **What they can see:** payroll reports and tax filings (payroll and contractor payment history, tax and compliance documents), each person's basic information, and pay and work, view only. Everything else is No access: running payroll, paying contractors, bills, hiring, settings. Team members' documents are also off, because Gusto warns they can hold sensitive information.
+- **Not seen yet:** either of them signing in. Gusto emails the invitations itself. No code change, so no deploy.
+
 ## 2026-12-31 — The 3D studio now ends in "Send to a designer", with name, phone and email
 - **Asked (Michael):** "Yes and make it capture name email and phone at that point", then "Make it so that they can design but the main goal is to send it to the designer not download." Until now a finished design could only be printed or downloaded, and we never knew whose it was.
 - **In the studio:** a "Send to a designer" button stays in view from the first drawing on, and the last step opens with a form (first name, last name, phone, email, an optional note). Print and download are small links under it. Someone who already sent one can send a changed version without filling it in again.

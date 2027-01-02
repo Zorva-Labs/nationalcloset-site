@@ -1,5 +1,13 @@
 # Changelog — National Closet Company
 
+## 2027-01-02 — Tommy Holt and Kathy Thomas added to the CRM and Gusto; Jeff Grammer waits on an email address
+- **Asked (Michael):** "add to crm and gusto", for the three new salespeople in Terry's emails of 2027-01-01 (agreements for Jeff Grammer, Tommy Holt and Kathy Thomas). All three are 1099: 20% of gross profit on company leads, 30% on their own, plus 10% for managing the project.
+- **CRM:** Tommy Holt, team member #14, tholt@safeguardfence.net (the address in Terry's email), and Kathy Thomas, #15, kthomas@hpphub.com (the address on Home Project Partner's own website; Terry gave only the phone, 205-999-6030). Both "Sales Rep", each with a `sales` login (#14, #15) and an admin-only pay note. Their passwords were not kept: reset them on Team when they are handed over.
+- **Gusto (`af5d38c7-…`, in Michael's Chrome):** Tommy as an individual contractor (`1d194ed2-…`) and Home Project Partner, LLC as a business contractor (`36896ee0-…`), both Sales, Sales Representative, contract start 01/02/2027 as a placeholder. Both are linked to their CRM rows. **No Gusto invitation was sent**: it asks for tax and bank details, and the agreements have not gone out yet.
+- **Not done:** Jeff Grammer, in either system. Both need an email address, and none is in Terry's emails, the calendar invite or the CRM.
+- **Good to know:** as active roster members they are mailed the crew brief for any visit with nobody assigned. No code change, so no deploy.
+- **Still owed:** Jeff's email; Michael's word on the Gusto invitations; signed agreements, W-9s, license and insurance checks; real start dates. Terry's two blank emails to hello@ carry contact cards (.vcf) for Tommy and Kathy, not opened.
+
 ## 2027-01-01 — Gusto: Michael is the account owner, BRM added with view-only access
 - **Asked (Michael):** "terry has changed the ownership of gusto so that we cand give brm access". Terry answered "Done" that morning in the "Lion's Lab & BRM" thread. Closes what the 2026-12-30 BRM entry left owed.
 - **Ownership:** Gusto's Permissions page shows Michael Blair (hello@) as Account owner and Terry with All access, on the real company (national-closet-company-4313).
